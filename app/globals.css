@@ -1,26 +1,197 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --subtle-surface: #f1f3f4;
+  --border: #dadce0;
+  --action: #1a73e8;
+  --action-strong: #1967d2;
+  --action-tint: #e8f0fe;
+  --action-soft: #8ab4f8;
+  --ink: #202124;
+  --ink-strong: #000000;
+  --ink-soft: #333333;
+  --muted: #5f6368;
+  --success: #188038;
+  --danger: #d93025;
+  --chart-grid: #f1f3f4;
+  --disabled-text: #9aa0a6;
+
+  --data-1: #1a73e8;
+  --data-2: #669df6;
+  --data-3: #8ab4f8;
+  --data-4: #aecbfa;
+  --data-neutral: #dadce0;
+
+  --panel-radius: 8px;
+  --control-radius: 6px;
+  --chip-radius: 22px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle-surface: var(--subtle-surface);
+  --color-border: var(--border);
+  --color-action: var(--action);
+  --color-action-strong: var(--action-strong);
+  --color-action-tint: var(--action-tint);
+  --color-action-soft: var(--action-soft);
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-chart-grid: var(--chart-grid);
+  --color-disabled-text: var(--disabled-text);
+
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+  --color-data-neutral: var(--data-neutral);
+
+  --radius-panel: var(--panel-radius);
+  --radius-control: var(--control-radius);
+  --radius-chip: var(--chip-radius);
+
+  --font-sans: var(--font-roboto);
+  --font-display: var(--font-figtree);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--canvas);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-roboto), "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--action-tint);
+    color: var(--ink-strong);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .page-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .page-container {
+      padding-inline: 24px;
+    }
+  }
+
+  .type-page-title {
+    font-family: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .type-section {
+    font-family: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .type-kpi {
+    font-family: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 500;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    .type-kpi {
+      font-size: 26px;
+      line-height: 32px;
+    }
+  }
+
+  .type-metric {
+    font-family: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-button {
+    font-family: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .type-body {
+    font-family: var(--font-roboto), "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+  }
+
+  .type-meta {
+    font-family: var(--font-roboto), "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+  }
+
+  .type-table-header {
+    font-family: var(--font-roboto), "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
