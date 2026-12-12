@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BrandMark } from "@/components/icons";
 import { NavLinks, NavList } from "@/components/shell/nav-links";
-import { SnapshotBadge } from "@/components/shell/snapshot-badge";
+import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 
 export function TopNav() {
   return (
@@ -26,7 +26,7 @@ export function TopNav() {
         </nav>
 
         <div className="hidden shrink-0 lg:block">
-          <SnapshotBadge state="unavailable" />
+          <SnapshotStatusBadge />
         </div>
       </div>
     </header>

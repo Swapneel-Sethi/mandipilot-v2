@@ -1,183 +1,173 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/page-header";
-import { SnapshotBadge } from "@/components/shell/snapshot-badge";
-import { Button } from "@/components/ui/button";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { Panel } from "@/components/ui/panel";
-import { Select } from "@/components/ui/select";
+import { Suspense } from "react";
+import { MarketFilters } from "@/components/markets/market-filters";
+import {
+  DEFAULT_MARKET_FILTER_STATE,
+  loadMarketFilterOptions,
+  loadMarketObservations,
+  parseMarketFilterSearchParams,
+} from "@/components/markets/market-filter-model";
+import { MarketTable } from "@/components/markets/market-table";
 import { Badge } from "@/components/ui/badge";
+import { Panel } from "@/components/ui/panel";
+import { PageHeader } from "@/components/shell/page-header";
+import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
+import { marketRepository } from "@/lib/market/repository.ts";
 
 export const metadata: Metadata = {
   title: "Markets",
 };
 
-type MarketRow = {
-  id: string;
-  mandi: string;
-  commodity: string;
-  modalPrice: string;
-  date: string;
-  distance: string;
-  netRealization: string;
-  evidence: string;
+type MarketsPageProps = {
+  searchParams: Promise<{
+    [key: string]: string | string[] | undefined;
+  }>;
 };
 
-const rows: MarketRow[] = [];
+function formatCount(value: number): string {
+  return value.toLocaleString("en-IN");
+}
 
-const columns: readonly DataTableColumn<MarketRow>[] = [
-  {
-    id: "mandi",
-    header: "Mandi",
-    rowHeader: true,
-    render: (row) => row.mandi,
-  },
-  {
-    id: "commodity",
-    header: "Commodity",
-    render: (row) => row.commodity,
-  },
-  {
-    id: "modal-price",
-    header: "Modal price",
-    align: "right",
-    render: (row) => row.modalPrice,
-  },
-  {
-    id: "date",
-    header: "Date",
-    align: "right",
-    render: (row) => row.date,
-  },
-  {
-    id: "distance",
-    header: "Distance",
-    align: "right",
-    render: (row) => row.distance,
-  },
-  {
-    id: "net",
-    header: "Net realization",
-    align: "right",
-    render: (row) => row.netRealization,
-  },
-  {
-    id: "evidence",
-    header: "Evidence",
-    render: (row) => row.evidence,
-  },
-  {
-    id: "action",
-    header: "Action",
-    align: "right",
-    render: (row) => (
-      <span className="font-medium text-action-strong" data-market={row.id}>
-        Analyze
-      </span>
-    ),
-  },
-];
-
-function MarketFilters() {
+function FiltersFallback() {
   return (
     <section
       aria-label="Market filters"
-      className="mb-4 rounded-panel border border-border bg-surface px-5 py-4"
+      className="mb-4 rounded-panel border border-border bg-surface px-4 py-4 sm:px-5"
     >
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Select
-          id="market-commodity"
-          label="Commodity"
-          options={[]}
-          placeholder="No snapshot loaded"
-          disabled
-          defaultValue=""
-        />
-        <Select
-          id="market-state"
-          label="State"
-          options={[]}
-          placeholder="No snapshot loaded"
-          disabled
-          defaultValue=""
-        />
-        <Select
-          id="market-origin"
-          label="Origin"
-          options={[]}
-          placeholder="No snapshot loaded"
-          disabled
-          defaultValue=""
-        />
-        <Select
-          id="market-distance"
-          label="Max distance"
-          options={[]}
-          placeholder="No snapshot loaded"
-          disabled
-          defaultValue=""
-        />
-        <div className="flex items-end">
-          <Button variant="ghost" size="sm" disabled>
-            Reset filters
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CompareBar() {
-  return (
-    <section
-      aria-label="Market comparison"
-      className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-border bg-surface px-5 py-3"
-    >
-      <p aria-live="polite" className="text-[13px] leading-[18px] text-muted">
-        <span className="tnum text-ink">0</span> markets selected · Select at
-        least two to compare.
+      <p className="text-[13px] leading-[18px] text-muted">
+        Reading filter parameters.
       </p>
-      <div className="flex items-center gap-2">
-        <Button variant="secondary" size="sm" disabled>
-          Clear
-        </Button>
-        <Button size="sm" disabled>
-          Compare
-        </Button>
-      </div>
     </section>
   );
 }
 
-export default function MarketsPage() {
+export default async function MarketsPage({ searchParams }: MarketsPageProps) {
+  const raw = await searchParams;
+  const parsed = parseMarketFilterSearchParams(raw);
+  const state = { ...DEFAULT_MARKET_FILTER_STATE, ...parsed.state };
+
+  // Options are loaded through the shared model, which reads the repository.
+  // The component never touches the data layer.
+  const options = loadMarketFilterOptions(state);
+  const observations = loadMarketObservations(state);
+
+  const commodityMeta =
+    state.commodityId === undefined
+      ? undefined
+      : marketRepository.getCommodityById(state.commodityId);
+
+  const originMarket = state.originMarketId;
+  const commodity = state.commodityId;
+  const coordinateStatus =
+    options.originHasValidatedCoordinates === null
+      ? "No origin selected"
+      : options.originHasValidatedCoordinates
+        ? "Validated coordinates"
+        : "No validated coordinates";
+
   return (
     <>
       <PageHeader
         title="Markets"
-        subtitle="Observed modal prices and indicative net realization."
-        support="Market rows appear only from a verified snapshot with named provenance."
-        badge={<SnapshotBadge state="unavailable" className="lg:hidden" />}
+        subtitle="Explore observed mandi prices and define a comparison basis."
+        support="Every option comes from the validated snapshot. Market prices are observed, never predicted."
+        badge={<SnapshotStatusBadge className="lg:hidden" />}
       />
 
-      <MarketFilters />
-      <CompareBar />
+      <Suspense fallback={<FiltersFallback />}>
+        <MarketFilters
+          state={state}
+          options={options}
+          issues={parsed.issues}
+          unknownParameters={parsed.unknownParameters}
+          defaultState={DEFAULT_MARKET_FILTER_STATE}
+        />
+      </Suspense>
 
       <Panel
-        title="Market prices"
-        description="Distance and net realization require an origin and quantity basis."
-        action={<Badge variant="outline">No snapshot</Badge>}
-        flush
+        title="Selected context"
+        description="The basis a later comparison will use. Derived economics appear in the results region below."
+        action={
+          <Badge variant="outline">
+            {formatCount(options.commoditiesTotal)} commodities in scope
+          </Badge>
+        }
       >
-        <DataTable
-          caption="Market prices"
-          columns={columns}
-          rows={rows}
-          getRowKey={(row) => row.id}
-          emptyTitle="No market rows"
-          emptyDescription="A verified market snapshot is required before observed prices or net realization can be displayed."
-          stickyFirstColumn
-          minWidthClassName="min-w-[1040px]"
-        />
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div>
+            <dt className="type-meta text-muted">Origin market</dt>
+            <dd className="mt-0.5 text-[13px] leading-[18px] text-ink">
+              {options.originMarkets.find(
+                (market) => market.value === originMarket,
+              )?.label ?? "Not selected"}
+            </dd>
+          </div>
+          <div>
+            <dt className="type-meta text-muted">Coordinate status</dt>
+            <dd className="mt-0.5 text-[13px] leading-[18px] text-ink">
+              {coordinateStatus}
+            </dd>
+          </div>
+          <div>
+            <dt className="type-meta text-muted">Commodity</dt>
+            <dd className="mt-0.5 text-[13px] leading-[18px] text-ink">
+              {options.commodities.find(
+                (item) => item.value === commodity,
+              )?.label ?? "Not selected"}
+            </dd>
+          </div>
+          <div>
+            <dt className="type-meta text-muted">Quantity</dt>
+            <dd className="mt-0.5 text-[13px] leading-[18px] text-ink">
+              {formatCount(state.quantityKg ?? 10_000)} kg
+            </dd>
+          </div>
+          <div>
+            <dt className="type-meta text-muted">Hold / storage days</dt>
+            <dd className="mt-0.5 text-[13px] leading-[18px] text-ink">
+              {formatCount(state.holdDays ?? 0)} days
+            </dd>
+          </div>
+          <div>
+            <dt className="type-meta text-muted">Grade</dt>
+            <dd className="mt-0.5 text-[13px] leading-[18px] text-ink">
+              {state.grade ?? "Not selected"}
+              {options.gradeSelectionRequired && state.grade === undefined
+                ? " — required"
+                : ""}
+            </dd>
+          </div>
+        </dl>
       </Panel>
+
+      <MarketTable
+        className="mt-4"
+        rows={observations.rows}
+        rowsTotal={observations.rowsTotal}
+        status={observations.status}
+        reason={observations.reason}
+        context={{
+          originMarketId: state.originMarketId,
+          commodityId: state.commodityId,
+          quantityKg: state.quantityKg,
+          holdDays: state.holdDays,
+          priceField: state.priceField,
+          grade: state.grade,
+          observationDate: state.date,
+          commodityName:
+            commodityMeta === undefined
+              ? undefined
+              : `${commodityMeta.name}${
+                  commodityMeta.variety ? ` · ${commodityMeta.variety}` : ""
+                }`,
+        }}
+      />
+
+      <p className="type-meta mt-4 text-muted">
+        {formatCount(options.originMarketsTotal)} markets and{" "}
+        {formatCount(options.commoditiesTotal)} commodities in the current
+        scope. Snapshot source: {marketRepository.getSourceMetadata().dataset}.
+      </p>
     </>
   );
 }

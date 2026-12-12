@@ -1,0 +1,994 @@
+import { z } from "zod";
+import marketLocationsJson from "../../data/market-locations.json" with {
+  type: "json",
+};
+import marketSnapshotJson from "../../data/market-snapshot.json" with {
+  type: "json",
+};
+import type {
+  Commodity,
+  Market,
+  PriceObservation,
+  SourceRef,
+} from "../market/snapshot-schema.ts";
+import { MarketSnapshotSchema } from "../market/snapshot-schema.ts";
+import {
+  type MarketLocation,
+  parseMarketLocationRegistry,
+} from "../geo/market-locations.ts";
+import {
+  COST_BEARERS,
+  FARMER_NET_EFFECTS,
+  type EconomicAssumption,
+  assumptionRegistry,
+  getAssumption,
+} from "./assumptions.ts";
+
+export const ROUTE_ENGINE_VERSION = "1.0.0" as const;
+export const ROUTE_ROUNDING = "half_up" as const;
+export const HAVERSINE_EARTH_RADIUS_METRES = 6_371_008.8;
+export const MAX_ROUTE_QUANTITY_KG = 100_000_000;
+export const MAX_STORAGE_DAYS = 3_650;
+export const MAX_PRICE_OVERRIDE_PAISE_PER_QTL = 100_000_000;
+export const MAX_FREIGHT_OVERRIDE_PAISE_PER_TONNE_KM = 1_000_000;
+
+const KG_PER_QUINTAL = 100;
+const KG_PER_TONNE = 1_000;
+const QUINTALS_PER_TONNE = 10;
+const METRES_PER_KILOMETRE = 1_000;
+
+const snapshot = MarketSnapshotSchema.parse(marketSnapshotJson);
+const locationRegistry = parseMarketLocationRegistry(marketLocationsJson);
+const marketById = new Map(snapshot.markets.map((market) => [market.id, market]));
+const commodityById = new Map(
+  snapshot.commodities.map((commodity) => [commodity.id, commodity]),
+);
+const sourceById = new Map(snapshot.sources.map((source) => [source.id, source]));
+const locationByMarketId = new Map(
+  locationRegistry.locations.map((location) => [location.marketId, location]),
+);
+
+export const ROUTE_PRICE_FIELDS = ["modal", "min", "max"] as const;
+
+const nonEmptyString = z
+  .string()
+  .min(1)
+  .max(2_000)
+  .refine((value) => value.trim() === value, {
+    error: "Must not have leading or trailing whitespace",
+  });
+
+const paise = z.int().nonnegative();
+
+export const ROUTE_ERROR_CODES = [
+  "UNKNOWN_MARKET",
+  "UNRESOLVED_MARKET",
+  "LOCATION_SNAPSHOT_MISMATCH",
+  "UNKNOWN_COMMODITY",
+  "NO_PRICE_OBSERVATION",
+  "PRICE_SELECTION_AMBIGUOUS",
+  "UNSUPPORTED_PRICE_EVIDENCE",
+  "SHRINKAGE_REQUIRES_STORAGE_DAYS",
+  "SHRINKAGE_UNSUPPORTED",
+  "NET_REALIZATION_NEGATIVE",
+  "ARITHMETIC_OVERFLOW",
+  "INVARIANT_VIOLATION",
+] as const;
+
+export type RouteErrorCode = (typeof ROUTE_ERROR_CODES)[number];
+
+export class RouteEconomicsError extends Error {
+  readonly code: RouteErrorCode;
+  readonly details: Record<string, unknown>;
+
+  constructor(
+    code: RouteErrorCode,
+    message: string,
+    details: Record<string, unknown> = {},
+  ) {
+    super(message);
+    this.name = "RouteEconomicsError";
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export const RoutePriceSelectionSchema = z.strictObject({
+  field: z.enum(ROUTE_PRICE_FIELDS).default("modal"),
+  date: z.iso.date().optional(),
+  grade: z.string().min(1).max(200).optional(),
+});
+
+export const RouteRequestSchema = z.strictObject({
+  originMarketId: z.string().min(1).max(200),
+  destinationMarketId: z.string().min(1).max(200),
+  commodityId: z.string().min(1).max(200),
+  quantityKg: z.int().positive().max(MAX_ROUTE_QUANTITY_KG),
+  storageDays: z.int().nonnegative().max(MAX_STORAGE_DAYS).optional(),
+  applyStorageShrinkage: z.boolean().optional(),
+  priceSelection: RoutePriceSelectionSchema.optional(),
+  pricePaisePerQtlOverride: z
+    .int()
+    .positive()
+    .max(MAX_PRICE_OVERRIDE_PAISE_PER_QTL)
+    .optional(),
+  freightPaisePerTonneKmOverride: z
+    .int()
+    .nonnegative()
+    .max(MAX_FREIGHT_OVERRIDE_PAISE_PER_TONNE_KM)
+    .optional(),
+});
+
+export type RouteRequest = z.input<typeof RouteRequestSchema>;
+export type ParsedRouteRequest = z.infer<typeof RouteRequestSchema>;
+
+export const RouteCostLineSchema = z.strictObject({
+  assumptionId: z.string().min(1),
+  label: nonEmptyString,
+  category: z.enum([
+    "freight",
+    "statutory_fee",
+    "commission",
+    "labour",
+    "storage",
+    "loss",
+    "other",
+  ]),
+  evidenceKind: z.enum([
+    "statutory",
+    "official_market_schedule",
+    "official_benchmark",
+    "model_assumption",
+  ]),
+  payer: z.enum(COST_BEARERS),
+  farmerNetEffect: z.enum(FARMER_NET_EFFECTS),
+  deductedFromSellerNet: z.boolean(),
+  amountPaise: paise,
+  basis: nonEmptyString,
+});
+
+export const RouteMarketRefSchema = z.strictObject({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  district: z.string().min(1),
+  state: z.string().min(1),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  coordinatePrecision: z.enum([
+    "market_premise",
+    "marketplace",
+    "town_centroid",
+  ]),
+  coordinateSource: z.literal("openstreetmap_nominatim"),
+  coordinateSourceUrl: z.httpUrl(),
+  coordinateCapturedAt: z.iso.datetime({ offset: true }),
+});
+
+export const RouteResultSchema = z.strictObject({
+  engineVersion: z.literal(ROUTE_ENGINE_VERSION),
+  origin: RouteMarketRefSchema,
+  destination: RouteMarketRefSchema,
+  commodity: z.strictObject({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    variety: z.string().min(1).optional(),
+    unit: z.literal("quintal"),
+  }),
+  quantity: z.strictObject({
+    requestedKg: z.int().positive(),
+    requestedQuintals: z.number().positive(),
+    requestedTonnes: z.number().positive(),
+    saleableKg: z.int().nonnegative(),
+    saleableQuintals: z.number().nonnegative(),
+    saleableTonnes: z.number().nonnegative(),
+    shrinkageKg: z.int().nonnegative(),
+    shrinkageQuintals: z.number().nonnegative(),
+    shrinkageTonnes: z.number().nonnegative(),
+  }),
+  distance: z.strictObject({
+    method: z.literal("haversine_great_circle_estimated"),
+    metres: z.int().nonnegative(),
+    kilometres: z.number().nonnegative(),
+    earthRadiusMetres: z.number().positive(),
+    note: nonEmptyString,
+  }),
+  price: z.strictObject({
+    observationId: z.string().min(1),
+    date: z.iso.date(),
+    grade: z.string().min(1),
+    field: z.enum(ROUTE_PRICE_FIELDS),
+    paisePerQtl: z.int().positive(),
+    sourceId: z.string().min(1),
+    sourceTitle: z.string().min(1),
+  }),
+  grossSaleValuePaise: paise,
+  costLines: z.array(RouteCostLineSchema),
+  totalSellerBorneCostPaise: paise,
+  totalBuyerBorneCostPaise: paise,
+  netRealizationPaise: paise,
+  netPerKg: z.strictObject({
+    roundedPaise: paise,
+    unit: z.literal("paise_per_kg"),
+    exactRupees: nonEmptyString,
+  }),
+  netPerQuintal: z.strictObject({
+    roundedPaise: paise,
+    unit: z.literal("paise_per_quintal"),
+    exactRupees: nonEmptyString,
+  }),
+  netPerTonne: z.strictObject({
+    roundedPaise: paise,
+    unit: z.literal("paise_per_tonne"),
+    exactRupees: nonEmptyString,
+  }),
+  currency: z.literal("INR"),
+  moneyUnit: z.literal("paise"),
+  conversions: z.strictObject({
+    kilogramsPerQuintal: z.literal(KG_PER_QUINTAL),
+    kilogramsPerTonne: z.literal(KG_PER_TONNE),
+    quintalsPerTonne: z.literal(QUINTALS_PER_TONNE),
+    metresPerKilometre: z.literal(METRES_PER_KILOMETRE),
+  }),
+  rounding: z.literal(ROUTE_ROUNDING),
+  assumptions: z.strictObject({
+    registryVersion: z.string().min(1),
+    used: z.array(
+      z.strictObject({
+        id: z.string().min(1),
+        version: z.string().min(1),
+        appliesTo: z.string().min(1),
+      }),
+    ),
+  }),
+  warnings: z.array(nonEmptyString),
+});
+
+export type RouteCostLine = z.infer<typeof RouteCostLineSchema>;
+export type RouteResult = z.infer<typeof RouteResultSchema>;
+
+function invariant(
+  condition: boolean,
+  message: string,
+  details: Record<string, unknown> = {},
+): asserts condition {
+  if (!condition) {
+    throw new RouteEconomicsError("INVARIANT_VIOLATION", message, details);
+  }
+}
+
+function mulDivRound(
+  value: number,
+  multiplier: number,
+  divisor: number,
+): number {
+  invariant(
+    Number.isSafeInteger(value) && value >= 0,
+    "mulDivRound value must be a non-negative safe integer",
+    { value },
+  );
+  invariant(
+    Number.isSafeInteger(multiplier) && multiplier >= 0,
+    "mulDivRound multiplier must be a non-negative safe integer",
+    { multiplier },
+  );
+  invariant(
+    Number.isSafeInteger(divisor) && divisor > 0,
+    "mulDivRound divisor must be a positive safe integer",
+    { divisor },
+  );
+
+  const numerator = BigInt(value) * BigInt(multiplier);
+  const result = (numerator + BigInt(Math.floor(divisor / 2))) / BigInt(divisor);
+  const numeric = Number(result);
+
+  if (!Number.isSafeInteger(numeric)) {
+    throw new RouteEconomicsError(
+      "ARITHMETIC_OVERFLOW",
+      "Rounded monetary result exceeds the safe integer range",
+      { value, multiplier, divisor },
+    );
+  }
+
+  return numeric;
+}
+
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}
+
+function exactRupeesPerUnit(
+  netPaise: number,
+  quantityKg: number,
+  kilogramsPerUnit: number,
+): string {
+  invariant(
+    Number.isSafeInteger(netPaise) && netPaise >= 0,
+    "exactRupeesPerUnit netPaise must be a non-negative safe integer",
+    { netPaise },
+  );
+  invariant(
+    Number.isSafeInteger(quantityKg) && quantityKg > 0,
+    "exactRupeesPerUnit quantityKg must be a positive safe integer",
+    { quantityKg },
+  );
+
+  const scale = BigInt(1_000_000);
+  const scaled =
+    (BigInt(netPaise) * BigInt(kilogramsPerUnit) * scale) /
+    (BigInt(100) * BigInt(quantityKg));
+  const whole = scaled / scale;
+  const fraction = (scaled % scale)
+    .toString()
+    .padStart(6, "0")
+    .replace(/0+$/, "");
+
+  return fraction.length === 0 ? whole.toString() : `${whole}.${fraction}`;
+}
+
+function haversineMetres(
+  origin: MarketLocation,
+  destination: MarketLocation,
+): number {
+  const lat1 = toRadians(origin.latitude);
+  const lat2 = toRadians(destination.latitude);
+  const deltaLat = toRadians(destination.latitude - origin.latitude);
+  const deltaLon = toRadians(destination.longitude - origin.longitude);
+
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon / 2) ** 2;
+  const clamped = Math.min(1, Math.max(0, a));
+  const centralAngle =
+    2 * Math.atan2(Math.sqrt(clamped), Math.sqrt(1 - clamped));
+
+  return Math.round(HAVERSINE_EARTH_RADIUS_METRES * centralAngle);
+}
+
+function resolveMarket(
+  marketId: string,
+  role: "origin" | "destination",
+): { market: Market; location: MarketLocation } {
+  const market = marketById.get(marketId);
+  if (market === undefined) {
+    throw new RouteEconomicsError(
+      "UNKNOWN_MARKET",
+      `Unknown ${role} market: ${marketId}`,
+      { role, marketId },
+    );
+  }
+
+  const location = locationByMarketId.get(marketId);
+  if (location === undefined) {
+    throw new RouteEconomicsError(
+      "UNRESOLVED_MARKET",
+      `${role[0]?.toUpperCase()}${role.slice(1)} market has no validated coordinates: ${marketId}`,
+      { role, marketId, marketName: market.name },
+    );
+  }
+
+  if (
+    location.canonicalMarketName !== market.name ||
+    location.district !== market.district ||
+    location.state !== market.state
+  ) {
+    throw new RouteEconomicsError(
+      "LOCATION_SNAPSHOT_MISMATCH",
+      `Location registry record does not match snapshot identity for ${marketId}`,
+      {
+        role,
+        marketId,
+        snapshot: {
+          name: market.name,
+          district: market.district,
+          state: market.state,
+        },
+        location: {
+          name: location.canonicalMarketName,
+          district: location.district,
+          state: location.state,
+        },
+      },
+    );
+  }
+
+  return { market, location };
+}
+
+function resolveCommodity(commodityId: string): Commodity {
+  const commodity = commodityById.get(commodityId);
+  if (commodity === undefined) {
+    throw new RouteEconomicsError(
+      "UNKNOWN_COMMODITY",
+      `Unknown commodity: ${commodityId}`,
+      { commodityId },
+    );
+  }
+  return commodity;
+}
+
+function resolvePrice(
+  request: ParsedRouteRequest,
+  destinationMarketId: string,
+): { observation: PriceObservation; source: SourceRef } {
+  const selection = request.priceSelection ?? {
+    field: "modal" as const,
+    date: undefined,
+    grade: undefined,
+  };
+  const candidates = snapshot.priceObservations.filter(
+    (observation) =>
+      observation.marketId === destinationMarketId &&
+      observation.commodityId === request.commodityId,
+  );
+
+  if (candidates.length === 0) {
+    throw new RouteEconomicsError(
+      "NO_PRICE_OBSERVATION",
+      "No observed price exists for the destination market and commodity",
+      {
+        destinationMarketId,
+        commodityId: request.commodityId,
+      },
+    );
+  }
+
+  const latestDate = [...new Set(candidates.map((item) => item.date))]
+    .sort()
+    .at(-1);
+  invariant(latestDate !== undefined, "Price candidates must include a date");
+
+  const selectedDate = selection.date ?? latestDate;
+  let selected = candidates.filter(
+    (observation) => observation.date === selectedDate,
+  );
+
+  if (selection.grade !== undefined) {
+    selected = selected.filter(
+      (observation) => observation.grade === selection.grade,
+    );
+  }
+
+  if (selected.length === 0) {
+    throw new RouteEconomicsError(
+      "NO_PRICE_OBSERVATION",
+      "No observed price matches the requested date and grade",
+      {
+        destinationMarketId,
+        commodityId: request.commodityId,
+        date: selectedDate,
+        grade: selection.grade ?? null,
+      },
+    );
+  }
+
+  if (selected.length > 1) {
+    throw new RouteEconomicsError(
+      "PRICE_SELECTION_AMBIGUOUS",
+      "Multiple observed grades match; supply priceSelection.grade",
+      {
+        destinationMarketId,
+        commodityId: request.commodityId,
+        date: selectedDate,
+        grades: selected.map((observation) => observation.grade).sort(),
+      },
+    );
+  }
+
+  const observation = selected[0];
+  invariant(observation !== undefined, "Selected price must exist");
+
+  const source = sourceById.get(observation.sourceId);
+  if (source === undefined) {
+    throw new RouteEconomicsError(
+      "UNSUPPORTED_PRICE_EVIDENCE",
+      "Observed price references an unknown source",
+      {
+        observationId: observation.id,
+        sourceId: observation.sourceId,
+      },
+    );
+  }
+
+  return { observation, source };
+}
+
+function marketRef(
+  market: Market,
+  location: MarketLocation,
+): z.infer<typeof RouteMarketRefSchema> {
+  return {
+    id: market.id,
+    name: market.name,
+    district: market.district,
+    state: market.state,
+    latitude: location.latitude,
+    longitude: location.longitude,
+    coordinatePrecision: location.coordinatePrecision,
+    coordinateSource: location.source,
+    coordinateSourceUrl: location.sourceUrl,
+    coordinateCapturedAt: location.capturedAt,
+  };
+}
+
+function assumptionApplies(
+  assumption: EconomicAssumption,
+  destinationState: string,
+): boolean {
+  if (assumption.jurisdiction.startsWith("Maharashtra")) {
+    return destinationState === "Maharashtra";
+  }
+  return assumption.jurisdiction === "India";
+}
+
+function toCostLine(
+  assumption: EconomicAssumption,
+  amountPaise: number,
+  basis: string,
+): RouteCostLine {
+  const deductedFromSellerNet =
+    assumption.costBearer === "farmer_seller" &&
+    assumption.farmerNetEffect === "deduct";
+
+  invariant(
+    !(
+      assumption.costBearer === "buyer_trader" &&
+      assumption.farmerNetEffect === "deduct"
+    ),
+    `Registry assumption ${assumption.id} illegally deducts a buyer-borne cost`,
+    { assumptionId: assumption.id },
+  );
+
+  return {
+    assumptionId: assumption.id,
+    label: assumption.label,
+    category: assumption.category,
+    evidenceKind: assumption.evidenceKind,
+    payer: assumption.costBearer,
+    farmerNetEffect: assumption.farmerNetEffect,
+    deductedFromSellerNet,
+    amountPaise,
+    basis,
+  };
+}
+
+function priceFieldKey(
+  field: (typeof ROUTE_PRICE_FIELDS)[number],
+): "modalPaisePerQtl" | "minPaisePerQtl" | "maxPaisePerQtl" {
+  if (field === "min") {
+    return "minPaisePerQtl";
+  }
+  if (field === "max") {
+    return "maxPaisePerQtl";
+  }
+  return "modalPaisePerQtl";
+}
+
+export function calculateRouteEconomics(input: RouteRequest): RouteResult {
+  const request = RouteRequestSchema.parse(input);
+  const { market: originMarket, location: originLocation } = resolveMarket(
+    request.originMarketId,
+    "origin",
+  );
+  const { market: destinationMarket, location: destinationLocation } =
+    resolveMarket(request.destinationMarketId, "destination");
+  const commodity = resolveCommodity(request.commodityId);
+  const { observation, source } = resolvePrice(
+    request,
+    destinationMarket.id,
+  );
+
+  const selection = request.priceSelection ?? {
+    field: "modal" as const,
+    date: undefined,
+    grade: undefined,
+  };
+  const pricePaise =
+    request.pricePaisePerQtlOverride ??
+    observation[priceFieldKey(selection.field)];
+
+  invariant(
+    Number.isSafeInteger(pricePaise) && pricePaise > 0,
+    "Selected price must be a positive integer paise value",
+    { observationId: observation.id, pricePaise },
+  );
+
+  const distanceMetres = haversineMetres(
+    originLocation,
+    destinationLocation,
+  );
+  const requestedKg = request.quantityKg;
+  const grossSaleValuePaise = mulDivRound(pricePaise, requestedKg, 100);
+
+  const costLines: RouteCostLine[] = [];
+  const usedAssumptions: Array<{
+    id: string;
+    version: string;
+    appliesTo: string;
+  }> = [];
+  const warnings: string[] = [];
+
+  const pushLine = (
+    assumption: EconomicAssumption,
+    amountPaise: number,
+    basis: string,
+  ): void => {
+    costLines.push(toCostLine(assumption, amountPaise, basis));
+    if (!usedAssumptions.some((entry) => entry.id === assumption.id)) {
+      usedAssumptions.push({
+        id: assumption.id,
+        version: assumption.version,
+        // Scope of the shared assumption, so a consumer can tell a
+        // destination-specific market schedule from a statewide or
+        // benchmark model assumption without inspecting the id string.
+        appliesTo: assumption.appliesTo,
+      });
+    }
+  };
+
+  const freight = getAssumption("road-freight-national-benchmark");
+  if (assumptionApplies(freight, destinationMarket.state)) {
+    const freightValue =
+      request.freightPaisePerTonneKmOverride ?? freight.value;
+    const amount = mulDivRound(
+      requestedKg * distanceMetres,
+      freightValue,
+      KG_PER_TONNE * METRES_PER_KILOMETRE,
+    );
+    pushLine(
+      freight,
+      amount,
+      `${freightValue} paise/tonne-km x (${requestedKg} kg / ${KG_PER_TONNE} kg per tonne) x (${distanceMetres} m / ${METRES_PER_KILOMETRE} m per km); straight-line Haversine distance, not a road distance.${request.freightPaisePerTonneKmOverride === undefined ? "" : " Scenario freight override applied; registry value is not used for this line."}`,
+    );
+  }
+
+  const commission = getAssumption("commission-adati-maharashtra");
+  if (assumptionApplies(commission, destinationMarket.state)) {
+    const amount = mulDivRound(
+      grossSaleValuePaise,
+      commission.value,
+      10_000,
+    );
+    pushLine(
+      commission,
+      amount,
+      `${commission.value} bps x gross sale value ${grossSaleValuePaise} paise.`,
+    );
+  }
+
+  const marketFee = getAssumption("market-fee-maharashtra-apmc");
+  if (assumptionApplies(marketFee, destinationMarket.state)) {
+    const amount = mulDivRound(grossSaleValuePaise, marketFee.value, 10_000);
+    pushLine(
+      marketFee,
+      amount,
+      `${marketFee.value} bps x gross sale value ${grossSaleValuePaise} paise; buyer-borne by statute, not deducted from seller net.`,
+    );
+  }
+
+  const supervision = getAssumption(
+    "supervision-cost-maharashtra-apmc",
+  );
+  if (assumptionApplies(supervision, destinationMarket.state)) {
+    const amount = mulDivRound(grossSaleValuePaise, supervision.value, 10_000);
+    pushLine(
+      supervision,
+      amount,
+      `${supervision.value} bps x gross sale value ${grossSaleValuePaise} paise; buyer-borne statutory ceiling, not deducted from seller net.`,
+    );
+  }
+
+  const sellerLabourAssumptionIds = [
+    "loading-hamali-lasalgaon",
+    "unloading-utarai-lasalgaon",
+    "handling-warai-lasalgaon",
+    "weighing-tolai-lasalgaon",
+  ] as const;
+
+  for (const assumptionId of sellerLabourAssumptionIds) {
+    const assumption = getAssumption(assumptionId);
+    if (!assumptionApplies(assumption, destinationMarket.state)) {
+      continue;
+    }
+    const amount = mulDivRound(requestedKg, assumption.value, KG_PER_QUINTAL);
+    pushLine(
+      assumption,
+      amount,
+      `${assumption.value} paise/quintal x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal.`,
+    );
+  }
+
+  if (request.storageDays !== undefined && request.storageDays > 0) {
+    const storage = getAssumption("storage-cost-configurable");
+    const months = Math.ceil(request.storageDays / 30);
+    const amount = mulDivRound(
+      requestedKg * months,
+      storage.value,
+      KG_PER_QUINTAL,
+    );
+    pushLine(
+      storage,
+      amount,
+      `${storage.value} paise/quintal/month x ${months} month(s) x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal; months are ceil(storageDays / 30).`,
+    );
+
+    if (storage.value === 0) {
+      warnings.push(
+        "Storage cost used the registry's zero sentinel; no storage charge was applied. Override the assumption only with a dated, market-specific quote.",
+      );
+    }
+  }
+
+  let shrinkageKg = 0;
+
+  if (request.applyStorageShrinkage === true) {
+    if (request.storageDays === undefined || request.storageDays <= 0) {
+      throw new RouteEconomicsError(
+        "SHRINKAGE_REQUIRES_STORAGE_DAYS",
+        "Storage shrinkage requires a positive storageDays value",
+        { storageDays: request.storageDays ?? null },
+      );
+    }
+
+    const commodityName = commodity.name.toLowerCase();
+    const shrinkageAssumptionId =
+      commodityName === "rice"
+        ? "storage-shrinkage-rice-cag"
+        : commodityName === "wheat"
+          ? "storage-shrinkage-wheat-cag"
+          : undefined;
+
+    if (shrinkageAssumptionId === undefined) {
+      throw new RouteEconomicsError(
+        "SHRINKAGE_UNSUPPORTED",
+        "No sourced storage-shrinkage assumption supports this commodity",
+        {
+          commodityId: commodity.id,
+          commodityName: commodity.name,
+          supportedCommodities: ["Rice", "Wheat"],
+        },
+      );
+    }
+
+    const shrinkageAssumption = getAssumption(shrinkageAssumptionId);
+    shrinkageKg = mulDivRound(
+      requestedKg,
+      shrinkageAssumption.value * request.storageDays,
+      10_000 * 365,
+    );
+
+    invariant(
+      shrinkageKg <= requestedKg,
+      "Shrinkage cannot exceed the requested quantity",
+      { requestedKg, shrinkageKg },
+    );
+
+    const amount = mulDivRound(pricePaise, shrinkageKg, 100);
+    pushLine(
+      shrinkageAssumption,
+      amount,
+      `${shrinkageAssumption.value} bps/year x ${request.storageDays} day(s) x ${requestedKg} kg / (10,000 x 365); valued at ${pricePaise} paise/quintal.`,
+    );
+
+    if (shrinkageAssumption.value === 0) {
+      warnings.push(
+        "The selected storage-shrinkage assumption is zero; the quantity-loss line is zero.",
+      );
+    }
+  }
+
+  const sellerBorne = costLines.filter(
+    (line) => line.deductedFromSellerNet,
+  );
+  const buyerBorne = costLines.filter(
+    (line) => !line.deductedFromSellerNet,
+  );
+  const totalSellerBorneCostPaise = sellerBorne.reduce(
+    (total, line) => total + line.amountPaise,
+    0,
+  );
+  const totalBuyerBorneCostPaise = buyerBorne.reduce(
+    (total, line) => total + line.amountPaise,
+    0,
+  );
+
+  invariant(
+    Number.isSafeInteger(totalSellerBorneCostPaise),
+    "Seller-borne cost total exceeds safe integer range",
+  );
+  invariant(
+    Number.isSafeInteger(totalBuyerBorneCostPaise),
+    "Buyer-borne cost total exceeds safe integer range",
+  );
+
+  const netRealizationPaise =
+    grossSaleValuePaise - totalSellerBorneCostPaise;
+
+  if (netRealizationPaise < 0) {
+    throw new RouteEconomicsError(
+      "NET_REALIZATION_NEGATIVE",
+      "Seller-borne costs exceed gross sale value",
+      {
+        grossSaleValuePaise,
+        totalSellerBorneCostPaise,
+        netRealizationPaise,
+      },
+    );
+  }
+
+  const saleableKg = requestedKg - shrinkageKg;
+  invariant(saleableKg >= 0, "Saleable quantity cannot be negative");
+  invariant(
+    saleableKg + shrinkageKg === requestedKg,
+    "Saleable and shrinkage quantities must add up to the requested quantity",
+  );
+  invariant(
+    grossSaleValuePaise === mulDivRound(pricePaise, requestedKg, 100),
+    "Gross sale value must equal paise per quintal x kilograms / 100",
+  );
+  invariant(
+    netRealizationPaise ===
+      grossSaleValuePaise - totalSellerBorneCostPaise,
+    "Net realization must equal gross sale value minus seller-borne costs",
+  );
+  invariant(
+    totalSellerBorneCostPaise ===
+      sellerBorne.reduce((total, line) => total + line.amountPaise, 0),
+    "Seller-borne total must equal the sum of deducted lines",
+  );
+  invariant(
+    totalBuyerBorneCostPaise ===
+      buyerBorne.reduce((total, line) => total + line.amountPaise, 0),
+    "Buyer-borne total must equal the sum of non-deducted lines",
+  );
+  invariant(
+    costLines.every((line) => line.amountPaise >= 0),
+    "Cost lines must be non-negative",
+  );
+  invariant(
+    costLines.every(
+      (line) =>
+        line.deductedFromSellerNet ===
+        (line.payer === "farmer_seller" &&
+          line.farmerNetEffect === "deduct"),
+    ),
+    "Deduction flags must follow registry payer metadata",
+  );
+
+  const requestedQuintals = requestedKg / KG_PER_QUINTAL;
+  const requestedTonnes = requestedKg / KG_PER_TONNE;
+  const saleableQuintals = saleableKg / KG_PER_QUINTAL;
+  const saleableTonnes = saleableKg / KG_PER_TONNE;
+  const shrinkageQuintals = shrinkageKg / KG_PER_QUINTAL;
+  const shrinkageTonnes = shrinkageKg / KG_PER_TONNE;
+  const netPerKgPaise = mulDivRound(netRealizationPaise, 1, requestedKg);
+  const netPerQuintalPaise = mulDivRound(
+    netRealizationPaise,
+    KG_PER_QUINTAL,
+    requestedKg,
+  );
+  const netPerTonnePaise = mulDivRound(
+    netRealizationPaise,
+    KG_PER_TONNE,
+    requestedKg,
+  );
+
+  invariant(
+    Math.abs(requestedQuintals * KG_PER_QUINTAL - requestedKg) < 1e-9,
+    "Kilograms and quintals must convert consistently",
+    { requestedKg, requestedQuintals },
+  );
+  invariant(
+    Math.abs(requestedTonnes * KG_PER_TONNE - requestedKg) < 1e-9,
+    "Kilograms and tonnes must convert consistently",
+    { requestedKg, requestedTonnes },
+  );
+  invariant(
+    Math.abs(
+      requestedTonnes * QUINTALS_PER_TONNE - requestedQuintals,
+    ) < 1e-9,
+    "Tonnes and quintals must convert consistently",
+    { requestedTonnes, requestedQuintals },
+  );
+  invariant(
+    Math.abs(saleableQuintals + shrinkageQuintals - requestedQuintals) <
+      1e-9,
+    "Saleable and shrinkage quintals must add up to requested quintals",
+  );
+  invariant(
+    Math.abs(shrinkageTonnes + saleableTonnes - requestedTonnes) < 1e-9,
+    "Saleable and shrinkage tonnes must add up to the requested tonnes",
+  );
+
+  const result: RouteResult = {
+    engineVersion: ROUTE_ENGINE_VERSION,
+    origin: marketRef(originMarket, originLocation),
+    destination: marketRef(destinationMarket, destinationLocation),
+    commodity: {
+      id: commodity.id,
+      name: commodity.name,
+      ...(commodity.variety === undefined
+        ? {}
+        : { variety: commodity.variety }),
+      unit: commodity.unit,
+    },
+    quantity: {
+      requestedKg,
+      requestedQuintals,
+      requestedTonnes,
+      saleableKg,
+      saleableQuintals,
+      saleableTonnes,
+      shrinkageKg,
+      shrinkageQuintals,
+      shrinkageTonnes,
+    },
+    distance: {
+      method: "haversine_great_circle_estimated",
+      metres: distanceMetres,
+      kilometres: distanceMetres / METRES_PER_KILOMETRE,
+      earthRadiusMetres: HAVERSINE_EARTH_RADIUS_METRES,
+      note: "Estimated straight-line great-circle distance between validated market coordinates. No road-distance multiplier or routing service is applied.",
+    },
+    price: {
+      observationId: observation.id,
+      date: observation.date,
+      grade: observation.grade,
+      field: selection.field,
+      paisePerQtl: pricePaise,
+      sourceId: source.id,
+      sourceTitle: source.dataset,
+    },
+    grossSaleValuePaise,
+    costLines,
+    totalSellerBorneCostPaise,
+    totalBuyerBorneCostPaise,
+    netRealizationPaise,
+    netPerKg: {
+      roundedPaise: netPerKgPaise,
+      unit: "paise_per_kg",
+      exactRupees: exactRupeesPerUnit(netRealizationPaise, requestedKg, 1),
+    },
+    netPerQuintal: {
+      roundedPaise: netPerQuintalPaise,
+      unit: "paise_per_quintal",
+      exactRupees: exactRupeesPerUnit(
+        netRealizationPaise,
+        requestedKg,
+        KG_PER_QUINTAL,
+      ),
+    },
+    netPerTonne: {
+      roundedPaise: netPerTonnePaise,
+      unit: "paise_per_tonne",
+      exactRupees: exactRupeesPerUnit(
+        netRealizationPaise,
+        requestedKg,
+        KG_PER_TONNE,
+      ),
+    },
+    currency: "INR",
+    moneyUnit: "paise",
+    conversions: {
+      kilogramsPerQuintal: KG_PER_QUINTAL,
+      kilogramsPerTonne: KG_PER_TONNE,
+      quintalsPerTonne: QUINTALS_PER_TONNE,
+      metresPerKilometre: METRES_PER_KILOMETRE,
+    },
+    rounding: ROUTE_ROUNDING,
+    assumptions: {
+      registryVersion: assumptionRegistry.registryVersion,
+      used: usedAssumptions,
+    },
+    warnings,
+  };
+
+  const parsed = RouteResultSchema.parse(result);
+
+  invariant(
+    parsed.netRealizationPaise ===
+      parsed.grossSaleValuePaise - parsed.totalSellerBorneCostPaise,
+    "Parsed route result violates net-realization conservation",
+  );
+
+  return parsed;
+}

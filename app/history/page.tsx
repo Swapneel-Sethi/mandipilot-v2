@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shell/page-header";
-import { SnapshotBadge } from "@/components/shell/snapshot-badge";
+import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 import { buttonClassName } from "@/components/ui/button";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -19,7 +19,7 @@ export default function HistoryPage() {
         title="History"
         subtitle="Previous decisions stored on this device."
         support="No account or cloud storage is used."
-        badge={<SnapshotBadge state="unavailable" className="lg:hidden" />}
+        badge={<SnapshotStatusBadge className="lg:hidden" />}
       />
 
       <Callout tone="info" className="mb-4">

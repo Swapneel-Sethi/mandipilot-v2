@@ -6,7 +6,7 @@ import { CommandBar } from "@/components/ask/command-bar";
 import { InterpretationPanel } from "@/components/ask/interpretation-panel";
 import { ManualAnalysisPanel } from "@/components/ask/manual-analysis-panel";
 import { PageHeader } from "@/components/shell/page-header";
-import { SnapshotBadge } from "@/components/shell/snapshot-badge";
+import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
@@ -55,7 +55,7 @@ export default function AskPage() {
         title="Ask MandiPilot"
         subtitle="Resolve a selling decision using observed prices and deterministic route economics."
         support="The agent selects tools and explains results. It never supplies the authoritative market price or calculation."
-        badge={<SnapshotBadge state="unavailable" className="lg:hidden" />}
+        badge={<SnapshotStatusBadge className="lg:hidden" />}
       />
 
       <div className="grid gap-4 min-[1200px]:grid-cols-12">

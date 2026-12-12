@@ -18,7 +18,7 @@ export function ScenarioLabPlaceholder() {
   return (
     <Panel
       title="What-if scenario"
-      description="Deterministic what-if only. Not a forecast."
+      description="Deterministic what-if only."
       action={<Badge variant="outline">Unavailable</Badge>}
       className="mb-4"
     >
