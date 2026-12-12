@@ -58,6 +58,21 @@ actual output of the run on 2026-12-13.
 | No key material in the event stream | Clean |
 | Buyer borne excluded from seller net | Invariant holds |
 
+## Presentation
+
+The submission deck is built from the official template, not from a custom design.
+
+| Check | Result |
+|---|---|
+| Source template | `RackItUp-2026-PPT-Template.pptx`, read only, never modified |
+| Build | `python submission/build-official-deck.py` |
+| Deck | `submission/MandiPilot-Rack-It-Up-2026.pptx`, 10 slides |
+| PDF | `submission/MandiPilot-Rack-It-Up-2026.pdf`, 10 pages, exported from that PPTX |
+| Slides | Official cover, five official sections, thank you, plus three added slides for the economics comparison, the production screenshots and the Decision Artifact |
+| Branding | Official header, logos, footer, palette, type scale and page numbering kept on every slide |
+| Template instructions slide | Deleted, as the template itself requires |
+| Verification | `python submission/verify-deck.py` → 240 checks, all passed |
+
 ## Submission pack
 
 | File | Status |
@@ -66,15 +81,18 @@ actual output of the run on 2026-12-13.
 | `submission/demo-shot-list.md` | Present, 11 shots |
 | `submission/judge-notes.md` | Present, verified figures |
 | `submission/submission-checklist.md` | This file |
-| `submission/MandiPilot-Rack-It-Up-2026.pptx` | Present, 10 slides |
-| `submission/MandiPilot-Rack-It-Up-2026.pdf` | Present, 10 pages |
+| `submission/MandiPilot-Rack-It-Up-2026.pptx` | Present, 10 slides, built from `RackItUp-2026-PPT-Template.pptx` |
+| `submission/MandiPilot-Rack-It-Up-2026.pdf` | Present, 10 pages, exported from that PPTX |
+| `submission/assets/` | Production screenshots used in the deck |
+| `submission/build-official-deck.py` | Rebuilds the deck from the official template |
+| `submission/verify-deck.py` | Deck and PDF verification |
 | `README.md` | Live product, golden journey, submission pack, limitations |
 
 ## Honesty checks
 
 | Check | Result |
 |---|---|
-| Screenshots fabricated | None used |
+| Screenshots fabricated | No. The deck's two screenshots are headless Chrome captures of the live production deployment, taken on 2026-12-13 |
 | Statistics invented | None. Every figure is from the live API or the snapshot metadata |
 | Test results invented | No. Results above are the run output |
 | Video claimed | No. No recording exists and none is claimed |

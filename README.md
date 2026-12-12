@@ -297,8 +297,16 @@ The Rack It Up 2026 submission material lives in `submission/`:
 | `submission/demo-shot-list.md` | Exact screen sequence and timing |
 | `submission/judge-notes.md` | Technical claims, evidence, and known limits |
 | `submission/submission-checklist.md` | Pre-submission verification list |
-| `submission/MandiPilot-Rack-It-Up-2026.pptx` | Ten slide presentation |
+| `submission/MandiPilot-Rack-It-Up-2026.pptx` | Ten slide presentation, built from `RackItUp-2026-PPT-Template.pptx` |
 | `submission/MandiPilot-Rack-It-Up-2026.pdf` | Same deck as PDF |
+| `submission/assets/` | Production screenshots used in the deck, captured from the live deployment |
+| `submission/build-official-deck.py` | Rebuilds the deck from the untouched official template |
+| `submission/verify-deck.py` | Checks the deck and PDF against the official template and verified figures |
+
+The presentation is not a custom deck. It is the official Rack It Up 2026 template
+with its own cover, section slides and thank-you slide filled in, plus three added
+slides for the economics comparison, the production screenshots and the Decision
+Artifact. The template file itself is only ever read.
 
 ## Development
 
