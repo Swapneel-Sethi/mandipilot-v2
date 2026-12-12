@@ -379,21 +379,50 @@ test("tool loop limit prevents endless calls", async () => {
   assert.equal(error.code, "TOOL_LOOP_LIMIT");
 });
 
+/**
+ * Runs the agent route with ADAPTION_API_KEY removed from the process
+ * environment so the missing key path is exercised identically whether or not
+ * the ambient shell has a key configured. The previous value is always
+ * restored, so no other test observes the change.
+ */
+async function withMissingAdaptionKey<T>(run: () => Promise<T>): Promise<T> {
+  const previous = process.env.ADAPTION_API_KEY;
+  delete process.env.ADAPTION_API_KEY;
+  try {
+    return await run();
+  } finally {
+    if (previous === undefined) {
+      delete process.env.ADAPTION_API_KEY;
+    } else {
+      process.env.ADAPTION_API_KEY = previous;
+    }
+  }
+}
+
 test("agent SSE route returns an event stream and reports missing key", async () => {
-  const response = await postAgent(
-    new Request("http://localhost/api/agent", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ prompt: "Test prompt" }),
-    }),
+  const ambientKey = process.env.ADAPTION_API_KEY;
+
+  const { status, contentType, body } = await withMissingAdaptionKey(
+    async () => {
+      const response = await postAgent(
+        new Request("http://localhost/api/agent", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ prompt: "Test prompt" }),
+        }),
+      );
+
+      return {
+        status: response.status,
+        contentType: response.headers.get("content-type") ?? "",
+        body: await response.text(),
+      };
+    },
   );
 
-  assert.equal(response.status, 200);
-  assert.match(
-    response.headers.get("content-type") ?? "",
-    /text\/event-stream/,
-  );
-  const body = await response.text();
+  assert.equal(process.env.ADAPTION_API_KEY, ambientKey, "env must be restored");
+  assert.equal(status, 200);
+  assert.match(contentType, /text\/event-stream/);
   assert.match(body, /event: agent/);
   assert.match(body, /ADAPTION_API_KEY_MISSING/);
 });
