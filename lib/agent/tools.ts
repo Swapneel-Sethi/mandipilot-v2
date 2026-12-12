@@ -85,6 +85,7 @@ const searchMarketsArgumentsSchema = z.strictObject({
   state: z.string().min(1).max(100).optional(),
   district: z.string().min(1).max(100).optional(),
   commodityId: z.string().min(1).max(200).optional(),
+  commodityQuery: z.string().min(1).max(200).optional(),
   grade: z.string().min(1).max(200).optional(),
   date: z.iso.date().optional(),
   limit: z.int().positive().max(50).default(20),
@@ -382,6 +383,16 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
         return false;
       }
       if (args.commodityId !== undefined && observation.commodityId !== args.commodityId) {
+        return false;
+      }
+      const commodityQuery = args.commodityQuery?.trim().toLowerCase();
+      if (
+        commodityQuery !== undefined &&
+        ![
+          observation.commodity.name,
+          observation.commodity.variety ?? "",
+        ].some((value) => value.toLowerCase().includes(commodityQuery))
+      ) {
         return false;
       }
       if (args.grade !== undefined && observation.grade !== args.grade) {
@@ -831,7 +842,7 @@ export function listAgentTools(): Array<{
       type: "function",
       name: "search_markets",
       description:
-        "Search validated market price observations. Returns observed snapshot data only, never invented values.",
+        "Search validated market price observations. Use this once to discover canonical market and commodity IDs. Do not use it to rank or compare destinations.",
       parameters: {
         type: "object",
         additionalProperties: false,
@@ -840,6 +851,7 @@ export function listAgentTools(): Array<{
           state: { type: "string", maxLength: 100 },
           district: { type: "string", maxLength: 100 },
           commodityId: { type: "string", maxLength: 200 },
+          commodityQuery: { type: "string", maxLength: 200 },
           grade: { type: "string", maxLength: 200 },
           date: { type: "string", format: "date" },
           limit: { type: "integer", minimum: 1, maximum: 50, default: 20 },
@@ -883,7 +895,7 @@ export function listAgentTools(): Array<{
       type: "function",
       name: "compare_routes",
       description:
-        "Compare 2 to 4 candidate destinations and return the deterministic ranked recommendation and Decision Artifact.",
+        "Compare 2 to 4 candidate destinations and return the deterministic ranked recommendation and Decision Artifact. Use this for any where-to-sell, recommendation, ranking, or net realization comparison request.",
       parameters: {
         type: "object",
         additionalProperties: false,

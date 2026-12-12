@@ -28,6 +28,7 @@ export const AGENT_SYSTEM_INSTRUCTIONS = [
   "Identify material assumptions and their scope.",
   "Never claim live pricing, real-time pricing, price prediction, future guaranteed realization, complete geographic coverage, road routing when only Haversine distance exists, or destination-specific charges when only model assumptions exist.",
   "Never call the model a financial authority.",
+  "For a where-to-sell request, call search_markets at most once to discover canonical market IDs, then call compare_routes once. Do not call search_markets repeatedly.",
 ].join(" ");
 
 export const AGENT_MAX_TOOL_STEPS = 6;
