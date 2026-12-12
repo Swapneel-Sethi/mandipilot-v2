@@ -343,17 +343,20 @@ delete_slide(prs, instructions)
 
 # --- 01 cover: fill the official team details block -------------------------
 
+# The Theme and Sponsor Track values are the longest strings on the cover. At
+# 11pt the widest of them measures 3.40 in against a 3.72 in field, so no row
+# wraps into the row above and every value stays inside the official panel.
 cover_fields = [
     (4.08, "MandiPilot v2"),
     (4.49, "Swapneel Sethi"),
     (4.90, "Swapneel Sethi"),
-    (5.31, "Swapneel Sethi"),
-    (5.72, "AgriTech"),
-    (6.13, "Adaption \u00b7 OxCode"),
+    (5.31, "SOLO"),
+    (5.72, "Local Business & Commerce"),
+    (6.13, "Best Use of Adaption \u00b7 Best Build with OxCode"),
 ]
 for top, value in cover_fields:
-    add_text(cover, 3.72, top + 0.02, 3.45, 0.28, value,
-             size=13, color=INK, font=FONT_SEMI, anchor=MSO_ANCHOR.BOTTOM)
+    add_text(cover, 3.72, top + 0.02, 3.72, 0.28, value,
+             size=11, color=INK, font=FONT_SEMI, anchor=MSO_ANCHOR.BOTTOM)
 
 add_text(cover, 0.7, 3.15, 7.1, 0.26,
          "Where a farmer keeps the most money, not where the price looks highest.",
@@ -364,12 +367,11 @@ add_text(cover, 0.7, 3.15, 7.1, 0.26,
 set_bullets(by_name(problem, "TextBox 15"), [
     "A farmer with 10 tonnes of onions sees one number per mandi: the modal price. "
     "That is a quote, not a payout.",
-    "Freight, commission, market charges, labour and handling are deducted after the "
-    "sale, and they grow with distance.",
+    "Freight grows with distance, while other seller borne costs vary by destination and "
+    "applicable charges.",
     "So the highest headline price can leave the seller with the least money. The real "
     "question is where do I keep the most.",
-    "Existing price portals and mandi apps rank markets by that quote. They stop at the "
-    "number, so the seller still has to guess the costs.",
+    "Many price portals surface price observations but leave seller borne costs to the user.",
 ], size=16)
 
 # --- 03 your solution -------------------------------------------------------
@@ -379,8 +381,8 @@ set_bullets(by_name(solution, "TextBox 15"), [
     "value at the observed price, minus the costs the seller actually bears.",
     "One deterministic chain: validated snapshot, route economics, comparison, Decision "
     "Artifact, scenario engine, agent tools, Ask UI.",
-    "Money is integer paise and percentage charges are integer basis points, so ranking is "
-    "exact and reproducible. Nothing is recalculated in the browser.",
+    "Money is stored in integer paise and percentage charges are integer basis points, so "
+    "ranking is exact and reproducible. Nothing is recalculated in the browser.",
     "What makes it different: the result is a content addressed artifact that is re-verified "
     "server side, and an agent that can explain it but never author it.",
 ], size=16)
@@ -449,7 +451,8 @@ for index, (label, note) in enumerate(chain):
 
 set_bullets(by_name(feasibility, "TextBox 15"), [
     "Practical now: a captured official snapshot, no runtime price API, and every displayed "
-    "figure traceable to a recorded hash.",
+    "figure is traceable to the captured snapshot, deterministic formulas, or named "
+    "assumptions, with the snapshot hash recorded.",
     "Impact: the seller compares what they keep after costs, with the evidence attached, "
     "instead of ranking markets by a quote.",
     "Next: road routing instead of Haversine, more resolved coordinates (173 of 1,851 today), "
@@ -497,11 +500,11 @@ economics_card(
 )
 
 add_text(economics, 0.7, 6.10, 11.93, 0.28,
-         "The market quoting 100.00 more per quintal returns INR 3,744.61 less.",
+         "The market quoting INR 100 more per quintal returns INR 3,744.61 less.",
          size=15, color=MINT, font=FONT_SEMI)
 add_text(economics, 0.7, 6.42, 11.93, 0.24,
-         "Freight and market charges scale with distance. The quoted price does not. "
-         "Ranking follows a declared, identity-bound tie-break policy.",
+         "Freight grows with distance, while seller borne costs vary by route. "
+         "Ranking follows a declared, identity bound tie break policy.",
          size=10.5, color=MUTED, font=FONT)
 
 # --- 05 live demo screens (added slide, real production captures) -----------
@@ -517,7 +520,7 @@ by_name(screens, "TextBox 15")._element.getparent().remove(
 
 shots = [
     (0.7, "OVERVIEW \u00b7 validated snapshot and observed spread", "shot-home.png"),
-    (6.83, "ASK \u00b7 deterministic tools, numeric authority stated", "shot-ask.png"),
+    (6.83, "ASK \u00b7 golden question, completed run", "shot-ask.png"),
 ]
 for left, caption, filename in shots:
     add_text(screens, left, 2.50, 5.8, 0.22, caption, size=9.5, color=MINT, font=MONO)
@@ -528,7 +531,8 @@ for left, caption, filename in shots:
     picture.line.width = Pt(0.75)
 
 add_text(screens, 0.7, 6.50, 11.93, 0.22,
-         "Captured from https://mandipilot-v2.vercel.app on 2026-12-13. Real production, no mock data.",
+         "Overview and a completed Ask run, captured from https://mandipilot-v2.vercel.app "
+         "on 2026-12-13. Real production, no mock data.",
          size=10, color=DIM, font=MONO)
 
 # --- 06 verified Decision Artifact (added slide) ----------------------------
