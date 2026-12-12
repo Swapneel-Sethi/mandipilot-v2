@@ -20,6 +20,7 @@ import {
   verifyStoredDecisionArtifact,
   type VerifiedDecisionOutcome,
 } from "@/components/decision/verify-artifact-action";
+import { CopyDecisionArtifactButton } from "@/components/decision/copy-artifact-action";
 import { RouteComparison } from "@/components/decision/route-comparison";
 import { CostComposition } from "@/components/decision/cost-composition";
 import { ScenarioLab } from "@/components/decision/scenario-lab";
@@ -330,9 +331,12 @@ function VerifiedReport({
           </span>
         }
         actions={
-          <Badge variant="success" aria-label="Verification passed">
-            Verified
-          </Badge>
+          <>
+            <Badge variant="success" aria-label="Verification passed">
+              Verified
+            </Badge>
+            <CopyDecisionArtifactButton artifact={artifact} />
+          </>
         }
       />
 
