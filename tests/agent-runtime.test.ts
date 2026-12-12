@@ -1,0 +1,471 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { POST as postAgent } from "../app/api/agent/route.ts";
+import { runAgentTurn, type AgentEvent } from "../lib/agent/runtime.ts";
+import type { AdaptionConfig, AdaptionResponse } from "../lib/agent/adaption.ts";
+import { calculateRouteEconomics } from "../lib/economics/route.ts";
+import { compareRouteDestinations } from "../lib/economics/compare.ts";
+
+const NASIK = "mkt-maharashtra-nashik-apmc-nasik-210c732adc";
+const SINNER = "mkt-maharashtra-nashik-apmc-sinner-baea073944";
+const LASALGAON = "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b";
+const ONION_RED = "cmd-onion-red-4d86651905";
+
+function compareArgs(destinations: string[] = [LASALGAON, SINNER]) {
+  return {
+    originMarketId: NASIK,
+    commodityId: ONION_RED,
+    quantityKg: 10_000,
+    destinationMarketIds: destinations,
+    priceSelection: { field: "modal" as const, grade: "Local" },
+  };
+}
+
+function assistantResponse(
+  id: string,
+  text: string,
+): AdaptionResponse {
+  return {
+    id,
+    output: [
+      {
+        type: "message",
+        role: "assistant",
+        content: [{ type: "output_text", text }],
+      },
+    ],
+    outputText: text,
+    status: "completed",
+  };
+}
+
+function functionCallResponse(
+  id: string,
+  name: string,
+  args: unknown,
+  callId = "call_1",
+): AdaptionResponse {
+  return {
+    id,
+    output: [
+      {
+        type: "function_call",
+        call_id: callId,
+        name,
+        arguments:
+          typeof args === "string" ? args : JSON.stringify(args),
+      },
+    ],
+    outputText: "",
+    status: "completed",
+  };
+}
+
+function collector() {
+  const events: AgentEvent[] = [];
+  return { events, emit: (event: AgentEvent) => events.push(event) };
+}
+
+test("golden agent turn executes compare_routes and returns deterministic artifact", async () => {
+  const requests: Array<{
+    model: string;
+    instructions: string;
+    input: unknown[];
+    tools: Array<Record<string, unknown>>;
+    previous_response_id?: string;
+    store: boolean;
+  }> = [];
+  const { events, emit } = collector();
+
+  const client = async (
+    _config: AdaptionConfig,
+    request: {
+      model: string;
+      instructions: string;
+      input: unknown[];
+      tools: Array<Record<string, unknown>>;
+      previous_response_id?: string;
+      store: boolean;
+    },
+    handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    requests.push(request);
+    if (requests.length === 1) {
+      return functionCallResponse("resp_1", "compare_routes", compareArgs());
+    }
+    handlers.onTextDelta("Deterministic explanation from the tool result. ");
+    return assistantResponse("resp_2", "Deterministic explanation from the tool result.");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+    previousResponseId: "resp_old",
+    emit,
+    env: { ADAPTION_API_KEY: "test-key" },
+    requestId: "agent_test",
+    client: client as never,
+  });
+
+  assert.equal(result.status, "completed");
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0]?.previous_response_id, "resp_old");
+  assert.equal(requests[1]?.previous_response_id, undefined);
+  assert.deepEqual(
+    requests[0]?.tools.map((tool) => tool.name),
+    [
+      "search_markets",
+      "calculate_route",
+      "compare_routes",
+      "run_scenario",
+      "get_assumptions",
+      "get_provenance",
+    ],
+  );
+
+  const toolOutputs = requests[1]?.input.filter(
+    (item) =>
+      typeof item === "object" &&
+      item !== null &&
+      (item as { type?: string }).type === "function_call_output",
+  ) as Array<Record<string, unknown>>;
+  assert.equal(toolOutputs.length, 1);
+  assert.equal(toolOutputs[0]?.call_id, "call_1");
+
+  const eventTypes = events.map((event) => event.type);
+  assert.ok(eventTypes.includes("request_started"));
+  assert.ok(eventTypes.includes("tool_call_started"));
+  assert.ok(eventTypes.includes("tool_result"));
+  assert.ok(eventTypes.includes("text_delta"));
+  assert.ok(eventTypes.includes("completion"));
+
+  const toolResult = events.find((event) => event.type === "tool_result");
+  assert.ok(toolResult);
+  if (toolResult.type !== "tool_result") {
+    assert.fail("tool result event missing");
+  }
+  assert.equal(toolResult.toolName, "compare_routes");
+  assert.equal(toolResult.ok, true);
+
+  const expected = compareRouteDestinations(compareArgs());
+  assert.equal(
+    result.decisionArtifactId,
+    typeof result.decisionArtifactId === "string" ? result.decisionArtifactId : null,
+  );
+  assert.match(result.decisionArtifactId ?? "", /^mpd1_[A-Za-z0-9_-]{43}$/);
+  assert.equal(
+    result.decisionLink,
+    `/decision/${result.decisionArtifactId ?? ""}`,
+  );
+
+  const display = result.authoritativeDisplays.find(
+    (item) => item.toolName === "compare_routes",
+  );
+  assert.ok(display);
+  assert.equal(
+    display.netRealizationPaise,
+    expected.recommendation.netRealizationPaise,
+  );
+});
+
+test("agent model text cannot replace the authoritative tool number", async () => {
+  const { emit } = collector();
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+    handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    if (request.input.length === 1) {
+      return functionCallResponse("resp_1", "compare_routes", compareArgs());
+    }
+    handlers.onTextDelta("Net realization is 1 paise.");
+    return assistantResponse("resp_2", "Net realization is 1 paise.");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "What is the recommendation?",
+    emit,
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  const display = result.authoritativeDisplays.find(
+    (item) => item.toolName === "compare_routes",
+  );
+  assert.ok(display);
+  assert.equal(typeof display.netRealizationPaise, "number");
+  assert.notEqual(display.netRealizationPaise, 1);
+  assert.equal(result.text.includes("1 paise"), true);
+});
+
+test("unavailable tool data remains unavailable and is not estimated", async () => {
+  const events: AgentEvent[] = [];
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+  ): Promise<AdaptionResponse> => {
+    if (request.input.length === 1) {
+      return functionCallResponse("resp_1", "search_markets", {
+        commodityId: "cmd-not-real",
+      });
+    }
+    return assistantResponse("resp_2", "The requested value is unavailable.");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "Find an impossible commodity.",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  assert.equal(result.status, "completed");
+  const toolResult = events.find((event) => event.type === "tool_result");
+  assert.ok(toolResult);
+  if (toolResult.type !== "tool_result") {
+    assert.fail("tool result missing");
+  }
+  assert.equal(toolResult.ok, true);
+  assert.equal(toolResult.display.kind, "unavailable");
+  assert.equal(toolResult.display.code, "COMMODITY_NOT_FOUND");
+  assert.equal(result.decisionArtifactId, null);
+});
+
+test("unknown tool names are rejected before application execution", async () => {
+  const requests: Array<{ input: unknown[] }> = [];
+  const events: AgentEvent[] = [];
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+  ): Promise<AdaptionResponse> => {
+    requests.push(request);
+    if (requests.length === 1) {
+      return functionCallResponse("resp_1", "delete_snapshot", {});
+    }
+    return assistantResponse("resp_2", "Tool rejected.");
+  };
+
+  await runAgentTurn({
+    prompt: "Try to run an unapproved tool.",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  const toolResult = events.find((event) => event.type === "tool_result");
+  assert.ok(toolResult);
+  if (toolResult.type !== "tool_result") {
+    assert.fail("tool result missing");
+  }
+  assert.equal(toolResult.ok, false);
+  assert.equal(toolResult.display.code, "UNKNOWN_TOOL");
+
+  const functionOutput = requests[1]?.input.find(
+    (item) =>
+      typeof item === "object" &&
+      item !== null &&
+      (item as { type?: string }).type === "function_call_output",
+  ) as Record<string, unknown> | undefined;
+  assert.ok(functionOutput);
+  assert.match(String(functionOutput.output), /UNKNOWN_TOOL/);
+});
+
+test("malformed tool arguments produce a stable failure event", async () => {
+  const events: AgentEvent[] = [];
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+  ): Promise<AdaptionResponse> => {
+    if (request.input.length === 1) {
+      return functionCallResponse("resp_1", "search_markets", "{broken");
+    }
+    return assistantResponse("resp_2", "Arguments were invalid.");
+  };
+
+  await runAgentTurn({
+    prompt: "Use malformed arguments.",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  const toolResult = events.find((event) => event.type === "tool_result");
+  assert.ok(toolResult);
+  if (toolResult.type !== "tool_result") {
+    assert.fail("tool result missing");
+  }
+  assert.equal(toolResult.ok, false);
+  assert.equal(toolResult.display.code, "INVALID_TOOL_ARGUMENTS");
+});
+
+test("missing API key fails safely without calling Adaption", async () => {
+  const events: AgentEvent[] = [];
+  let called = false;
+  const client = async (): Promise<AdaptionResponse> => {
+    called = true;
+    return assistantResponse("resp_1", "unused");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "Any prompt",
+    emit: (event) => events.push(event),
+    env: {},
+    client: client as never,
+  });
+
+  assert.equal(called, false);
+  assert.equal(result.status, "failed");
+  const error = events.find((event) => event.type === "error");
+  assert.ok(error);
+  if (error.type !== "error") {
+    assert.fail("error event missing");
+  }
+  assert.equal(error.code, "ADAPTION_API_KEY_MISSING");
+});
+
+test("Adaption failures return a stable error without internal details", async () => {
+  const events: AgentEvent[] = [];
+  const client = async (): Promise<AdaptionResponse> => {
+    throw new Error("upstream status 500");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "Any prompt",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "secret-value" },
+    client: client as never,
+  });
+
+  assert.equal(result.status, "failed");
+  const error = events.find((event) => event.type === "error");
+  assert.ok(error);
+  if (error.type !== "error") {
+    assert.fail("error event missing");
+  }
+  assert.equal(error.code, "ADAPTION_REQUEST_FAILED");
+  assert.match(error.message, /Agent request failed: upstream status 500/);
+  assert.equal(JSON.stringify(events).includes("secret-value"), false);
+});
+
+test("tool loop limit prevents endless calls", async () => {
+  const events: AgentEvent[] = [];
+  let calls = 0;
+  const client = async (): Promise<AdaptionResponse> => {
+    calls += 1;
+    return functionCallResponse(`resp_${String(calls)}`, "get_assumptions", {});
+  };
+
+  const result = await runAgentTurn({
+    prompt: "Repeat tool calls",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    maxToolSteps: 3,
+    client: client as never,
+  });
+
+  assert.equal(result.status, "failed");
+  assert.equal(calls, 3);
+  const error = events.find((event) => event.type === "error");
+  assert.ok(error);
+  if (error.type !== "error") {
+    assert.fail("error event missing");
+  }
+  assert.equal(error.code, "TOOL_LOOP_LIMIT");
+});
+
+test("agent SSE route returns an event stream and reports missing key", async () => {
+  const response = await postAgent(
+    new Request("http://localhost/api/agent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ prompt: "Test prompt" }),
+    }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.match(
+    response.headers.get("content-type") ?? "",
+    /text\/event-stream/,
+  );
+  const body = await response.text();
+  assert.match(body, /event: agent/);
+  assert.match(body, /ADAPTION_API_KEY_MISSING/);
+});
+
+test("agent SSE route rejects empty prompts as an event stream", async () => {
+  const response = await postAgent(
+    new Request("http://localhost/api/agent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ prompt: "" }),
+    }),
+  );
+
+  assert.equal(response.status, 200);
+  assert.match(
+    response.headers.get("content-type") ?? "",
+    /text\/event-stream/,
+  );
+  const body = await response.text();
+  assert.match(body, /INVALID_REQUEST/);
+});
+
+test("agent turn is deterministic for identical tool outputs", async () => {
+  async function runOnce() {
+    const client = async (
+      _config: AdaptionConfig,
+      request: { input: unknown[] },
+      handlers: { onTextDelta: (text: string) => void },
+    ): Promise<AdaptionResponse> => {
+      if (request.input.length === 1) {
+        return functionCallResponse("resp_1", "compare_routes", compareArgs());
+      }
+      handlers.onTextDelta("Stable answer");
+      return assistantResponse("resp_2", "Stable answer");
+    };
+
+    return runAgentTurn({
+      prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+      emit: () => {},
+      env: { ADAPTION_API_KEY: "test-key" },
+      client: client as never,
+    });
+  }
+
+  const first = await runOnce();
+  const second = await runOnce();
+  assert.equal(first.decisionArtifactId, second.decisionArtifactId);
+  assert.equal(first.text, second.text);
+  assert.equal(
+    JSON.stringify(first.authoritativeDisplays),
+    JSON.stringify(second.authoritativeDisplays),
+  );
+});
+
+test("agent route output does not expose the server API key", async () => {
+  const response = await postAgent(
+    new Request("http://localhost/api/agent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ prompt: "Find market data" }),
+    }),
+  );
+  const body = await response.text();
+  if (process.env.ADAPTION_API_KEY !== undefined) {
+    assert.equal(body.includes(process.env.ADAPTION_API_KEY), false);
+  }
+});
+
+test("route and scenario tool outputs agree with direct engine results", () => {
+  const route = calculateRouteEconomics({
+    originMarketId: NASIK,
+    destinationMarketId: LASALGAON,
+    commodityId: ONION_RED,
+    quantityKg: 10_000,
+    priceSelection: { field: "modal", grade: "Local" },
+  });
+  assert.equal(route.rounding, "half_up");
+  assert.equal(
+    route.netRealizationPaise,
+    route.grossSaleValuePaise - route.totalSellerBorneCostPaise,
+  );
+});

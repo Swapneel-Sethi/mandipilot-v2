@@ -1,0 +1,345 @@
+import {
+  AGENT_TOOL_NAMES,
+  executeAgentTool,
+  listAgentTools,
+} from "./tools.ts";
+import {
+  functionCallsFromResponse,
+  resolveAdaptionConfig,
+  streamAdaptionResponse,
+  type AdaptionConfig,
+  type AdaptionResponse,
+  type AdaptionStreamHandlers,
+} from "./adaption.ts";
+
+export const AGENT_SYSTEM_INSTRUCTIONS = [
+  "You are the MandiPilot Ask orchestration and explanation layer.",
+  "MandiPilot is an agricultural commerce decision interface, not a general chatbot.",
+  "The deterministic MandiPilot tools are the only authority for prices, costs, distances, rankings, scenario values, break-even values, provenance, and Decision Artifact IDs.",
+  "Never independently calculate or replace an authoritative value. You may explain, summarize, or compare values that a tool returned.",
+  "If a tool returns unavailable data, say the value is unavailable. Never estimate, infer, or fabricate a missing authoritative value.",
+  "Use concise, decision oriented, evidence first language.",
+  "Distinguish observed market data from derived economics.",
+  "Identify material assumptions and their scope.",
+  "Never claim live pricing, real-time pricing, price prediction, future guaranteed realization, complete geographic coverage, road routing when only Haversine distance exists, or destination-specific charges when only model assumptions exist.",
+  "Never call the model a financial authority.",
+].join(" ");
+
+export const AGENT_MAX_TOOL_STEPS = 6;
+
+export const AGENT_TOOL_LABELS = {
+  search_markets: "Searching eligible markets",
+  calculate_route: "Calculating route economics",
+  compare_routes: "Comparing destinations",
+  run_scenario: "Running deterministic scenario",
+  get_assumptions: "Reading versioned assumptions",
+  get_provenance: "Collecting provenance",
+} as const;
+
+export type AgentEvent =
+  | { type: "request_started"; requestId: string }
+  | {
+      type: "tool_call_started";
+      requestId: string;
+      toolName: string;
+      label: string;
+      callId: string;
+    }
+  | {
+      type: "tool_result";
+      requestId: string;
+      toolName: string;
+      label: string;
+      ok: boolean;
+      display: Record<string, unknown>;
+    }
+  | { type: "text_delta"; text: string }
+  | {
+      type: "completion";
+      text: string;
+      requestId: string;
+      previousResponseId: string | null;
+      authoritativeDisplays: Array<Record<string, unknown>>;
+      decisionArtifactId: string | null;
+      decisionLink: string | null;
+    }
+  | {
+      type: "error";
+      message: string;
+      code?: string;
+    };
+
+export type AgentRunRequest = {
+  prompt: string;
+  previousResponseId?: string;
+};
+
+export type AgentRunResult = {
+  status: "completed" | "failed";
+  text: string;
+  previousResponseId: string | null;
+  authoritativeDisplays: Array<Record<string, unknown>>;
+  decisionArtifactId: string | null;
+  decisionLink: string | null;
+};
+
+export type AdaptionStreamClient = (
+  config: AdaptionConfig,
+  request: {
+    model: string;
+    instructions: string;
+    input: unknown[];
+    tools: unknown[];
+    store: boolean;
+    previous_response_id?: string;
+    stream: true;
+  },
+  handlers: AdaptionStreamHandlers,
+) => Promise<AdaptionResponse>;
+
+type RunAgentOptions = AgentRunRequest & {
+  emit: (event: AgentEvent) => void;
+  client?: AdaptionStreamClient;
+  env?: Record<string, string | undefined>;
+  requestId?: string;
+  maxToolSteps?: number;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function safeDisplay(display: unknown): Record<string, unknown> {
+  return isRecord(display) ? display : {};
+}
+
+function failure(
+  emit: (event: AgentEvent) => void,
+  message: string,
+  code?: string,
+): AgentRunResult {
+  emit({ type: "error", message, ...(code === undefined ? {} : { code }) });
+  return {
+    status: "failed",
+    text: "",
+    previousResponseId: null,
+    authoritativeDisplays: [],
+    decisionArtifactId: null,
+    decisionLink: null,
+  };
+}
+
+function newRequestId(): string {
+  return `agent_${Math.random().toString(36).slice(2, 12)}`;
+}
+
+export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunResult> {
+  const emit = options.emit;
+  const requestId = options.requestId ?? newRequestId();
+  const prompt = options.prompt.trim();
+  if (prompt.length === 0) {
+    return failure(emit, "A non-empty agent request is required", "INVALID_REQUEST");
+  }
+
+  emit({ type: "request_started", requestId });
+
+  const configResult = resolveAdaptionConfig(options.env ?? process.env);
+  if (configResult.status !== "ready") {
+    if (configResult.status === "missing_api_key") {
+      return failure(
+        emit,
+        "Agent runtime is not configured with the server side API key",
+        "ADAPTION_API_KEY_MISSING",
+      );
+    }
+    return failure(emit, "Agent runtime configuration is invalid", "INVALID_CONFIG");
+  }
+
+  const client = options.client ?? streamAdaptionResponse;
+  const maxToolSteps = options.maxToolSteps ?? AGENT_MAX_TOOL_STEPS;
+  const tools = listAgentTools();
+
+  const authoritativeDisplays: Array<Record<string, unknown>> = [];
+  let decisionArtifactId: string | null = null;
+  let decisionLink: string | null = null;
+  const previousResponseId = options.previousResponseId ?? null;
+  let finalResponseId: string | null = null;
+  let finalText = "";
+
+  const context = {
+    lastComparison: null as unknown,
+    lastComparisonRequest: null as unknown,
+  };
+
+  const history: unknown[] = [{ role: "user", content: prompt }];
+
+  for (let step = 0; step < maxToolSteps; step += 1) {
+    const usePreviousResponseId = step === 0 ? previousResponseId ?? undefined : undefined;
+
+    let response: AdaptionResponse;
+    try {
+      response = await client(
+        configResult.config,
+        {
+          model: configResult.config.model,
+          instructions: AGENT_SYSTEM_INSTRUCTIONS,
+          input: history,
+          tools,
+          store: true,
+          ...(usePreviousResponseId === undefined
+            ? {}
+            : { previous_response_id: usePreviousResponseId }),
+          stream: true,
+        },
+        {
+          onTextDelta: (text) => {
+            finalText += text;
+            emit({ type: "text_delta", text });
+          },
+          onResponse: (nextResponse) => {
+            finalResponseId = nextResponse.id;
+          },
+        },
+      );
+    } catch (error) {
+      if (error instanceof Error) {
+        return failure(
+          emit,
+          `Agent request failed: ${error.message}`,
+          "ADAPTION_REQUEST_FAILED",
+        );
+      }
+      return failure(emit, "Agent request failed", "ADAPTION_REQUEST_FAILED");
+    }
+
+    finalText = response.outputText;
+    finalResponseId = response.id;
+
+    let functionCalls;
+    try {
+      functionCalls = functionCallsFromResponse(response);
+    } catch {
+      return failure(
+        emit,
+        "Adaption returned a malformed function call",
+        "MALFORMED_FUNCTION_CALL",
+      );
+    }
+
+    if (functionCalls.length === 0) {
+      break;
+    }
+
+    history.push(...response.output);
+
+    for (const call of functionCalls) {
+      const isKnown = AGENT_TOOL_NAMES.includes(
+        call.name as (typeof AGENT_TOOL_NAMES)[number],
+      );
+      const label = isKnown
+        ? AGENT_TOOL_LABELS[call.name as keyof typeof AGENT_TOOL_LABELS]
+        : "Rejected unknown tool request";
+
+      emit({
+        type: "tool_call_started",
+        requestId,
+        toolName: call.name,
+        label,
+        callId: call.callId,
+      });
+
+      let execution;
+      try {
+        execution = executeAgentTool(call.name, call.arguments, {
+          lastComparison: context.lastComparison as never,
+          lastComparisonRequest: context.lastComparisonRequest as never,
+        });
+      } catch (error) {
+        const code = isRecord(error) && "code" in error ? String(error.code) : "TOOL_EXECUTION_FAILED";
+        const message = error instanceof Error ? error.message : "Tool execution failed";
+        execution = {
+          ok: false,
+          display: { kind: "error", code, toolName: call.name },
+          output: JSON.stringify({
+            status: "error",
+            error: { code, message },
+          }),
+        };
+      }
+
+      const display = safeDisplay(execution.display);
+      authoritativeDisplays.push(display);
+      emit({
+        type: "tool_result",
+        requestId,
+        toolName: call.name,
+        label,
+        ok: execution.ok,
+        display,
+      });
+
+      if (execution.ok) {
+        let parsedOutput: unknown;
+        try {
+          parsedOutput = JSON.parse(execution.output);
+        } catch {
+          parsedOutput = null;
+        }
+
+        if (call.name === "compare_routes" && isRecord(parsedOutput)) {
+          const artifact = parsedOutput.decisionArtifact;
+          const request = parsedOutput.request;
+          if (isRecord(artifact) && typeof artifact.decisionId === "string") {
+            context.lastComparison = artifact;
+            decisionArtifactId = artifact.decisionId;
+            decisionLink =
+              typeof parsedOutput.decisionLink === "string"
+                ? parsedOutput.decisionLink
+                : `/decision/${artifact.decisionId}`;
+          }
+          if (isRecord(request)) {
+            context.lastComparisonRequest = request;
+          }
+        }
+      }
+
+      history.push({
+        type: "function_call_output",
+        call_id: call.callId,
+        output: execution.output,
+      });
+    }
+
+    if (step === maxToolSteps - 1) {
+      return failure(
+        emit,
+        "Agent tool loop limit reached before a final answer",
+        "TOOL_LOOP_LIMIT",
+      );
+    }
+  }
+
+  const previousIdForNextTurn = finalResponseId ?? null;
+  const result: AgentRunResult = {
+    status: "completed",
+    text: finalText,
+    previousResponseId: previousIdForNextTurn,
+    authoritativeDisplays,
+    decisionArtifactId,
+    decisionLink,
+  };
+
+  emit({
+    type: "completion",
+    text: finalText,
+    requestId,
+    previousResponseId: previousIdForNextTurn,
+    authoritativeDisplays,
+    decisionArtifactId,
+    decisionLink,
+  });
+
+  return result;
+}
+
+export const agentToolLabels = AGENT_TOOL_LABELS;

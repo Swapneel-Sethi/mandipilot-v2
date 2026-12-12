@@ -14,10 +14,11 @@ Repository / validated snapshot
 -> comparison + evidence verification
 -> Decision Artifact
 -> scenario engine
--> UI
+-> agent tool boundary
+-> Ask UI
 ```
 
-Market prices are observed snapshot data. Economics are deterministic. LLM output, if it is added later, is not the authority for monetary values. Decision Artifacts are verified before rendering. Scenario runs are temporary what-if results and do not mutate the baseline decision.
+Market prices are observed snapshot data. Economics are deterministic. LLM output through the Ask agent is explanation and orchestration only; it is not the authority for monetary values. Decision Artifacts are verified before rendering. Scenario runs are temporary what-if results and do not mutate the baseline decision.
 
 ## Current implementation status
 
@@ -36,6 +37,7 @@ Implemented at this checkpoint:
 - Overview analytics
 - Decision Artifact page with cost composition and scenario lab
 - Sources page with provenance, assumptions, methodology, and limitations
+- Ask agent runtime over the Adaption Responses API with deterministic function tools
 - Local browser Decision Artifact storage and verification
 
 Implemented routes:
@@ -46,7 +48,7 @@ Implemented routes:
 | `/markets` | Market price exploration and verified comparison flow |
 | `/decision/[id]` | Verified Decision Artifact view, costs, and scenario lab |
 | `/sources` | Provenance, assumptions, methodology, and limitations |
-| `/ask` | Interface shell only; no agent runtime is implemented |
+| `/ask` | Agent command surface over deterministic MandiPilot tools |
 | `/history` | Route exists; no complete local history browser is implemented |
 
 APIs:
@@ -57,10 +59,10 @@ APIs:
 | `/api/compare` | Deterministic route comparison and Decision Artifact |
 | `/api/scenario` | Deterministic scenario calculation against a verified artifact |
 | `/api/sources` | Snapshot provenance, coverage, and methodology |
+| `/api/agent` | Server-sent-event Ask runtime using Adaption and MandiPilot tools |
 
 Not implemented at this checkpoint:
 
-- Agent or server-sent-event orchestration
 - Live price fetching
 - Price forecasting
 - Maps
@@ -245,6 +247,7 @@ Current limitations are:
 - MandiPilot does not forecast prices.
 - MandiPilot does not guarantee future realization.
 - MandiPilot does not verify destination-specific commercial charges unless the schedule is explicitly sourced.
+- The Ask agent requires the server side `ADAPTION_API_KEY` name. Without it, Ask reports that the runtime is not configured instead of returning a recommendation.
 
 ## Development
 
@@ -286,6 +289,39 @@ Repository structure:
 | `scripts/` | Ingestion and coordinate build workflows |
 | `tests/` | Node test suites for data, economics, artifacts, APIs, and component contracts |
 
+## Agent runtime
+
+The `/ask` route uses the Adaption Responses API as the orchestration and explanation layer. The request flow is:
+
+```text
+User question
+-> /api/agent
+-> Adaption Responses API
+-> MandiPilot deterministic function tool
+-> existing deterministic engine
+-> structured authoritative result
+-> Adaption explanation
+-> SSE stream
+-> Ask UI
+```
+
+The server executes only these registered tools:
+
+- `search_markets`
+- `calculate_route`
+- `compare_routes`
+- `run_scenario`
+- `get_assumptions`
+- `get_provenance`
+
+Tool arguments and results are schema validated. Unknown tool names are rejected. The tool loop sends `function_call_output` back to Adaption until a final answer is produced or the tool step limit is reached.
+
+Streaming events include request start, tool call start, tool result, assistant text delta, completion, and error. Internal tool payloads and credentials are not exposed to the browser.
+
+The Ask UI may retain a conversation identifier for the next turn. Economics never come from browser storage. The server remains responsible for tool execution.
+
+Production requires the server side environment variable name `ADAPTION_API_KEY`. The key value is never committed, logged, rendered, or sent to the browser. Optional names are `ADAPTION_MODEL` and `ADAPTION_BASE_URL`.
+
 ## AI and agent disclosure
 
-At this checkpoint, MandiPilot is not an autonomous AI decision maker. It is a deterministic commerce intelligence interface over validated evidence. The current Ask route is a product shell and does not implement a live agent runtime. Monetary authority never comes from model-generated text. Any later LLM functionality must explain results without becoming the numeric authority.
+At this checkpoint, MandiPilot is not an autonomous AI decision maker. It is a deterministic commerce intelligence interface over validated evidence. The Ask route uses the Adaption model only to select registered tools and explain returned results. Monetary authority never comes from model-generated text. If the server side Adaption key is absent, the agent run reports that the runtime is not configured and does not invent a recommendation.
