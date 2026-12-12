@@ -28,10 +28,20 @@ export const AGENT_SYSTEM_INSTRUCTIONS = [
   "Identify material assumptions and their scope.",
   "Never claim live pricing, real-time pricing, price prediction, future guaranteed realization, complete geographic coverage, road routing when only Haversine distance exists, or destination-specific charges when only model assumptions exist.",
   "Never call the model a financial authority.",
-  "For a where-to-sell request, call search_markets at most once to discover canonical market IDs, then call compare_routes once. Do not call search_markets repeatedly.",
+  "For a where-to-sell request follow this order exactly: first call search_markets once using the origin district and the commodity to obtain canonical market and commodity IDs, then choose the origin market plus 2 to 4 destination markets that appear in that single result, then call compare_routes once with those IDs, then answer from the returned values.",
+  "When the user names a place they are selling from, use the market whose name matches that place as the origin whenever the search result contains one, and never move the origin to a different market.",
+  "Never call search_markets more than once for the same request. If the first search returns no rows, report that the data is unavailable instead of searching again.",
 ].join(" ");
 
-export const AGENT_MAX_TOOL_STEPS = 6;
+export const AGENT_MAX_TOOL_STEPS = 8;
+
+export const AGENT_COMPARE_GUIDANCE = [
+  "Deterministic guidance from the MandiPilot runtime:",
+  "the search_markets result above already contains the canonical market and commodity IDs.",
+  "Call compare_routes now, using originMarketId for the origin market and destinationMarketIds",
+  "for 2 to 4 destination markets taken from that result, then answer only from the returned values.",
+  "Do not call search_markets again.",
+].join(" ");
 
 export const AGENT_TOOL_LABELS = {
   search_markets: "Searching eligible markets",
@@ -303,6 +313,8 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
 
     history.push(...response.output);
 
+    let searchedAvailable = false;
+
     for (const call of functionCalls) {
       const isKnown = AGENT_TOOL_NAMES.includes(
         call.name as (typeof AGENT_TOOL_NAMES)[number],
@@ -357,6 +369,14 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
           parsedOutput = null;
         }
 
+        if (
+          call.name === "search_markets" &&
+          isRecord(parsedOutput) &&
+          parsedOutput.status === "available"
+        ) {
+          searchedAvailable = true;
+        }
+
         if (call.name === "compare_routes" && isRecord(parsedOutput)) {
           const artifact = parsedOutput.decisionArtifact;
           const request = parsedOutput.request;
@@ -381,6 +401,10 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
         call_id: call.callId,
         output: execution.output,
       });
+    }
+
+    if (searchedAvailable && decisionArtifact === null) {
+      history.push({ role: "user", content: AGENT_COMPARE_GUIDANCE });
     }
 
     if (step === maxToolSteps - 1) {

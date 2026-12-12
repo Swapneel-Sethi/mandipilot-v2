@@ -347,6 +347,27 @@ function parseFreightOverride(value: string): number {
   return paise;
 }
 
+/**
+ * Substring match that also accepts a simple plural or singular form, so a
+ * question about "onions" reaches the canonical commodity name "Onion". The
+ * match stays a substring test; it never guesses an unrelated commodity.
+ */
+function matchesSearchText(value: string, needle: string): boolean {
+  if (value.includes(needle)) {
+    return true;
+  }
+  if (needle.length < 4) {
+    return false;
+  }
+  if (needle.endsWith("es") && value.includes(needle.slice(0, -2))) {
+    return true;
+  }
+  if (needle.endsWith("s") && value.includes(needle.slice(0, -1))) {
+    return true;
+  }
+  return value.includes(`${needle}s`) || value.includes(`${needle}es`);
+}
+
 function executeSearchMarkets(raw: unknown): AgentToolExecution {
   const parsed = searchMarketsArgumentsSchema.safeParse(raw);
   if (!parsed.success) {
@@ -370,7 +391,7 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
         observation.market.district,
         observation.market.state,
         observation.market.id,
-      ].some((value) => value.toLowerCase().includes(query))) {
+      ].some((value) => matchesSearchText(value.toLowerCase(), query))) {
         return false;
       }
       if (args.state !== undefined && observation.market.state !== args.state) {
@@ -391,7 +412,7 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
         ![
           observation.commodity.name,
           observation.commodity.variety ?? "",
-        ].some((value) => value.toLowerCase().includes(commodityQuery))
+        ].some((value) => matchesSearchText(value.toLowerCase(), commodityQuery))
       ) {
         return false;
       }
