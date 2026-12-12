@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { POST as postAgent } from "../app/api/agent/route.ts";
 import { runAgentTurn, type AgentEvent } from "../lib/agent/runtime.ts";
-import type { AdaptionConfig, AdaptionResponse } from "../lib/agent/adaption.ts";
+import {
+  ADAPTION_DEFAULT_BASE_URL,
+  resolveAdaptionConfig,
+  type AdaptionConfig,
+  type AdaptionResponse,
+} from "../lib/agent/adaption.ts";
 import { calculateRouteEconomics } from "../lib/economics/route.ts";
 import { compareRouteDestinations } from "../lib/economics/compare.ts";
 
@@ -194,7 +199,9 @@ test("agent model text cannot replace the authoritative tool number", async () =
   assert.ok(display);
   assert.equal(typeof display.netRealizationPaise, "number");
   assert.notEqual(display.netRealizationPaise, 1);
-  assert.equal(result.text.includes("1 paise"), true);
+  // The false model numeric must not survive as the displayed authority.
+  assert.equal(result.text.includes("1 paise"), false);
+  assert.match(result.text, /Net realization is the deterministic value paise/);
 });
 
 test("unavailable tool data remains unavailable and is not estimated", async () => {
@@ -461,11 +468,138 @@ test("route and scenario tool outputs agree with direct engine results", () => {
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
     quantityKg: 10_000,
-    priceSelection: { field: "modal", grade: "Local" },
+    priceSelection: { field: "modal" as const, grade: "Local" },
   });
   assert.equal(route.rounding, "half_up");
   assert.equal(
     route.netRealizationPaise,
     route.grossSaleValuePaise - route.totalSellerBorneCostPaise,
   );
+});
+
+test("Adaption default configuration targets the canonical production API", () => {
+  assert.equal(
+    ADAPTION_DEFAULT_BASE_URL,
+    "https://api.prod.adaptionlabs.ai/api/v1",
+  );
+
+  const resolved = resolveAdaptionConfig({ ADAPTION_API_KEY: "test-key" });
+  assert.equal(resolved.status, "ready");
+  if (resolved.status !== "ready") {
+    assert.fail("config should be ready");
+  }
+  assert.equal(resolved.config.baseUrl, "https://api.prod.adaptionlabs.ai/api/v1");
+  assert.equal(resolved.config.model, "qwen3.5-397b");
+
+  const overridden = resolveAdaptionConfig({
+    ADAPTION_API_KEY: "test-key",
+    ADAPTION_BASE_URL: "https://override.example/api/v1/",
+  });
+  assert.equal(overridden.status, "ready");
+  if (overridden.status !== "ready") {
+    assert.fail("config should be ready");
+  }
+  assert.equal(overridden.config.baseUrl, "https://override.example/api/v1");
+});
+
+test("multi turn provenance keeps the verified previous Decision Artifact", async () => {
+  let firstRequestSeen = false;
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+    handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    if (!firstRequestSeen) {
+      firstRequestSeen = true;
+      return functionCallResponse("resp_1", "compare_routes", compareArgs());
+    }
+    if (request.input.length === 1) {
+      return functionCallResponse("resp_2", "get_provenance", {
+        includeDecisionArtifact: true,
+      });
+    }
+    handlers.onTextDelta("Provenance follows the verified artifact.");
+    return assistantResponse(
+      "resp_3",
+      "Provenance follows the verified artifact.",
+    );
+  };
+
+  const first = await runAgentTurn({
+    prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+    emit: () => {},
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+  assert.equal(first.status, "completed");
+  assert.ok(first.decisionArtifact);
+
+  const events: AgentEvent[] = [];
+  const second = await runAgentTurn({
+    prompt: "Show me the provenance for that recommendation.",
+    previousResponseId: first.previousResponseId ?? undefined,
+    previousDecisionArtifact: first.decisionArtifact,
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  assert.equal(second.status, "completed");
+  const provenanceResult = events.find(
+    (event) =>
+      event.type === "tool_result" && event.toolName === "get_provenance",
+  );
+  assert.ok(provenanceResult);
+  if (provenanceResult.type !== "tool_result") {
+    assert.fail("provenance tool result missing");
+  }
+  assert.equal(provenanceResult.ok, true);
+  assert.equal(
+    provenanceResult.display.decisionId,
+    first.decisionArtifactId,
+  );
+  assert.equal(second.decisionArtifactId, first.decisionArtifactId);
+});
+
+test("browser supplied artifact is rejected unless deterministic verification passes", async () => {
+  const first = await runAgentTurn({
+    prompt: "Compare routes.",
+    emit: () => {},
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: (async (
+      _config: AdaptionConfig,
+      request: { input: unknown[] },
+      handlers: { onTextDelta: (text: string) => void },
+    ) => {
+      if (request.input.length === 1) {
+        return functionCallResponse("resp_1", "compare_routes", compareArgs());
+      }
+      handlers.onTextDelta("Verified result.");
+      return assistantResponse("resp_2", "Verified result.");
+    }) as never,
+  });
+
+  assert.ok(first.decisionArtifact);
+  const tampered = structuredClone(first.decisionArtifact);
+  tampered.recommendation.destinationMarketName = "Tampered destination";
+
+  const events: AgentEvent[] = [];
+  const result = await runAgentTurn({
+    prompt: "Show me provenance for that tampered artifact.",
+    previousDecisionArtifact: tampered,
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: (async (): Promise<AdaptionResponse> => {
+      throw new Error("client must not be called");
+    }) as never,
+  });
+
+  assert.equal(result.status, "failed");
+  assert.equal(result.decisionArtifactId, null);
+  const error = events.find((event) => event.type === "error");
+  assert.ok(error);
+  if (error.type !== "error") {
+    assert.fail("error event missing");
+  }
+  assert.equal(error.code, "INVALID_PREVIOUS_ARTIFACT");
 });

@@ -11,6 +11,11 @@ import {
   type AdaptionResponse,
   type AdaptionStreamHandlers,
 } from "./adaption.ts";
+import {
+  DecisionArtifactSchema,
+  type DecisionArtifact,
+  verifyDecisionArtifact,
+} from "../decision/artifact.ts";
 
 export const AGENT_SYSTEM_INSTRUCTIONS = [
   "You are the MandiPilot Ask orchestration and explanation layer.",
@@ -62,6 +67,7 @@ export type AgentEvent =
       authoritativeDisplays: Array<Record<string, unknown>>;
       decisionArtifactId: string | null;
       decisionLink: string | null;
+      decisionArtifact: DecisionArtifact | null;
     }
   | {
       type: "error";
@@ -72,6 +78,7 @@ export type AgentEvent =
 export type AgentRunRequest = {
   prompt: string;
   previousResponseId?: string;
+  previousDecisionArtifact?: unknown;
 };
 
 export type AgentRunResult = {
@@ -81,6 +88,7 @@ export type AgentRunResult = {
   authoritativeDisplays: Array<Record<string, unknown>>;
   decisionArtifactId: string | null;
   decisionLink: string | null;
+  decisionArtifact: DecisionArtifact | null;
 };
 
 export type AdaptionStreamClient = (
@@ -113,6 +121,25 @@ function safeDisplay(display: unknown): Record<string, unknown> {
   return isRecord(display) ? display : {};
 }
 
+/**
+ * Model prose is explanation only. Every numeric literal is replaced before it
+ * reaches the browser, so a contradictory model sentence cannot be presented as
+ * an authoritative result. Deterministic values are rendered separately from
+ * tool displays.
+ */
+export function sanitizeAgentExplanation(text: string): string {
+  return text.replace(/(?:\d[\d,]*(?:\.\d+)?|\.\d+)/g, "the deterministic value");
+}
+
+function commonPrefixLength(left: string, right: string): number {
+  const limit = Math.min(left.length, right.length);
+  let index = 0;
+  while (index < limit && left[index] === right[index]) {
+    index += 1;
+  }
+  return index;
+}
+
 function failure(
   emit: (event: AgentEvent) => void,
   message: string,
@@ -126,6 +153,7 @@ function failure(
     authoritativeDisplays: [],
     decisionArtifactId: null,
     decisionLink: null,
+    decisionArtifact: null,
   };
 }
 
@@ -162,14 +190,39 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
   const authoritativeDisplays: Array<Record<string, unknown>> = [];
   let decisionArtifactId: string | null = null;
   let decisionLink: string | null = null;
+  let decisionArtifact: DecisionArtifact | null = null;
   const previousResponseId = options.previousResponseId ?? null;
   let finalResponseId: string | null = null;
   let finalText = "";
+  let rawModelText = "";
+  let streamedSafeText = "";
 
   const context = {
     lastComparison: null as unknown,
     lastComparisonRequest: null as unknown,
   };
+
+  // Browser supplied artifacts may be transported, but they are never trusted
+  // until the deterministic artifact verifier accepts them.
+  if (options.previousDecisionArtifact !== undefined) {
+    const previousVerification = verifyDecisionArtifact(
+      options.previousDecisionArtifact,
+    );
+    if (!previousVerification.passed) {
+      return failure(
+        emit,
+        "Previous Decision Artifact failed deterministic verification",
+        "INVALID_PREVIOUS_ARTIFACT",
+      );
+    }
+    const parsedArtifact = DecisionArtifactSchema.parse(
+      options.previousDecisionArtifact,
+    );
+    context.lastComparison = parsedArtifact;
+    decisionArtifact = parsedArtifact;
+    decisionArtifactId = parsedArtifact.decisionId;
+    decisionLink = `/decision/${parsedArtifact.decisionId}`;
+  }
 
   const history: unknown[] = [{ role: "user", content: prompt }];
 
@@ -193,8 +246,15 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
         },
         {
           onTextDelta: (text) => {
-            finalText += text;
-            emit({ type: "text_delta", text });
+            rawModelText += text;
+            const safeFull = sanitizeAgentExplanation(rawModelText);
+            const suffix = safeFull.slice(
+              commonPrefixLength(streamedSafeText, safeFull),
+            );
+            if (suffix.length > 0) {
+              streamedSafeText = safeFull;
+              emit({ type: "text_delta", text: suffix });
+            }
           },
           onResponse: (nextResponse) => {
             finalResponseId = nextResponse.id;
@@ -212,8 +272,18 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
       return failure(emit, "Agent request failed", "ADAPTION_REQUEST_FAILED");
     }
 
-    finalText = response.outputText;
+    finalText = sanitizeAgentExplanation(
+      response.outputText.length > 0 ? response.outputText : rawModelText,
+    );
     finalResponseId = response.id;
+
+    const finalSuffix = finalText.slice(
+      commonPrefixLength(streamedSafeText, finalText),
+    );
+    if (finalSuffix.length > 0) {
+      streamedSafeText = finalText;
+      emit({ type: "text_delta", text: finalSuffix });
+    }
 
     let functionCalls;
     try {
@@ -289,13 +359,15 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
         if (call.name === "compare_routes" && isRecord(parsedOutput)) {
           const artifact = parsedOutput.decisionArtifact;
           const request = parsedOutput.request;
-          if (isRecord(artifact) && typeof artifact.decisionId === "string") {
-            context.lastComparison = artifact;
-            decisionArtifactId = artifact.decisionId;
+          const parsedArtifact = DecisionArtifactSchema.safeParse(artifact);
+          if (parsedArtifact.success) {
+            context.lastComparison = parsedArtifact.data;
+            decisionArtifact = parsedArtifact.data;
+            decisionArtifactId = parsedArtifact.data.decisionId;
             decisionLink =
               typeof parsedOutput.decisionLink === "string"
                 ? parsedOutput.decisionLink
-                : `/decision/${artifact.decisionId}`;
+                : `/decision/${parsedArtifact.data.decisionId}`;
           }
           if (isRecord(request)) {
             context.lastComparisonRequest = request;
@@ -327,6 +399,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
     authoritativeDisplays,
     decisionArtifactId,
     decisionLink,
+    decisionArtifact,
   };
 
   emit({
@@ -337,6 +410,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
     authoritativeDisplays,
     decisionArtifactId,
     decisionLink,
+    decisionArtifact,
   });
 
   return result;

@@ -1,5 +1,5 @@
 export const ADAPTION_DEFAULT_MODEL = "qwen3.5-397b";
-export const ADAPTION_DEFAULT_BASE_URL = "https://api.adaptionlabs.ai";
+export const ADAPTION_DEFAULT_BASE_URL = "https://api.prod.adaptionlabs.ai/api/v1";
 
 export const AGENT_ENV_VAR_NAMES = {
   apiKey: "ADAPTION_API_KEY",

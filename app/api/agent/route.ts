@@ -4,6 +4,8 @@ import { runAgentTurn } from "../../../lib/agent/runtime.ts";
 const AgentRequestBodySchema = z.strictObject({
   prompt: z.string().trim().min(1).max(1000),
   previousResponseId: z.string().min(1).max(200).optional(),
+  // Transport-only field. The agent runtime verifies it before any authoritative use.
+  previousDecisionArtifact: z.record(z.string(), z.unknown()).optional(),
 });
 
 function eventFrame(event: unknown): string {
@@ -13,6 +15,7 @@ function eventFrame(event: unknown): string {
 export async function POST(request: Request): Promise<Response> {
   let prompt = "";
   let previousResponseId: string | undefined;
+  let previousDecisionArtifact: Record<string, unknown> | undefined;
 
   try {
     const body: unknown = await request.json();
@@ -22,6 +25,7 @@ export async function POST(request: Request): Promise<Response> {
     }
     prompt = parsed.data.prompt;
     previousResponseId = parsed.data.previousResponseId;
+    previousDecisionArtifact = parsed.data.previousDecisionArtifact;
   } catch {
     return new Response(
       eventFrame({
@@ -64,6 +68,9 @@ export async function POST(request: Request): Promise<Response> {
             ...(previousResponseId === undefined
               ? {}
               : { previousResponseId }),
+            ...(previousDecisionArtifact === undefined
+              ? {}
+              : { previousDecisionArtifact }),
             emit: send,
             env: process.env,
           });

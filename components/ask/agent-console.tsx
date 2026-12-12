@@ -29,6 +29,7 @@ type AgentStreamEvent = {
   previousResponseId?: string | null;
   decisionArtifactId?: string | null;
   decisionLink?: string | null;
+  decisionArtifact?: unknown;
   message?: string;
   code?: string;
 };
@@ -75,6 +76,9 @@ export function AgentConsole() {
   const [trace, setTrace] = useState<AgentTraceItem[]>([]);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [previousResponseId, setPreviousResponseId] = useState<string | null>(null);
+  const [previousDecisionArtifact, setPreviousDecisionArtifact] = useState<
+    Record<string, unknown> | null
+  >(null);
   const [comparisonDisplay, setComparisonDisplay] = useState<Record<
     string,
     unknown
@@ -195,6 +199,9 @@ export function AgentConsole() {
       setState("complete");
       setMessage(null);
       setPreviousResponseId(event.previousResponseId ?? null);
+      if (isRecord(event.decisionArtifact)) {
+        setPreviousDecisionArtifact(event.decisionArtifact);
+      }
       setTrace((current) =>
         current.map((item) =>
           item.status === "active" ? { ...item, status: "done" } : item,
@@ -226,6 +233,9 @@ export function AgentConsole() {
         body: JSON.stringify({
           prompt: trimmed,
           ...(previousResponseId === null ? {} : { previousResponseId }),
+          ...(previousDecisionArtifact === null
+            ? {}
+            : { previousDecisionArtifact }),
         }),
       });
     } catch {

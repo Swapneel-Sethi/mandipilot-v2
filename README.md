@@ -291,7 +291,7 @@ Repository structure:
 
 ## Agent runtime
 
-The `/ask` route uses the Adaption Responses API as the orchestration and explanation layer. The request flow is:
+The `/ask` route uses the Adaption Responses API as the orchestration and explanation layer. The default production API base is `https://api.prod.adaptionlabs.ai/api/v1`, so the Responses endpoint is `https://api.prod.adaptionlabs.ai/api/v1/responses`. The request flow is:
 
 ```text
 User question
@@ -316,9 +316,9 @@ The server executes only these registered tools:
 
 Tool arguments and results are schema validated. Unknown tool names are rejected. The tool loop sends `function_call_output` back to Adaption until a final answer is produced or the tool step limit is reached.
 
-Streaming events include request start, tool call start, tool result, assistant text delta, completion, and error. Internal tool payloads and credentials are not exposed to the browser.
+Streaming events include request start, tool call start, tool result, assistant text delta, completion, and error. Internal tool payloads and credentials are not exposed to the browser. Model prose is sanitized so numeric literals are replaced by `the deterministic value`; authoritative figures are rendered only from tool results.
 
-The Ask UI may retain a conversation identifier for the next turn. Economics never come from browser storage. The server remains responsible for tool execution.
+The Ask UI may retain a conversation identifier and the latest verified Decision Artifact for the next turn. Browser data is transport only. The server re-runs `verifyDecisionArtifact` before using any browser supplied artifact for provenance or authoritative context.
 
 Production requires the server side environment variable name `ADAPTION_API_KEY`. The key value is never committed, logged, rendered, or sent to the browser. Optional names are `ADAPTION_MODEL` and `ADAPTION_BASE_URL`.
 
