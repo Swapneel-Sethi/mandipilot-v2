@@ -4,6 +4,43 @@ Agricultural commerce intelligence. Compare market routes on net realization, no
 
 MandiPilot helps a seller compare candidate mandi destinations using observed market prices and a deterministic cost model. It is built for agricultural commerce reviewers, farmers, traders, and analysts who need to know what remains after selling costs rather than only which market shows the highest headline price. A route with a high modal price can still return less money after freight, commission, market charges, labour, and handling. Trust comes from explicit provenance, versioned assumptions, deterministic arithmetic, evidence verification, and verified Decision Artifacts rather than unsupported narrative claims. MandiPilot is not a forecasting product.
 
+## Live product
+
+| Field | Value |
+|---|---|
+| Production | <https://mandipilot-v2.vercel.app> |
+| Repository | <https://github.com/Swapneel-Sethi/mandipilot-v2> |
+| Branch | `master` |
+| Submission | Rack It Up 2026 |
+
+The production deployment is built from the `master` branch of the public repository.
+
+## The problem
+
+A farmer with a load ready to sell usually sees one number per market: the modal price. That number is not what the farmer keeps. Freight, commission, market charges, labour, and handling are deducted after the sale, and they differ by destination and by distance. A market quoting the highest price can still leave the seller with less money than a nearer market quoting less.
+
+MandiPilot answers the question the seller actually has, which is where the load should go, and it answers it in seller net realization after the seller borne costs that the model can defend.
+
+## Golden journey
+
+The reference question is:
+
+```text
+I have 10 tonnes of onions in Nashik. Where should I sell?
+```
+
+The journey through the product:
+
+1. `/ask` sends the question to the agent runtime.
+2. The agent calls `search_markets` to resolve canonical market and commodity IDs from the validated snapshot.
+3. The agent calls `compare_routes`, which runs the existing deterministic route and comparison engines.
+4. The verified Decision Artifact is returned and the Ask surface links to `/decision/[id]`.
+5. The Decision Artifact page shows the recommendation, the ranked candidates, cost composition, evidence, and verification results.
+6. The Copy JSON action copies the exact verified artifact object.
+7. The scenario lab recalculates what-if values without mutating the baseline decision.
+
+The same comparison is reachable without the agent from `/markets`, which is useful when the reviewer wants to confirm that the agent and the deterministic engine agree.
+
 ## Core architecture
 
 The current implementation follows this chain:
@@ -36,6 +73,7 @@ Implemented at this checkpoint:
 - Markets explorer
 - Overview analytics
 - Decision Artifact page with cost composition and scenario lab
+- Copy Decision Artifact JSON action on the verified Decision Artifact view
 - Sources page with provenance, assumptions, methodology, and limitations
 - Ask agent runtime over the Adaption Responses API with deterministic function tools
 - Local browser Decision Artifact storage and verification
@@ -248,6 +286,19 @@ Current limitations are:
 - MandiPilot does not guarantee future realization.
 - MandiPilot does not verify destination-specific commercial charges unless the schedule is explicitly sourced.
 - The Ask agent requires the server side `ADAPTION_API_KEY` name. Without it, Ask reports that the runtime is not configured instead of returning a recommendation.
+
+## Submission pack
+
+The Rack It Up 2026 submission material lives in `submission/`:
+
+| File | Purpose |
+|---|---|
+| `submission/demo-script.md` | Three minute demo script against production |
+| `submission/demo-shot-list.md` | Exact screen sequence and timing |
+| `submission/judge-notes.md` | Technical claims, evidence, and known limits |
+| `submission/submission-checklist.md` | Pre-submission verification list |
+| `submission/MandiPilot-Rack-It-Up-2026.pptx` | Ten slide presentation |
+| `submission/MandiPilot-Rack-It-Up-2026.pdf` | Same deck as PDF |
 
 ## Development
 

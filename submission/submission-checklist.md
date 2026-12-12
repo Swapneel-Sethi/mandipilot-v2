@@ -1,0 +1,94 @@
+# MandiPilot v2 — submission checklist
+
+Rack It Up 2026. Every line below was executed, not assumed. Results are the
+actual output of the run on 2026-12-13.
+
+## Repository
+
+| Check | Command / source | Result |
+|---|---|---|
+| Public repository exists | https://github.com/Swapneel-Sethi/mandipilot-v2 | Reachable |
+| Branch is `master` | `git branch -vv` | `master`, tracking `origin/master` |
+| Remote | `git remote -v` | `https://github.com/Swapneel-Sethi/mandipilot-v2.git` |
+| Copy JSON commit on GitHub | `git ls-remote --heads origin` | `d04d31935523bf62fe206701b477a92b5104bd56` pushed |
+| Agent fix commit on GitHub | `git ls-remote --heads origin` | `010c8f0005d97de1048f4a566e65da5353f78f79` pushed |
+| Working tree clean | `git status` | Clean |
+| No history rewritten | Manual review | No amend, squash, rebase, reset, or force push |
+| No secrets committed | Repository scan for key material | None found; `.env*` gitignored |
+
+## Verification
+
+| Check | Command | Result |
+|---|---|---|
+| Test suite | `npm run test` | 798 tests, 798 pass, 0 fail |
+| Typecheck | `npm run typecheck` | exit 0, no output |
+| Lint | `npm run lint` | exit 0, 0 findings |
+| Production build | `npm run build` | Compiled, TypeScript finished, 14 routes |
+| New Copy JSON tests | `node --test tests/decision-artifact-copy.test.ts` | 6 of 6 pass |
+| New agent orchestration tests | `node --test tests/agent-orchestration.test.ts` | 5 of 5 pass |
+
+## Deployment
+
+| Check | Result |
+|---|---|
+| Vercel project | `mandipilot-v2` |
+| Production alias | https://mandipilot-v2.vercel.app |
+| Deployment status | Ready |
+| Deployment source | Clean working tree at the pushed `master` head |
+| Homepage responds | 200 |
+| Ask page responds | 200 |
+| `GET /api/sources` | 200, official source ID present |
+| `GET /api/markets` | 200, observations returned |
+| `POST /api/compare` | 200, verified Decision Artifact |
+| `POST /api/scenario` | 200, verified deltas, baseline unchanged |
+| Tampered baseline | Refused, 400 |
+| `POST /api/agent` | 200, SSE stream, completes with an artifact |
+| Copy JSON in deployed bundle | Present in the shipped client chunk |
+
+## Production QA
+
+| Check | Result |
+|---|---|
+| Automated production checks | 31 of 31 pass |
+| Golden journey completes | Yes, with a verified Decision Artifact |
+| Unknown market rejected | 404 `UNKNOWN_MARKET` |
+| Invalid quantity rejected | 400 `INVALID_REQUEST` |
+| Single destination rejected | 400 `INVALID_REQUEST` |
+| Adversarial prompt cannot invent numbers | Model prose contains no digits |
+| No key material in the event stream | Clean |
+| Buyer borne excluded from seller net | Invariant holds |
+
+## Submission pack
+
+| File | Status |
+|---|---|
+| `submission/demo-script.md` | Present, 3:00 timed |
+| `submission/demo-shot-list.md` | Present, 11 shots |
+| `submission/judge-notes.md` | Present, verified figures |
+| `submission/submission-checklist.md` | This file |
+| `submission/MandiPilot-Rack-It-Up-2026.pptx` | Present, 10 slides |
+| `submission/MandiPilot-Rack-It-Up-2026.pdf` | Present, 10 pages |
+| `README.md` | Live product, golden journey, submission pack, limitations |
+
+## Honesty checks
+
+| Check | Result |
+|---|---|
+| Screenshots fabricated | None used |
+| Statistics invented | None. Every figure is from the live API or the snapshot metadata |
+| Test results invented | No. Results above are the run output |
+| Video claimed | No. No recording exists and none is claimed |
+| "Real time" claimed | No. The snapshot is described as captured |
+| Coverage claimed complete | No. 173 of 1,851 markets resolved, stated explicitly |
+
+## Remaining human actions
+
+These cannot be performed by an automated agent:
+
+1. Submit the entry on the Rack It Up 2026 submission form, if one is required.
+2. Record the demo video from `demo-shot-list.md`, if a video is required. No
+   recording facility was available in this environment.
+3. Confirm the hackathon's eligibility window against the first commit date
+   (2026-12-07). The history was not altered to fit any window.
+4. Optional: connect the Vercel project to GitHub so future pushes deploy
+   automatically. It is currently deployed from the CLI.
