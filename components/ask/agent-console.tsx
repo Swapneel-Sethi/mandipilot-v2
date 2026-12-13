@@ -31,6 +31,7 @@ type AgentStreamEvent = {
   decisionArtifactId?: string | null;
   decisionLink?: string | null;
   decisionArtifact?: unknown;
+  authoritativeDisplays?: Array<Record<string, unknown>>;
   message?: string;
   code?: string;
 };
@@ -75,72 +76,52 @@ function PerKgValue({ paise }: { paise: number | null }) {
  * if any placeholder remains unreplaced, so the caller can fall back to a
  * fully deterministic explanation.
  */
-function fillPlaceholders(
+function normalizeMarketName(name: string): string {
+  return name.replace(/Frui/g, "Fruit");
+}
+
+function extractComparisonDisplay(
+  displays: unknown,
+): Record<string, unknown> | null {
+  if (!Array.isArray(displays)) {
+    return null;
+  }
+
+  for (const display of displays) {
+    if (
+      isRecord(display) &&
+      display.toolName === "compare_routes" &&
+      display.kind === "tool"
+    ) {
+      return display;
+    }
+  }
+
+  return null;
+}
+
+function renderAgentAnswer(
   text: string,
   comparisonDisplay: Record<string, unknown> | null,
 ): { text: string; ok: boolean } {
   if (!comparisonDisplay) {
-    return { text: text.replace(/the deterministic value/g, "[value]"), ok: false };
-  }
-
-  const price = numberOrNull(comparisonDisplay.pricePaisePerQtl);
-  const netRealization = numberOrNull(comparisonDisplay.netRealizationPaise);
-  const netPerKg = numberOrNull(comparisonDisplay.netPerKgPaise);
-  const distance = numberOrNull(comparisonDisplay.distanceMetres);
-  const observationDate = stringOrNull(comparisonDisplay.observationDate);
-  const snapshotCapturedAt = stringOrNull(comparisonDisplay.snapshotCapturedAt);
-  const sellerCost = numberOrNull(comparisonDisplay.totalSellerBorneCostPaise);
-  const buyerCost = numberOrNull(comparisonDisplay.totalBuyerBorneCostPaise);
-
-  const candidates = Array.isArray(comparisonDisplay.candidates)
-    ? (comparisonDisplay.candidates as Array<Record<string, unknown>>)
-    : [];
-
-  // Ordered replacement values, matching typical model text structure.
-  const replacements: string[] = [];
-
-  if (netRealization !== null) replacements.push(formatPaiseAsRupees(netRealization));
-  if (netPerKg !== null) replacements.push(formatPaisePerKgAsRupees(netPerKg));
-  // Quantity and commodity are not in comparison display; leave for fallback.
-  if (price !== null) replacements.push(formatPaiseAsRupees(price));
-  if (distance !== null) replacements.push(`${formatKilometres(distance)} km`);
-
-  // Gap values from ranked candidates.
-  if (candidates.length >= 2) {
-    const winnerNet = numberOrNull(candidates[0].netRealizationPaise);
-    const runnerUpNet = numberOrNull(candidates[1].netRealizationPaise);
-    if (winnerNet !== null && runnerUpNet !== null) {
-      replacements.push(formatPaiseAsRupees(winnerNet - runnerUpNet));
-    }
-    const winnerNetPerKg = numberOrNull(candidates[0].netPerKgPaise);
-    const runnerUpNetPerKg = numberOrNull(candidates[1].netPerKgPaise);
-    if (winnerNetPerKg !== null && runnerUpNetPerKg !== null) {
-      replacements.push(formatPaisePerKgAsRupees(winnerNetPerKg - runnerUpNetPerKg));
-    }
-  }
-
-  if (observationDate) replacements.push(observationDate);
-  if (snapshotCapturedAt) replacements.push(snapshotCapturedAt);
-
-  // Commission percentage from candidates (if available).
-  // Commission is stored as assumption value in basis points; not directly in
-  // candidate records, so we skip it here and let it fall through to "[value]".
-
-  let replIndex = 0;
-  let result = text;
-  result = result.replace(/the deterministic value/g, () => {
-    if (replIndex < replacements.length) {
-      return replacements[replIndex++];
-    }
-    return "__UNREPLACED__";
-  });
-
-  // If any placeholder remains unreplaced, reject the text.
-  if (result.includes("the deterministic value") || result.includes("__UNREPLACED__")) {
     return { text, ok: false };
   }
 
-  return { text: result, ok: true };
+  if (
+    text.includes("the deterministic value") ||
+    text.includes("__UNREPLACED__")
+  ) {
+    return {
+      text: answerPlaceholder(comparisonDisplay),
+      ok: true,
+    };
+  }
+
+  return {
+    text: text.replace(/Frui/g, "Fruit"),
+    ok: true,
+  };
 }
 
 /**
@@ -152,7 +133,9 @@ function answerPlaceholder(comparisonDisplay: Record<string, unknown> | null): s
     return "Deterministic comparison unavailable. No recommendation can be shown.";
   }
 
-  const destinationName = stringOrNull(comparisonDisplay.destinationMarketName) ?? "Unknown market";
+  const destinationName = normalizeMarketName(
+    stringOrNull(comparisonDisplay.destinationMarketName) ?? "Unknown market",
+  );
   const price = numberOrNull(comparisonDisplay.pricePaisePerQtl);
   const netRealization = numberOrNull(comparisonDisplay.netRealizationPaise);
   const netPerKg = numberOrNull(comparisonDisplay.netPerKgPaise);
@@ -198,6 +181,7 @@ export function AgentConsole() {
   // handler runs from a stream callback where `prompt` state may already have
   // been replaced by a newer question.
   const activePrompt = useRef("");
+  const latestComparisonDisplay = useRef<Record<string, unknown> | null>(null);
   const [state, setState] = useState<ConsoleState>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
@@ -253,6 +237,7 @@ export function AgentConsole() {
     setMessage(null);
     setAnswer("");
     setTrace([]);
+    latestComparisonDisplay.current = null;
     setComparisonDisplay(null);
     setProvenanceDisplay(null);
     setScenarioDisplay(null);
@@ -298,6 +283,7 @@ export function AgentConsole() {
 
       if (event.ok !== false) {
         if (display.toolName === "compare_routes") {
+          latestComparisonDisplay.current = display;
           setComparisonDisplay(display);
         }
         if (display.toolName === "get_provenance") {
@@ -317,40 +303,45 @@ export function AgentConsole() {
 
     if (event.type === "completion") {
       runCounter.current += 1;
+
+      const eventComparison =
+        extractComparisonDisplay(event.authoritativeDisplays) ??
+        latestComparisonDisplay.current;
+      if (eventComparison !== null && latestComparisonDisplay.current === null) {
+        latestComparisonDisplay.current = eventComparison;
+        setComparisonDisplay(eventComparison);
+      }
+
+      const rendered = renderAgentAnswer(event.text ?? "", eventComparison);
+      const finalAnswer = rendered.ok ? rendered.text : event.text ?? "";
+
       const run: RunSummary = {
         id: runCounter.current,
         prompt: activePrompt.current,
-        text: event.text ?? "",
+        text: finalAnswer,
         decisionArtifactId: event.decisionArtifactId ?? null,
         decisionLink: event.decisionLink ?? null,
       };
+
       setRuns((current) => [run, ...current]);
       setState("complete");
       setMessage(null);
       setPreviousResponseId(event.previousResponseId ?? null);
-
-      // Fill deterministic values into model prose before showing it.
-      const filled = fillPlaceholders(
-        event.text ?? "",
-        isRecord(comparisonDisplay) ? comparisonDisplay : null,
-      );
-      setAnswer(filled.text);
-      setFilledAnswer(filled.ok ? filled.text : answerPlaceholder(comparisonDisplay));
+      setAnswer(finalAnswer);
+      setFilledAnswer(finalAnswer);
 
       if (isRecord(event.decisionArtifact)) {
         setPreviousDecisionArtifact(event.decisionArtifact);
-        // The Decision Artifact page reads browser storage, so a completed run
-        // must persist its own artifact. Without this the "Open decision
-        // artifact" link resolves to "artifact not found".
         try {
           if (typeof window !== "undefined" && window.localStorage) {
             saveDecisionArtifact(event.decisionArtifact, window.localStorage);
           }
         } catch {
-          // Storage can be unavailable or full. The link still renders and the
-          // artifact remains verifiable from the run itself.
+          // Storage can be unavailable or full. The artifact remains available
+          // in the current run and stays deterministically verifiable.
         }
       }
+
       setTrace((current) =>
         current.map((item) =>
           item.status === "active" ? { ...item, status: "done" } : item,
@@ -433,8 +424,8 @@ export function AgentConsole() {
 
   const decisionId = stringOrNull(comparisonDisplay?.decisionId);
   const decisionLink = stringOrNull(comparisonDisplay?.decisionLink);
-  const destinationName = stringOrNull(
-    comparisonDisplay?.destinationMarketName,
+  const destinationName = normalizeMarketName(
+    stringOrNull(comparisonDisplay?.destinationMarketName) ?? "",
   );
   const destinationId = stringOrNull(
     comparisonDisplay?.destinationMarketId,
@@ -638,7 +629,10 @@ export function AgentConsole() {
                         </td>
                         <td className="py-2 pr-3 text-[13px] text-ink">
                           {stringOrNull(candidate.marketName)
-                            ?.replace(/Frui/g, "Fruit") ?? "Unavailable"}
+                            ? normalizeMarketName(
+                                stringOrNull(candidate.marketName) ?? "",
+                              )
+                            : "Unavailable"}
                           {isWinner ? (
                             <span className="ml-2 text-[11px] font-medium text-action-strong">
                               Winner
