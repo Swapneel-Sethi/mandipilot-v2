@@ -9,14 +9,14 @@ export function ManualAnalysisPanel() {
     <Panel
       title="Manual analysis"
       description="Use the same deterministic route calculations without the agent layer."
-      action={<Badge variant="outline">Unavailable</Badge>}
+      action={<Badge variant="outline">Not implemented</Badge>}
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <Select
           id="manual-commodity"
           label="Commodity"
           options={[]}
-          placeholder="No snapshot loaded"
+          placeholder="—"
           disabled
           defaultValue=""
         />
@@ -24,7 +24,7 @@ export function ManualAnalysisPanel() {
           id="manual-origin"
           label="Origin"
           options={[]}
-          placeholder="No snapshot loaded"
+          placeholder="—"
           disabled
           defaultValue=""
         />
@@ -38,9 +38,10 @@ export function ManualAnalysisPanel() {
         />
       </div>
       <Callout tone="neutral" className="mt-4">
-        Manual analysis becomes available when a verified market snapshot is
-        loaded. It uses the same route calculations and evidence checks as the
-        agent.
+        Manual analysis is not implemented in this build. A verified market
+        snapshot is loaded and is what the agent and the deterministic tools
+        use; this panel is a placeholder for a direct calculator over the same
+        engines and evidence checks.
       </Callout>
     </Panel>
   );
