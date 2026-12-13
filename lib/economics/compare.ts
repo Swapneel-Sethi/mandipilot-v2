@@ -17,6 +17,11 @@ import {
   RoutePriceSelectionSchema,
   calculateRouteEconomics,
 } from "./route.ts";
+import {
+  type ResolvedOrigin,
+  ResolvedOriginSchema,
+  resolveOriginLocation,
+} from "../geo/origin.ts";
 
 export const COMPARE_ENGINE_VERSION = "1.0.0" as const;
 
@@ -171,9 +176,16 @@ function compareStrings(left: string, right: string): number {
   return 0;
 }
 
-export const ComparisonRequestSchema = z.strictObject({
-  originMarketId: z.string().min(1).max(200),
-  commodityId: z.string().min(1).max(200),
+export const ComparisonRequestSchema = z
+  .strictObject({
+    originMarketId: z.string().min(1).max(200).optional(),
+    /**
+     * A seller's origin is a geographic location. Supplying a resolved
+     * geographic origin removes the requirement that the origin itself be a
+     * market with an observation for this commodity.
+     */
+    origin: ResolvedOriginSchema.optional(),
+    commodityId: z.string().min(1).max(200),
   quantityKg: z.int().positive().max(MAX_ROUTE_QUANTITY_KG),
   destinationMarketIds: z
     .array(z.string().min(1).max(200))
@@ -185,7 +197,17 @@ export const ComparisonRequestSchema = z.strictObject({
   storageDays: z.int().nonnegative().max(MAX_STORAGE_DAYS).optional(),
   applyStorageShrinkage: z.boolean().optional(),
   priceSelection: RoutePriceSelectionSchema.optional(),
-});
+})
+  .refine(
+    (request) =>
+      (request.originMarketId === undefined) !==
+      (request.origin === undefined),
+    {
+      error:
+        "Provide exactly one origin: originMarketId or a resolved geographic origin",
+      path: ["origin"],
+    },
+  );
 
 export type ComparisonRequest = z.input<typeof ComparisonRequestSchema>;
 export type ParsedComparisonRequest = z.infer<typeof ComparisonRequestSchema>;
@@ -452,7 +474,9 @@ export function compareRouteDestinations(
   const request = ComparisonRequestSchema.parse(input);
   const routes = request.destinationMarketIds.map((destinationMarketId) =>
     calculateRouteEconomics({
-      originMarketId: request.originMarketId,
+      ...(request.origin === undefined
+        ? { originMarketId: request.originMarketId }
+        : { origin: request.origin }),
       destinationMarketId,
       commodityId: request.commodityId,
       quantityKg: request.quantityKg,
@@ -730,12 +754,66 @@ function verifyArithmetic(route: RouteResult): string | undefined {
   return undefined;
 }
 
+/**
+ * A geographic origin is verified against the committed geographic cache
+ * rather than against the market location registry. Re-resolving the origin
+ * query must reproduce the recorded label, district, coordinates, precision,
+ * source URL, capture time, and resolution method exactly, so tampering with
+ * any of them fails verification.
+ */
+function verifyGeographicOriginProvenance(
+  origin: ResolvedOrigin,
+): string | undefined {
+  const resolution = resolveOriginLocation(origin.canonicalQuery);
+
+  if (resolution.status !== "resolved") {
+    return `Origin location ${origin.resolvedLabel} no longer resolves to validated coordinates.`;
+  }
+
+  const expected = resolution.origin;
+  const comparisons: Array<[string, unknown, unknown]> = [
+    ["resolvedLabel", origin.resolvedLabel, expected.resolvedLabel],
+    ["district", origin.district, expected.district],
+    ["state", origin.state, expected.state],
+    ["latitude", origin.latitude, expected.latitude],
+    ["longitude", origin.longitude, expected.longitude],
+    [
+      "coordinatePrecision",
+      origin.coordinatePrecision,
+      expected.coordinatePrecision,
+    ],
+    ["source", origin.source, expected.source],
+    ["sourceUrl", origin.sourceUrl, expected.sourceUrl],
+    ["capturedAt", origin.capturedAt, expected.capturedAt],
+    ["resolutionMethod", origin.resolutionMethod, expected.resolutionMethod],
+    ["matchedMarketId", origin.matchedMarketId, expected.matchedMarketId],
+  ];
+
+  const mismatch = comparisons.find(
+    ([, actual, want]) => actual !== want,
+  );
+  if (mismatch !== undefined) {
+    return `Origin ${origin.resolvedLabel} ${mismatch[0]} does not match the validated geographic cache.`;
+  }
+
+  return undefined;
+}
+
 function verifyCoordinateProvenance(
   role: "origin" | "destination",
   route: RouteResult,
 ): string | undefined {
+  if (role === "origin" && "originKind" in route.origin) {
+    return verifyGeographicOriginProvenance(route.origin);
+  }
+
   const market =
     role === "origin" ? route.origin : route.destination;
+
+  if (!("id" in market)) {
+    return `${role} market reference is missing a market identity.`;
+  }
+
   const location = locationByMarketId.get(market.id);
 
   if (location === undefined) {
@@ -911,6 +989,59 @@ function verifyRecommendationRationale(
   return undefined;
 }
 
+function originMatchesRequest(
+  origin: RouteResult["origin"],
+  request: ParsedComparisonRequest,
+): boolean {
+  if (request.origin !== undefined) {
+    if (!("originKind" in origin)) {
+      return false;
+    }
+    return (
+      origin.canonicalQuery === request.origin.canonicalQuery &&
+      origin.latitude === request.origin.latitude &&
+      origin.longitude === request.origin.longitude &&
+      origin.resolvedLabel === request.origin.resolvedLabel &&
+      origin.district === request.origin.district &&
+      origin.state === request.origin.state &&
+      origin.sourceUrl === request.origin.sourceUrl &&
+      origin.capturedAt === request.origin.capturedAt &&
+      origin.resolutionMethod === request.origin.resolutionMethod &&
+      origin.coordinatePrecision === request.origin.coordinatePrecision
+    );
+  }
+
+  if ("originKind" in origin) {
+    return false;
+  }
+
+  return origin.id === request.originMarketId;
+}
+
+function originRequestFailure(
+  request: ParsedComparisonRequest,
+): string | undefined {
+  if (request.origin !== undefined) {
+    const resolution = resolveOriginLocation(request.origin.canonicalQuery);
+    if (resolution.status !== "resolved") {
+      return `Request origin ${request.origin.resolvedLabel} does not resolve to validated coordinates.`;
+    }
+    if (resolution.origin.resolvedLabel !== request.origin.resolvedLabel) {
+      return `Request origin ${request.origin.resolvedLabel} does not match the resolved location ${resolution.origin.resolvedLabel}.`;
+    }
+    return undefined;
+  }
+
+  const originMarketId = request.originMarketId;
+  if (originMarketId === undefined) {
+    return "Request origin is missing.";
+  }
+
+  return snapshotMarketById.has(originMarketId)
+    ? undefined
+    : `Request origin ${originMarketId} is not in the snapshot.`;
+}
+
 export function verifyDecisionEvidence(
   input: unknown,
 ): DecisionVerificationResult {
@@ -965,7 +1096,7 @@ export function verifyDecisionEvidence(
   const requestFailures = payload.candidates.flatMap((candidate) => {
     const route = candidate.route;
     return [
-      route.origin.id === payload.request.originMarketId
+      originMatchesRequest(route.origin, payload.request)
         ? undefined
         : `Candidate ${route.destination.id} origin does not match the request.`,
       route.destination.id ===
@@ -987,9 +1118,7 @@ export function verifyDecisionEvidence(
     ];
   });
   const requestMarketFailures = [
-    snapshotMarketById.has(payload.request.originMarketId)
-      ? undefined
-      : `Request origin ${payload.request.originMarketId} is not in the snapshot.`,
+    originRequestFailure(payload.request),
     commodityById.has(payload.request.commodityId)
       ? undefined
       : `Request commodity ${payload.request.commodityId} is not in the snapshot.`,
@@ -1176,9 +1305,11 @@ export function verifyDecisionEvidence(
         ? undefined
         : `Destination ${marketId} is unresolved and cannot be compared.`,
     ),
-    locationByMarketId.has(payload.request.originMarketId)
-      ? undefined
-      : `Origin ${payload.request.originMarketId} is unresolved.`,
+    payload.request.origin === undefined
+      ? locationByMarketId.has(payload.request.originMarketId ?? "")
+        ? undefined
+        : `Origin ${payload.request.originMarketId} is unresolved.`
+      : undefined,
     ...payload.candidates.map((candidate) =>
       locationByMarketId.has(candidate.route.destination.id) &&
       !unresolvedMarketIds.has(candidate.route.destination.id)

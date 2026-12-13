@@ -38,6 +38,7 @@ import {
   MarketRepositoryError,
   marketRepository,
 } from "../market/repository.ts";
+import { resolveOriginLocation } from "../geo/origin.ts";
 
 export const DECISION_ARTIFACT_VERSION = "1.1.0" as const;
 export const DECISION_ARTIFACT_GENERATOR = "mandipilot-v2" as const;
@@ -329,6 +330,27 @@ function normalizeRequest(
 
   return {
     originMarketId: request.originMarketId,
+    // A geographic origin participates in the decision identity only when it
+    // is present, so artifacts created from a market origin keep their exact
+    // existing canonical form and therefore their existing decision ids.
+    ...(request.origin === undefined
+      ? {}
+      : {
+          origin: {
+            resolvedLabel: request.origin.resolvedLabel,
+            canonicalQuery: request.origin.canonicalQuery,
+            district: request.origin.district,
+            state: request.origin.state,
+            latitude: request.origin.latitude,
+            longitude: request.origin.longitude,
+            coordinatePrecision: request.origin.coordinatePrecision,
+            source: request.origin.source,
+            sourceUrl: request.origin.sourceUrl,
+            capturedAt: request.origin.capturedAt,
+            resolutionMethod: request.origin.resolutionMethod,
+            matchedMarketId: request.origin.matchedMarketId ?? null,
+          },
+        }),
     commodityId: request.commodityId,
     quantityKg: request.quantityKg,
     destinationMarketIds: [...request.destinationMarketIds].sort(
@@ -600,8 +622,40 @@ function roundRatio(
 }
 
 function verifyMarketReference(
-  market: RouteResult["origin"],
+  market: RouteResult["origin"] | RouteResult["destination"],
 ): string | undefined {
+  if ("originKind" in market) {
+    const resolution = resolveOriginLocation(market.canonicalQuery);
+    if (resolution.status !== "resolved") {
+      return `Origin location ${market.resolvedLabel} no longer resolves to validated coordinates.`;
+    }
+
+    const expected = resolution.origin;
+    const comparisons: Array<[string, unknown, unknown]> = [
+      ["resolvedLabel", market.resolvedLabel, expected.resolvedLabel],
+      ["district", market.district, expected.district],
+      ["state", market.state, expected.state],
+      ["latitude", market.latitude, expected.latitude],
+      ["longitude", market.longitude, expected.longitude],
+      [
+        "coordinatePrecision",
+        market.coordinatePrecision,
+        expected.coordinatePrecision,
+      ],
+      ["sourceUrl", market.sourceUrl, expected.sourceUrl],
+      ["capturedAt", market.capturedAt, expected.capturedAt],
+      ["resolutionMethod", market.resolutionMethod, expected.resolutionMethod],
+      ["matchedMarketId", market.matchedMarketId, expected.matchedMarketId],
+    ];
+
+    const mismatch = comparisons.find(([, actual, want]) => actual !== want);
+    if (mismatch !== undefined) {
+      return `Origin ${market.resolvedLabel} ${mismatch[0]} does not match the validated geographic cache.`;
+    }
+
+    return undefined;
+  }
+
   try {
     const stored = marketRepository.getMarketById(market.id);
     if (
@@ -953,6 +1007,35 @@ function buildComparisonPayload(artifact: DecisionArtifact) {
   };
 }
 
+function originMatchesArtifactRequest(
+  origin: RouteResult["origin"],
+  request: DecisionArtifact["request"],
+): boolean {
+  if (request.origin !== undefined) {
+    if (!("originKind" in origin)) {
+      return false;
+    }
+    return (
+      origin.canonicalQuery === request.origin.canonicalQuery &&
+      origin.latitude === request.origin.latitude &&
+      origin.longitude === request.origin.longitude &&
+      origin.resolvedLabel === request.origin.resolvedLabel &&
+      origin.district === request.origin.district &&
+      origin.state === request.origin.state &&
+      origin.sourceUrl === request.origin.sourceUrl &&
+      origin.capturedAt === request.origin.capturedAt &&
+      origin.resolutionMethod === request.origin.resolutionMethod &&
+      origin.coordinatePrecision === request.origin.coordinatePrecision
+    );
+  }
+
+  if ("originKind" in origin) {
+    return false;
+  }
+
+  return origin.id === request.originMarketId;
+}
+
 export function verifyDecisionArtifact(
   input: unknown,
 ): ArtifactVerificationResult {
@@ -1037,7 +1120,7 @@ export function verifyDecisionArtifact(
   const requestFailures = artifact.rankedCandidates.flatMap((candidate) => {
     const route = candidate.route;
     return [
-      route.origin.id === request.originMarketId
+      originMatchesArtifactRequest(route.origin, request)
         ? undefined
         : `Candidate ${route.destination.id} origin does not match the request.`,
       route.commodity.id === request.commodityId

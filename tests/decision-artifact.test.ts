@@ -682,7 +682,12 @@ test("rejects observations with mismatched snapshot facts", () => {
 test("rejects unknown referenced markets and commodities", () => {
   const artifact = fixtureArtifact();
   const unknownMarket = cloneArtifact(artifact);
-  unknownMarket.rankedCandidates[0].route.origin.id = "mkt-not-real";
+  const tamperedOrigin = unknownMarket.rankedCandidates[0].route.origin;
+  assert.equal("originKind" in tamperedOrigin, false);
+  if ("originKind" in tamperedOrigin) {
+    assert.fail("fixture origin must be a market origin");
+  }
+  tamperedOrigin.id = "mkt-not-real";
   const marketResult = verifyDecisionArtifact(unknownMarket);
   assert.equal(marketResult.passed, false);
   assert.ok(marketResult.failedCheckIds.includes("referenced_markets"));

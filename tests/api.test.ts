@@ -1196,7 +1196,9 @@ test("every successful comparison resolves all referenced evidence", async () =>
   for (const candidate of parsed.rankedCandidates) {
     const route = candidate.route;
 
-    marketRepository.getMarketById(route.origin.id);
+    if (!("originKind" in route.origin)) {
+      marketRepository.getMarketById(route.origin.id);
+    }
     marketRepository.getMarketById(route.destination.id);
     marketRepository.getCommodityById(route.commodity.id);
 

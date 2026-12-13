@@ -748,7 +748,12 @@ test("golden Nashik to Lasalgaon Onion/Red 10,000 kg route matches assumptions",
   assert.equal(route.distance.metres, GOLDEN_DISTANCE_METRES);
 
   assert.equal(route.destination.name, "APMC Lasalgaon");
-  assert.equal(route.origin.name, "APMC Nasik");
+  assert.equal(
+    "originKind" in route.origin
+      ? assert.fail("golden route origin must be a market origin")
+      : route.origin.name,
+    "APMC Nasik",
+  );
   assert.equal(route.commodity.name, "Onion");
   assert.equal(route.commodity.variety, "Red");
   assert.equal(route.quantity.requestedKg, GOLDEN_QUANTITY_KG);
@@ -1529,7 +1534,10 @@ function applyBreakEvenPrice(
 ) {
   return calculateScenario({
     baseline: {
-      originMarketId: baseline.origin.id,
+      originMarketId:
+        "originKind" in baseline.origin
+          ? assert.fail("expected a market origin baseline")
+          : baseline.origin.id,
       destinationMarketId: baseline.destination.id,
       commodityId: baseline.commodity.id,
       quantityKg: baseline.quantity.requestedKg,
@@ -1544,7 +1552,10 @@ function applyBreakEvenFreight(
 ) {
   return calculateScenario({
     baseline: {
-      originMarketId: baseline.origin.id,
+      originMarketId:
+        "originKind" in baseline.origin
+          ? assert.fail("expected a market origin baseline")
+          : baseline.origin.id,
       destinationMarketId: baseline.destination.id,
       commodityId: baseline.commodity.id,
       quantityKg: baseline.quantity.requestedKg,

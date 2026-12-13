@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resolveOriginLocation } from "../../../lib/geo/origin.ts";
 import {
   ArtifactVerificationResultSchema,
   DecisionArtifactSchema,
@@ -58,9 +59,16 @@ const destinationIdsSchema = z
     error: "Destination market ids must be unique",
   });
 
-export const CompareApiRequestSchema = z.strictObject({
-  originMarketId: z.string().min(1).max(200),
-  commodityId: z.string().min(1).max(200),
+export const CompareApiRequestSchema = z
+  .strictObject({
+    originMarketId: z.string().min(1).max(200).optional(),
+    /**
+     * A seller's origin is a geographic location. A place name resolves to
+     * validated coordinates independently of any price observation, so a town
+     * that is not itself a priced market can still be compared from.
+     */
+    originLocation: z.string().min(1).max(200).optional(),
+    commodityId: z.string().min(1).max(200),
   quantityKg: z.int().positive().max(100_000_000),
   quantityUnit: z.literal("kg"),
   destinationMarketIds: destinationIdsSchema,
@@ -73,7 +81,17 @@ export const CompareApiRequestSchema = z.strictObject({
       grade: z.string().min(1).max(200).optional(),
     })
     .optional(),
-});
+  })
+  .refine(
+    (body) =>
+      (body.originMarketId === undefined) !==
+      (body.originLocation === undefined),
+    {
+      error:
+        "Provide exactly one origin: originMarketId or originLocation",
+      path: ["originLocation"],
+    },
+  );
 
 export type CompareApiRequest = z.infer<typeof CompareApiRequestSchema>;
 
@@ -180,8 +198,7 @@ const DATA_CLASSIFICATION: Array<z.infer<typeof DataClassificationSchema>> = [
 ];
 
 function toComparisonRequest(body: CompareApiRequest): ComparisonRequest {
-  return ComparisonRequestSchema.parse({
-    originMarketId: body.originMarketId,
+  const shared = {
     commodityId: body.commodityId,
     quantityKg: body.quantityKg,
     destinationMarketIds: body.destinationMarketIds,
@@ -190,12 +207,39 @@ function toComparisonRequest(body: CompareApiRequest): ComparisonRequest {
       ? {}
       : { applyStorageShrinkage: body.applyStorageShrinkage }),
     ...(body.priceSelection === undefined ? {} : { priceSelection: body.priceSelection }),
+  };
+
+  if (body.originLocation !== undefined) {
+    const resolution = resolveOriginLocation(body.originLocation);
+    if (resolution.status !== "resolved") {
+      throw new RouteEconomicsError(
+        "ORIGIN_UNAVAILABLE",
+        resolution.message,
+        {
+          originLocation: body.originLocation,
+          suggestions: resolution.suggestions,
+        },
+      );
+    }
+    return ComparisonRequestSchema.parse({
+      ...shared,
+      origin: resolution.origin,
+    });
+  }
+
+  return ComparisonRequestSchema.parse({
+    ...shared,
+    originMarketId: body.originMarketId,
   });
 }
 
 function assertReferencesExist(request: ComparisonRequest): void {
   try {
-    marketRepository.getMarketById(request.originMarketId);
+    // A geographic origin carries its own validated coordinates and is not a
+    // snapshot market, so it is not looked up here.
+    if (request.origin === undefined) {
+      marketRepository.getMarketById(request.originMarketId ?? "");
+    }
     marketRepository.getCommodityById(request.commodityId);
     for (const destinationMarketId of request.destinationMarketIds) {
       marketRepository.getMarketById(destinationMarketId);

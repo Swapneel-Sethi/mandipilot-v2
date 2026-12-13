@@ -16,6 +16,7 @@ import {
   type MarketLocation,
   parseMarketLocationRegistry,
 } from "../geo/market-locations.ts";
+import { ResolvedOriginSchema } from "../geo/origin.ts";
 import {
   COST_BEARERS,
   FARMER_NET_EFFECTS,
@@ -61,6 +62,7 @@ const nonEmptyString = z
 const paise = z.int().nonnegative();
 
 export const ROUTE_ERROR_CODES = [
+  "ORIGIN_UNAVAILABLE",
   "UNKNOWN_MARKET",
   "UNRESOLVED_MARKET",
   "LOCATION_SNAPSHOT_MISMATCH",
@@ -99,25 +101,32 @@ export const RoutePriceSelectionSchema = z.strictObject({
   grade: z.string().min(1).max(200).optional(),
 });
 
-export const RouteRequestSchema = z.strictObject({
-  originMarketId: z.string().min(1).max(200),
-  destinationMarketId: z.string().min(1).max(200),
-  commodityId: z.string().min(1).max(200),
-  quantityKg: z.int().positive().max(MAX_ROUTE_QUANTITY_KG),
-  storageDays: z.int().nonnegative().max(MAX_STORAGE_DAYS).optional(),
-  applyStorageShrinkage: z.boolean().optional(),
-  priceSelection: RoutePriceSelectionSchema.optional(),
-  pricePaisePerQtlOverride: z
-    .int()
-    .positive()
-    .max(MAX_PRICE_OVERRIDE_PAISE_PER_QTL)
-    .optional(),
-  freightPaisePerTonneKmOverride: z
-    .int()
-    .nonnegative()
-    .max(MAX_FREIGHT_OVERRIDE_PAISE_PER_TONNE_KM)
-    .optional(),
-});
+export const RouteRequestSchema = z
+  .strictObject({
+    originMarketId: z.string().min(1).max(200).optional(),
+    /**
+     * A seller's origin is a geographic location. It does not have to be a
+     * market, and it never has to carry a price observation for the commodity,
+     * so a resolved locality is a first class alternative to an origin market.
+     */
+    origin: ResolvedOriginSchema.optional(),
+    destinationMarketId: z.string().min(1).max(200),
+    commodityId: z.string().min(1).max(200),
+    quantityKg: z.int().positive().max(MAX_ROUTE_QUANTITY_KG),
+    storageDays: z.int().nonnegative().max(MAX_STORAGE_DAYS).optional(),
+    applyStorageShrinkage: z.boolean().optional(),
+    priceSelection: RoutePriceSelectionSchema.optional(),
+    pricePaisePerQtlOverride: z
+      .int()
+      .positive()
+      .max(MAX_PRICE_OVERRIDE_PAISE_PER_QTL)
+      .optional(),
+    freightPaisePerTonneKmOverride: z
+      .int()
+      .nonnegative()
+      .max(MAX_FREIGHT_OVERRIDE_PAISE_PER_TONNE_KM)
+      .optional(),
+  });
 
 export type RouteRequest = z.input<typeof RouteRequestSchema>;
 export type ParsedRouteRequest = z.infer<typeof RouteRequestSchema>;
@@ -164,9 +173,21 @@ export const RouteMarketRefSchema = z.strictObject({
   coordinateCapturedAt: z.iso.datetime({ offset: true }),
 });
 
+/**
+ * A route origin is either a validated market or a resolved geographic
+ * location. A geographic origin has no market identity, so downstream code can
+ * never mistake the seller's town for a destination market.
+ */
+export const RouteOriginRefSchema = z.union([
+  RouteMarketRefSchema,
+  ResolvedOriginSchema,
+]);
+
+export type RouteOriginRef = z.infer<typeof RouteOriginRefSchema>;
+
 export const RouteResultSchema = z.strictObject({
   engineVersion: z.literal(ROUTE_ENGINE_VERSION),
-  origin: RouteMarketRefSchema,
+  origin: RouteOriginRefSchema,
   destination: RouteMarketRefSchema,
   commodity: z.strictObject({
     id: z.string().min(1),
@@ -325,10 +346,9 @@ function exactRupeesPerUnit(
   return fraction.length === 0 ? whole.toString() : `${whole}.${fraction}`;
 }
 
-function haversineMetres(
-  origin: MarketLocation,
-  destination: MarketLocation,
-): number {
+type LatLon = { latitude: number; longitude: number };
+
+function haversineMetres(origin: LatLon, destination: LatLon): number {
   const lat1 = toRadians(origin.latitude);
   const lat2 = toRadians(destination.latitude);
   const deltaLat = toRadians(destination.latitude - origin.latitude);
@@ -563,12 +583,42 @@ function priceFieldKey(
   return "modalPaisePerQtl";
 }
 
+/**
+ * Resolves the seller's origin. A market origin keeps its exact existing
+ * shape. A geographic origin is used exactly as supplied, with its own
+ * provenance, and is never converted into, or substituted by, a market.
+ */
+function resolveRouteOrigin(request: ParsedRouteRequest): {
+  originRef: RouteOriginRef;
+  origin: LatLon;
+} {
+  if (request.origin !== undefined) {
+    invariant(
+      request.originMarketId === undefined,
+      "Route request must supply exactly one origin, not both originMarketId and a geographic origin",
+    );
+    return {
+      originRef: request.origin,
+      origin: {
+        latitude: request.origin.latitude,
+        longitude: request.origin.longitude,
+      },
+    };
+  }
+
+  const originMarketId = request.originMarketId;
+  invariant(
+    originMarketId !== undefined,
+    "Route request must supply either originMarketId or a geographic origin",
+  );
+
+  const { market, location } = resolveMarket(originMarketId, "origin");
+  return { originRef: marketRef(market, location), origin: location };
+}
+
 export function calculateRouteEconomics(input: RouteRequest): RouteResult {
   const request = RouteRequestSchema.parse(input);
-  const { market: originMarket, location: originLocation } = resolveMarket(
-    request.originMarketId,
-    "origin",
-  );
+  const { originRef, origin } = resolveRouteOrigin(request);
   const { market: destinationMarket, location: destinationLocation } =
     resolveMarket(request.destinationMarketId, "destination");
   const commodity = resolveCommodity(request.commodityId);
@@ -592,10 +642,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
     { observationId: observation.id, pricePaise },
   );
 
-  const distanceMetres = haversineMetres(
-    originLocation,
-    destinationLocation,
-  );
+  const distanceMetres = haversineMetres(origin, destinationLocation);
   const requestedKg = request.quantityKg;
   const grossSaleValuePaise = mulDivRound(pricePaise, requestedKg, 100);
 
@@ -901,7 +948,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
 
   const result: RouteResult = {
     engineVersion: ROUTE_ENGINE_VERSION,
-    origin: marketRef(originMarket, originLocation),
+    origin: originRef,
     destination: marketRef(destinationMarket, destinationLocation),
     commodity: {
       id: commodity.id,

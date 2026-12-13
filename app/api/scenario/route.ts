@@ -463,7 +463,11 @@ function verifyScenarioResult(
   let commodityFailure: string | undefined;
   let priceFailure: string | undefined;
   try {
-    marketRepository.getMarketById(scenario.origin.id);
+    // A geographic origin has no market identity, so only a market origin is
+    // looked up in the snapshot here.
+    if (!("originKind" in scenario.origin)) {
+      marketRepository.getMarketById(scenario.origin.id);
+    }
     marketRepository.getMarketById(scenario.destination.id);
   } catch (error) {
     marketFailure = `Market reference could not be resolved: ${String(error)}`;
@@ -610,7 +614,9 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     try {
-      marketRepository.getMarketById(recommendedRoute.route.origin.id);
+      if (!("originKind" in recommendedRoute.route.origin)) {
+        marketRepository.getMarketById(recommendedRoute.route.origin.id);
+      }
       marketRepository.getMarketById(recommendedRoute.route.destination.id);
       marketRepository.getCommodityById(recommendedRoute.route.commodity.id);
       const observation = marketRepository
