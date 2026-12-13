@@ -16,6 +16,16 @@ import {
   createAndActivateSnapshot,
   getActiveManifest,
 } from "@/lib/storage/snapshots.ts";
+// A refresh reads the whole official dataset in pages and then validates it,
+// so the function needs more wall clock time than a page render.
+export const maxDuration = 60;
+
+// The official endpoint resets the connection on limit=all, so the dataset is
+// always read in fixed size offset pages.
+const OFFICIAL_PAGE_SIZE = 1000;
+const OFFICIAL_MAX_ROWS = 100_000;
+const OFFICIAL_PAGE_TIMEOUT_MS = 60_000;
+
 export const REFRESH_API_ERROR_CODES = [
   "UPSTREAM_UNAVAILABLE",
   "VALIDATION_FAILED",
@@ -203,50 +213,84 @@ async function fetchLatestOfficialData(): Promise<{ records: unknown[]; sourceUp
   const apiKey = process.env.DATA_GOV_IN_API_KEY?.trim();
   if (!apiKey) return null;
 
-  const requestUrl = new URL(RESOURCE_URL);
-  requestUrl.searchParams.set("api-key", apiKey);
-  requestUrl.searchParams.set("format", "json");
-  requestUrl.searchParams.set("limit", "all");
+  // Narrowed once so the nested page fetch keeps the non-null string type.
+  const officialApiKey: string = apiKey;
 
-  let response: Response;
-  try {
-    response = await fetch(requestUrl, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(180_000),
-    });
-  } catch {
-    return null;
+  let total = OFFICIAL_MAX_ROWS;
+
+  async function fetchPage(offset: number): Promise<unknown[] | null> {
+    const requestUrl = new URL(RESOURCE_URL);
+    requestUrl.searchParams.set("api-key", officialApiKey);
+    requestUrl.searchParams.set("format", "json");
+    requestUrl.searchParams.set("limit", String(OFFICIAL_PAGE_SIZE));
+    requestUrl.searchParams.set("offset", String(offset));
+
+    let response: Response;
+    try {
+      response = await fetch(requestUrl, {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(OFFICIAL_PAGE_TIMEOUT_MS),
+      });
+    } catch {
+      return null;
+    }
+
+    if (!response.ok) return null;
+
+    let rawBody: string;
+    try {
+      rawBody = await response.text();
+    } catch {
+      return null;
+    }
+
+    let payload: unknown;
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return null;
+    }
+
+    const envelope = ENVELOPE_SCHEMA.safeParse(payload);
+    if (!envelope.success) return null;
+
+    total = Math.min(envelope.data.total, OFFICIAL_MAX_ROWS);
+    return envelope.data.records;
   }
 
-  if (!response.ok) return null;
+  const firstRecords = await fetchPage(0);
+  if (firstRecords === null) return null;
 
-  let rawBody: string;
-  try {
-    rawBody = await response.text();
-  } catch {
-    return null;
+  const records: unknown[] = [...firstRecords];
+
+  for (
+    let offset = OFFICIAL_PAGE_SIZE;
+    offset < total && records.length < OFFICIAL_MAX_ROWS;
+    offset += OFFICIAL_PAGE_SIZE
+  ) {
+    const nextRecords = await fetchPage(offset);
+    if (nextRecords === null) return null;
+    if (nextRecords.length === 0) break;
+    records.push(...nextRecords);
   }
 
-  let payload: unknown;
-  try {
-    payload = JSON.parse(rawBody);
-  } catch {
-    return null;
-  }
+  if (records.length === 0) return null;
 
-  const envelope = ENVELOPE_SCHEMA.safeParse(payload);
-  if (!envelope.success) return null;
-
+  // updated_date is not present on every dataset release, so it is scanned
+  // across the payload rather than assumed to sit on the first record.
   let sourceUpdatedAt: string | undefined;
-  const rawRecord0 = envelope.data.records[0];
-  if (rawRecord0 && typeof rawRecord0 === "object" && !Array.isArray(rawRecord0)) {
-    const updatedAt = (rawRecord0 as Record<string, unknown>).updated_date;
+  for (const record of records) {
+    if (record === null || typeof record !== "object" || Array.isArray(record)) {
+      continue;
+    }
+    const updatedAt = (record as Record<string, unknown>).updated_date;
     if (typeof updatedAt === "string" && z.iso.datetime({ offset: true }).safeParse(updatedAt).success) {
       sourceUpdatedAt = updatedAt;
+      break;
     }
   }
 
-  return { records: envelope.data.records, sourceUpdatedAt };
+  return { records, sourceUpdatedAt };
 }
 
 function buildSnapshotFromRows(

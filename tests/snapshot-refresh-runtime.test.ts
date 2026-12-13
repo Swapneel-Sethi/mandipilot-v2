@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { createMarketRepository } from "../lib/market/repository.ts";
 import { computeSnapshotSha256 } from "../lib/market/snapshot-hash.ts";
 import {
@@ -298,4 +299,64 @@ test("without an active snapshot the runtime serves the bundled one", async () =
     "the fallback must be the bundled verified snapshot, never an empty one",
   );
   assert.equal(repository.listMarkets().length > 0, true);
+});
+
+// ---------------------------------------------------------------------------
+// Official refresh reads the dataset in offset pages
+// ---------------------------------------------------------------------------
+
+const REFRESH_ROUTE_SOURCE = readFileSync(
+  new URL("../app/api/market-data/refresh/route.ts", import.meta.url),
+  "utf8",
+);
+
+test("the official refresh pages the dataset instead of requesting limit=all", () => {
+  // The official endpoint resets the connection on limit=all, so a refresh that
+  // asks for everything at once fails at the transport layer before validation.
+  assert.equal(
+    /set\("limit",\s*"all"\)/.test(REFRESH_ROUTE_SOURCE),
+    false,
+    "limit=all is reset by the upstream and must not be used",
+  );
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /requestUrl\.searchParams\.set\("limit", String\(OFFICIAL_PAGE_SIZE\)\)/,
+  );
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /requestUrl\.searchParams\.set\("offset", String\(offset\)\)/,
+    "paging requires an explicit offset parameter",
+  );
+  assert.match(REFRESH_ROUTE_SOURCE, /const OFFICIAL_PAGE_SIZE = 1000;/);
+  assert.match(REFRESH_ROUTE_SOURCE, /export const maxDuration = 60;/);
+});
+
+test("every fetched page is validated by the same envelope schema", () => {
+  const pageFunction = /async function fetchPage\(offset: number\)[\s\S]*?\n  }/.exec(
+    REFRESH_ROUTE_SOURCE,
+  );
+  assert.ok(pageFunction, "fetchPage must exist");
+  assert.match(
+    pageFunction[0],
+    /ENVELOPE_SCHEMA\.safeParse\(payload\)/,
+    "a later page is never trusted more than the first page",
+  );
+  assert.match(pageFunction[0], /if \(!envelope\.success\) return null;/);
+});
+
+test("a missing key still short circuits before any network call", () => {
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /const apiKey = process\.env\.DATA_GOV_IN_API_KEY\?\.trim\(\);\n  if \(!apiKey\) return null;/,
+  );
+});
+
+test("sourceUpdatedAt is scanned across the payload, not assumed on row zero", () => {
+  assert.match(REFRESH_ROUTE_SOURCE, /for \(const record of records\) \{/);
+  assert.match(REFRESH_ROUTE_SOURCE, /updated_date/);
+  assert.equal(
+    /const rawRecord0 = envelope\.data\.records\[0\]/.test(REFRESH_ROUTE_SOURCE),
+    false,
+    "the dataset no longer carries updated_date on the first record",
+  );
 });
