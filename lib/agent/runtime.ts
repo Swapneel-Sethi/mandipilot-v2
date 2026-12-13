@@ -454,6 +454,20 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
         display,
       });
 
+      if (execution.authoritative?.decisionArtifact !== undefined) {
+        const authoritativeArtifact = execution.authoritative.decisionArtifact;
+        if (authoritativeArtifact !== null) {
+          context.lastComparison = authoritativeArtifact;
+          decisionArtifact = authoritativeArtifact;
+          decisionArtifactId = authoritativeArtifact.decisionId;
+          decisionLink = `/decision/${authoritativeArtifact.decisionId}`;
+        }
+      }
+      if (execution.authoritative?.comparisonRequest !== undefined) {
+        context.lastComparisonRequest =
+          execution.authoritative.comparisonRequest;
+      }
+
       if (execution.ok) {
         let parsedOutput: unknown;
         try {
