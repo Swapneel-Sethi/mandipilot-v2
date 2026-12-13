@@ -72,7 +72,9 @@ The submission deck is built from the official template, not from a custom desig
 | Branding | Official header, logos, footer, palette, type scale and page numbering kept on every slide |
 | Template instructions slide | Deleted, as the template itself requires |
 | Ask screenshot | A completed golden-journey run captured from the live `/ask` page: the question, `Analysis complete`, three deterministic tool calls, the recommended route with real figures, and the Decision Artifact link |
-| Verification | `python submission/verify-deck.py` → 240 checks, all passed |
+| Verification | `python submission/verify-deck.py` → 257 checks, all passed |
+| Required wording | The verifier asserts the exact theme, sponsor tracks, problem, solution, scenario and traceability sentences, so a rebuild cannot silently regress them |
+| Economics slide | States that it compares two candidate routes, and does not claim those two routes are the complete candidate set |
 
 ## Submission pack
 

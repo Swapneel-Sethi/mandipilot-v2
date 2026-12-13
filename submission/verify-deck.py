@@ -110,6 +110,55 @@ for fact, label in [
 ]:
     check(fact in joined, f"deck states {label}")
 
+print("\nREQUIRED WORDING")
+for sentence, label in [
+    ("Local Business & Commerce", "the exact official theme label"),
+    ("Best Use of Adaption", "the Adaption sponsor track"),
+    ("Best Build with OxCode", "the OxCode sponsor track"),
+    (
+        "Freight grows with distance, while other seller borne costs vary by destination "
+        "and applicable charges.",
+        "the problem slide cost sentence",
+    ),
+    (
+        "Many price portals surface price observations but leave seller borne costs to the user.",
+        "the problem slide competitor sentence",
+    ),
+    (
+        "Money is stored in integer paise and percentage charges are integer basis points, so "
+        "ranking is exact and reproducible. Nothing is recalculated in the browser.",
+        "the solution slide integer paise sentence",
+    ),
+    ("Two candidate routes", "the economics slide names itself a two route comparison"),
+    (
+        "The market quoting INR 100 more per quintal returns INR 3,744.61 less.",
+        "the economics slide narrative",
+    ),
+    (
+        "The scenario lab recalculates what if scenarios without mutating the baseline.",
+        "the live demo scenario sentence",
+    ),
+    ("Not recorded \u2014 see demo-script.md", "the honest demo video state"),
+    ("ASK \u00b7 golden question, completed run", "the Ask screenshot caption"),
+    (
+        "Every displayed figure is traceable to the captured snapshot, deterministic formulas, "
+        "or named assumptions, with the snapshot hash recorded.",
+        "the traceability statement",
+    ),
+]:
+    check(sentence in joined, f"deck states {label}")
+
+print("\nUNSUPPORTED CLAIMS")
+for claim, label in [
+    ("AgriTech", "no AgriTech suffix on the official theme"),
+    ("real time", "no real time data claim"),
+    ("real-time", "no real-time data claim"),
+    ("road distance", "no claim that Haversine is road distance"),
+    ("youtube.com", "no invented demo video link"),
+    ("youtu.be", "no invented demo video link"),
+]:
+    check(claim not in joined, f"deck has {label}")
+
 print("\nHYPERLINKS")
 links = []
 for slide in slides:

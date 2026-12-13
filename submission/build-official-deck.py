@@ -395,8 +395,8 @@ set_bullets(by_name(live_demo, "TextBox 15"), [
     "existing deterministic engine.",
     "The answer links to /decision/[id]: recommendation, ranked candidates, cost composition, "
     "evidence and verification.",
-    "Copy JSON copies the verified artifact. The scenario lab re-runs what-ifs without "
-    "mutating the baseline.",
+    "Copy JSON copies the verified artifact. The scenario lab recalculates what if "
+    "scenarios without mutating the baseline.",
 ], size=16)
 
 link_rows = [
@@ -450,7 +450,7 @@ for index, (label, note) in enumerate(chain):
 # --- 06 feasibility, impact and conclusion ---------------------------------
 
 set_bullets(by_name(feasibility, "TextBox 15"), [
-    "Practical now: a captured official snapshot, no runtime price API, and every displayed "
+    "Practical now: a captured official snapshot, no runtime price API. Every displayed "
     "figure is traceable to the captured snapshot, deterministic formulas, or named "
     "assumptions, with the snapshot hash recorded.",
     "Impact: the seller compares what they keep after costs, with the evidence attached, "
@@ -482,7 +482,8 @@ by_name(economics, "TextBox 15")._element.getparent().remove(
 
 add_text(
     economics, 0.7, 2.52, 11.93, 0.24,
-    "10,000 kg Red Onion \u00b7 Local grade \u00b7 modal price \u00b7 origin APMC Nasik \u00b7 live production result",
+    "Two candidate routes \u00b7 10,000 kg Red Onion \u00b7 Local grade \u00b7 modal price \u00b7 "
+    "origin APMC Nasik \u00b7 live production result",
     size=10.5, color=DIM, font=MONO,
 )
 
