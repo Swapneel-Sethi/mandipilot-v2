@@ -53,9 +53,13 @@ export const REFRESH_API_ERROR_CODES = [
 ] as const;
 export type RefreshApiErrorCode = (typeof REFRESH_API_ERROR_CODES)[number];
 
-const RefreshRequestSchema = z.strictObject({
-  force: z.boolean().default(false),
-});
+/**
+ * A refresh request carries no options. There is deliberately no `force` flag:
+ * no HTTP client can bypass the coverage guard or the unchanged check, so a
+ * materially thinner official feed can never replace a richer verified
+ * snapshot through the public endpoint.
+ */
+const RefreshRequestSchema = z.strictObject({});
 
 export type RefreshRequest = z.infer<typeof RefreshRequestSchema>;
 
@@ -435,13 +439,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    let body: RefreshRequest;
     try {
       const rawBody = await request.text();
-      const parsed = rawBody.trim() === "" ? {} : JSON.parse(rawBody);
-      const validated = RefreshRequestSchema.safeParse({ force: parsed.force ?? false });
+      const parsed: unknown = rawBody.trim() === "" ? {} : JSON.parse(rawBody);
+      // The strict empty schema rejects any field, including `force`, so a
+      // caller cannot ask the route to skip its safety checks.
+      const validated = RefreshRequestSchema.safeParse(parsed);
       if (!validated.success) throw new Error("Invalid request body");
-      body = validated.data;
     } catch {
       return errorResponse("INVALID_JSON", "Invalid request body", 400);
     }
@@ -501,10 +505,9 @@ export async function POST(request: Request): Promise<Response> {
     const baseline =
       currentManifest?.activeSnapshot ?? marketRepository.getSnapshotMetadata();
     if (
-      !body.force &&
-      (snapshot.metadata.marketCount <
+      snapshot.metadata.marketCount <
         baseline.marketCount * MIN_COVERAGE_RATIO ||
-        snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO)
+      snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO
     ) {
       return errorResponse(
         "COVERAGE_REGRESSION",
@@ -521,7 +524,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
 
-    if (observationDate === currentObservationDate && !body.force) {
+    if (observationDate === currentObservationDate) {
       return errorResponse(
         "UNCHANGED",
         "No newer official market data available",
@@ -559,7 +562,7 @@ export async function POST(request: Request): Promise<Response> {
     // The Blob path is content addressed, so a repeat refresh of the same
     // official data resolves to the snapshot that is already active. Report
     // that honestly rather than claiming an update.
-    if (newSnapshotId === currentSnapshotId && !body.force) {
+    if (newSnapshotId === currentSnapshotId) {
       return errorResponse(
         "UNCHANGED",
         "No newer official market data available",

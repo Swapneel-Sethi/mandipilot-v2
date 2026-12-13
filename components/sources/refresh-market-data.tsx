@@ -14,6 +14,26 @@ type RefreshPayload = {
   rowCount?: number;
 };
 
+/**
+ * The one place refresh outcomes become user-facing text. Every branch reports
+ * what the server actually said, so a missing key, an unreachable source and a
+ * materially thinner feed stay distinguishable.
+ */
+function statusText(state: RefreshState): string {
+  switch (state.kind) {
+    case "idle":
+      return "";
+    case "refreshing":
+      return "Refreshing";
+    case "updated":
+      return `Updated · observation date ${state.observationDate ?? "not reported"}`;
+    case "unchanged":
+      return `No newer official data available · observation date ${state.observationDate ?? "not reported"}`;
+    case "unavailable":
+      return state.message;
+  }
+}
+
 type RefreshState =
   | { kind: "idle" }
   | { kind: "refreshing" }
@@ -28,6 +48,11 @@ type RefreshState =
 
 type RefreshMarketDataProps = {
   currentObservationDate: string | null;
+  /**
+   * `panel` is the Sources page layout. `compact` is the single global header
+   * control, so the same behaviour is never implemented twice.
+   */
+  variant?: "panel" | "compact";
 };
 
 /**
@@ -37,6 +62,7 @@ type RefreshMarketDataProps = {
  */
 export function RefreshMarketData({
   currentObservationDate,
+  variant = "panel",
 }: RefreshMarketDataProps) {
   const router = useRouter();
   const [state, setState] = useState<RefreshState>({ kind: "idle" });
@@ -45,10 +71,10 @@ export function RefreshMarketData({
     setState({ kind: "refreshing" });
 
     try {
+      // No request body: the endpoint accepts no options and no caller can
+      // bypass the coverage guard.
       const response = await fetch("/api/market-data/refresh", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ force: false }),
       });
 
       const payload = (await response.json()) as RefreshPayload;
@@ -87,6 +113,30 @@ export function RefreshMarketData({
   }
 
   const busy = state.kind === "refreshing";
+
+  if (variant === "compact") {
+    return (
+      <span className="flex items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={refresh}
+          disabled={busy}
+          aria-label="Refresh latest market data"
+        >
+          {busy ? "Refreshing" : "Refresh data"}
+        </Button>
+        <span
+          role="status"
+          aria-live="polite"
+          className="hidden max-w-[22ch] truncate text-[12px] leading-4 text-ink-soft xl:inline"
+          title={statusText(state)}
+        >
+          {statusText(state)}
+        </span>
+      </span>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">

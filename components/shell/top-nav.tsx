@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BrandMark } from "@/components/icons";
 import { NavLinks, NavList } from "@/components/shell/nav-links";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
+import { RefreshMarketData } from "@/components/sources/refresh-market-data";
 
 export function TopNav() {
   return (
@@ -25,8 +26,11 @@ export function TopNav() {
           </Suspense>
         </nav>
 
-        <div className="hidden shrink-0 lg:block">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <SnapshotStatusBadge />
+          {/* One global refresh control, rendered by the shell so it is
+              reachable from every page without duplicating the behaviour. */}
+          <RefreshMarketData variant="compact" currentObservationDate={null} />
         </div>
       </div>
     </header>

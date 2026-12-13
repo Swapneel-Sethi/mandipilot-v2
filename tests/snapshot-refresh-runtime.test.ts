@@ -392,7 +392,7 @@ test("content addressed snapshot writes allow an identical overwrite", () => {
 test("a repeat refresh reports no newer data instead of claiming an update", () => {
   assert.match(
     REFRESH_ROUTE_SOURCE,
-    /if \(newSnapshotId === currentSnapshotId && !body\.force\) \{/,
+    /if \(newSnapshotId === currentSnapshotId\) \{/,
     "the activated id must be compared with the previously active id",
   );
   assert.match(
@@ -425,5 +425,89 @@ test("a refresh never replaces a richer snapshot with a thinner feed", () => {
   assert.match(
     REFRESH_ROUTE_SOURCE,
     /currentManifest\?\.activeSnapshot \?\? marketRepository\.getSnapshotMetadata\(\)/,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Global refresh control and the absence of a public force bypass
+// ---------------------------------------------------------------------------
+
+const TOP_NAV_SOURCE = readFileSync(
+  new URL("../components/shell/top-nav.tsx", import.meta.url),
+  "utf8",
+);
+const REFRESH_UI_SOURCE = readFileSync(
+  new URL("../components/sources/refresh-market-data.tsx", import.meta.url),
+  "utf8",
+);
+const SOURCES_PAGE_SOURCE = readFileSync(
+  new URL("../app/sources/page.tsx", import.meta.url),
+  "utf8",
+);
+
+test("no public caller can bypass the refresh safety guards", () => {
+  // The request schema accepts no fields at all, so `{ force: true }` is a
+  // rejected body rather than a switch that disables the coverage guard.
+  assert.match(REFRESH_ROUTE_SOURCE, /const RefreshRequestSchema = z\.strictObject\(\{\}\);/);
+  assert.equal(
+    /body\.force/.test(REFRESH_ROUTE_SOURCE),
+    false,
+    "the route must not read a force flag from the request",
+  );
+  assert.equal(
+    /force:\s*z\.boolean/.test(REFRESH_ROUTE_SOURCE),
+    false,
+    "the request schema must not declare a force field",
+  );
+  // The coverage guard is unconditional.
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /if \(\n\s+snapshot\.metadata\.marketCount </,
+    "the coverage comparison must run for every refresh",
+  );
+  // The browser client sends no options either.
+  assert.equal(
+    /force/.test(REFRESH_UI_SOURCE),
+    false,
+    "the refresh client must not send a force option",
+  );
+});
+
+test("the refresh control is one implementation shown in the global shell", () => {
+  // The shell renders the compact variant, so the action is reachable from
+  // every page instead of only from Sources.
+  assert.match(
+    TOP_NAV_SOURCE,
+    /<RefreshMarketData variant="compact" currentObservationDate=\{null\} \/>/,
+  );
+  assert.match(TOP_NAV_SOURCE, /import \{ RefreshMarketData \} from "@\/components\/sources\/refresh-market-data";/);
+
+  // The Sources page keeps the panel variant of the same component.
+  assert.match(SOURCES_PAGE_SOURCE, /<RefreshMarketData/);
+  assert.equal(
+    (SOURCES_PAGE_SOURCE.match(/variant="compact"/g) ?? []).length,
+    0,
+    "Sources keeps the panel layout",
+  );
+
+  // Exactly one component talks to the refresh endpoint.
+  assert.equal(
+    (REFRESH_UI_SOURCE.match(/fetch\("\/api\/market-data\/refresh"/g) ?? []).length,
+    1,
+  );
+  assert.match(REFRESH_UI_SOURCE, /variant === "compact"/);
+  assert.match(REFRESH_UI_SOURCE, /router\.refresh\(\)/);
+});
+
+test("the refresh control reports the server reason rather than a generic failure", () => {
+  // Every branch surfaces the server's own message, and the success branch
+  // prints the observation date the server returned, never the browser's date.
+  assert.match(REFRESH_UI_SOURCE, /payload\.message \?\? "Refresh unavailable"/);
+  assert.match(REFRESH_UI_SOURCE, /Updated · observation date/);
+  assert.match(REFRESH_UI_SOURCE, /No newer official data available · observation date/);
+  assert.equal(
+    /new Date\(\)/.test(REFRESH_UI_SOURCE),
+    false,
+    "the UI must never substitute the browser's date for the observation date",
   );
 });
