@@ -1,0 +1,2261 @@
+{
+  "Malegaon, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:42.656Z",
+    "results": [
+      {
+        "place_id": 244718468,
+        "osm_type": "node",
+        "osm_id": 245689525,
+        "lat": "20.5576062",
+        "lon": "74.5246514",
+        "type": "city",
+        "name": "Malegaon",
+        "display_name": "Malegaon, Malegaon Taluka, Nashik, Maharashtra, 423200, India",
+        "address": {
+          "city": "Malegaon",
+          "county": "Malegaon Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "423200",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:44.310Z",
+    "results": [
+      {
+        "place_id": 247484521,
+        "osm_type": "node",
+        "osm_id": 245686763,
+        "lat": "20.0112475",
+        "lon": "73.7902364",
+        "type": "city",
+        "name": "Nashik",
+        "display_name": "Nashik, Nashik Subdistrict, Nashik, Maharashtra, 422001, India",
+        "address": {
+          "city": "Nashik",
+          "county": "Nashik Subdistrict",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247586811,
+        "osm_type": "relation",
+        "osm_id": 1985907,
+        "lat": "20.2254559",
+        "lon": "74.1042330",
+        "type": "administrative",
+        "name": "Nashik",
+        "display_name": "Nashik, Maharashtra, India",
+        "address": {
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248599860,
+        "osm_type": "relation",
+        "osm_id": 10345696,
+        "lat": "19.9721741",
+        "lon": "73.7893757",
+        "type": "administrative",
+        "name": "Nashik Subdistrict",
+        "display_name": "Nashik Subdistrict, Nashik, Maharashtra, India",
+        "address": {
+          "county": "Nashik Subdistrict",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Lasalgaon, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:45.877Z",
+    "results": [
+      {
+        "place_id": 248604843,
+        "osm_type": "node",
+        "osm_id": 245687316,
+        "lat": "20.1426837",
+        "lon": "74.2377507",
+        "type": "village",
+        "name": "Lasalgaon",
+        "display_name": "Lasalgaon, Niphad Taluka, Nashik, Maharashtra, 422306, India",
+        "address": {
+          "village": "Lasalgaon",
+          "county": "Niphad Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422306",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248564185,
+        "osm_type": "node",
+        "osm_id": 3655333654,
+        "lat": "20.1546054",
+        "lon": "74.2258438",
+        "type": "station",
+        "name": "Lasalgaon",
+        "display_name": "Lasalgaon, SH7, Shastrinagar, Lasalgaon, Niphad Taluka, Nashik, Maharashtra, 422306, India",
+        "address": {
+          "railway": "Lasalgaon",
+          "road": "SH7",
+          "neighbourhood": "Shastrinagar",
+          "village": "Lasalgaon",
+          "county": "Niphad Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422306",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Manmad, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:47.473Z",
+    "results": [
+      {
+        "place_id": 248637202,
+        "osm_type": "node",
+        "osm_id": 3073020308,
+        "lat": "20.2519828",
+        "lon": "74.4392286",
+        "type": "town",
+        "name": "Manmad",
+        "display_name": "Manmad, Nandgaon Taluka, Nashik, Maharashtra, 423104, India",
+        "address": {
+          "town": "Manmad",
+          "county": "Nandgaon Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "423104",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Sinnar, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:48.761Z",
+    "results": [
+      {
+        "place_id": 248636282,
+        "osm_type": "node",
+        "osm_id": 2299042250,
+        "lat": "19.8453138",
+        "lon": "74.0000241",
+        "type": "town",
+        "name": "Sinnar",
+        "display_name": "Sinnar, Sinnar Taluka, Nashik, Maharashtra, 422103, India",
+        "address": {
+          "town": "Sinnar",
+          "county": "Sinnar Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422103",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Yeola, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:50.321Z",
+    "results": [
+      {
+        "place_id": 247792581,
+        "osm_type": "node",
+        "osm_id": 245686900,
+        "lat": "20.0429079",
+        "lon": "74.4880389",
+        "type": "town",
+        "name": "Yeola",
+        "display_name": "Yeola, Yeola Taluka, Nashik, Maharashtra, 423400, India",
+        "address": {
+          "town": "Yeola",
+          "county": "Yeola Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "423400",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247402325,
+        "osm_type": "relation",
+        "osm_id": 10345701,
+        "lat": "20.0791800",
+        "lon": "74.5199424",
+        "type": "administrative",
+        "name": "Yeola Taluka",
+        "display_name": "Yeola Taluka, Nashik, Maharashtra, India",
+        "address": {
+          "county": "Yeola Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Niphad, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:51.921Z",
+    "results": [
+      {
+        "place_id": 247464680,
+        "osm_type": "node",
+        "osm_id": 650711320,
+        "lat": "20.0796924",
+        "lon": "74.1071124",
+        "type": "town",
+        "name": "Niphad",
+        "display_name": "Niphad, Niphad Taluka, Nashik, Maharashtra, 422230, India",
+        "address": {
+          "town": "Niphad",
+          "county": "Niphad Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422230",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247306756,
+        "osm_type": "node",
+        "osm_id": 2885258930,
+        "lat": "20.0972017",
+        "lon": "74.0800142",
+        "type": "station",
+        "name": "Niphad",
+        "display_name": "Niphad, SH23, Niphad, Niphad Taluka, Nashik, Maharashtra, 422230, India",
+        "address": {
+          "railway": "Niphad",
+          "road": "SH23",
+          "residential": "Niphad",
+          "town": "Niphad",
+          "county": "Niphad Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422230",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247437029,
+        "osm_type": "way",
+        "osm_id": 262233887,
+        "lat": "20.0774404",
+        "lon": "74.1068100",
+        "type": "residential",
+        "name": "Niphad",
+        "display_name": "Niphad, Niphad Taluka, Nashik, Maharashtra, 422230, India",
+        "address": {
+          "residential": "Niphad",
+          "town": "Niphad",
+          "county": "Niphad Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422230",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247537328,
+        "osm_type": "relation",
+        "osm_id": 10345700,
+        "lat": "20.0850194",
+        "lon": "74.1077605",
+        "type": "administrative",
+        "name": "Niphad Taluka",
+        "display_name": "Niphad Taluka, Nashik, Maharashtra, India",
+        "address": {
+          "county": "Niphad Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Igatpuri, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:53.505Z",
+    "results": [
+      {
+        "place_id": 249285385,
+        "osm_type": "node",
+        "osm_id": 4763212767,
+        "lat": "19.6944394",
+        "lon": "73.5638878",
+        "type": "station",
+        "name": "Igatpuri",
+        "display_name": "Igatpuri, Old Agra Road, Igatpuri, Igatpuri Subdistrict, Nashik, Maharashtra, 422403, India",
+        "address": {
+          "railway": "Igatpuri",
+          "road": "Old Agra Road",
+          "town": "Igatpuri",
+          "county": "Igatpuri Subdistrict",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422403",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249420312,
+        "osm_type": "node",
+        "osm_id": 4931833278,
+        "lat": "19.6952545",
+        "lon": "73.5651436",
+        "type": "town",
+        "name": "Igatpuri",
+        "display_name": "Igatpuri, Igatpuri Subdistrict, Nashik, Maharashtra, 422403, India",
+        "address": {
+          "town": "Igatpuri",
+          "county": "Igatpuri Subdistrict",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "422403",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Dindori, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:55.054Z",
+    "results": [
+      {
+        "place_id": 247820342,
+        "osm_type": "node",
+        "osm_id": 7016330787,
+        "lat": "20.2037292",
+        "lon": "73.8325882",
+        "type": "town",
+        "name": "Dindori",
+        "display_name": "Dindori, Dindori Taluka, Nashik, Maharashtra, India",
+        "address": {
+          "town": "Dindori",
+          "county": "Dindori Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247436053,
+        "osm_type": "node",
+        "osm_id": 5696372443,
+        "lat": "20.0305786",
+        "lon": "74.1476409",
+        "type": "village",
+        "name": "Dindori",
+        "display_name": "Dindori, Niphad Taluka, Nashik, Maharashtra, India",
+        "address": {
+          "village": "Dindori",
+          "county": "Niphad Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247585302,
+        "osm_type": "relation",
+        "osm_id": 10345699,
+        "lat": "20.2553629",
+        "lon": "73.8075442",
+        "type": "administrative",
+        "name": "Dindori Taluka",
+        "display_name": "Dindori Taluka, Nashik, Maharashtra, India",
+        "address": {
+          "county": "Dindori Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Satana, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:56.628Z",
+    "results": [
+      {
+        "place_id": 248580814,
+        "osm_type": "node",
+        "osm_id": 2299756706,
+        "lat": "20.5991006",
+        "lon": "74.2021078",
+        "type": "town",
+        "name": "Satana",
+        "display_name": "Satana, Baglan Taluka, Nashik, Maharashtra, 423300, India",
+        "address": {
+          "town": "Satana",
+          "county": "Baglan Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "423300",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247550560,
+        "osm_type": "relation",
+        "osm_id": 10345578,
+        "lat": "20.6902286",
+        "lon": "74.1286905",
+        "type": "administrative",
+        "name": "Baglan Taluka",
+        "display_name": "Baglan Taluka, Nashik, Maharashtra, India",
+        "address": {
+          "county": "Baglan Taluka",
+          "state_district": "Nashik",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Pune, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:56:59.077Z",
+    "results": [
+      {
+        "place_id": 418923428,
+        "osm_type": "node",
+        "osm_id": 16174445,
+        "lat": "18.5213738",
+        "lon": "73.8545071",
+        "type": "city",
+        "name": "Pune",
+        "display_name": "Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India",
+        "address": {
+          "city": "Pune",
+          "county": "Pune City Subdistrict",
+          "state_district": "Pune",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "411001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249472624,
+        "osm_type": "relation",
+        "osm_id": 1986140,
+        "lat": "18.6448627",
+        "lon": "73.9224157",
+        "type": "administrative",
+        "name": "Pune",
+        "display_name": "Pune, Maharashtra, India",
+        "address": {
+          "state_district": "Pune",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Baramati, Pune, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:00.940Z",
+    "results": [
+      {
+        "place_id": 249021509,
+        "osm_type": "relation",
+        "osm_id": 10351621,
+        "lat": "18.2198538",
+        "lon": "74.4534054",
+        "type": "administrative",
+        "name": "Baramati",
+        "display_name": "Baramati, Pune, Maharashtra, India",
+        "address": {
+          "county": "Baramati",
+          "state_district": "Pune",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248933346,
+        "osm_type": "way",
+        "osm_id": 128913691,
+        "lat": "18.1478834",
+        "lon": "74.5733979",
+        "type": "town",
+        "name": "Baramati",
+        "display_name": "Baramati, Pune, Maharashtra, 413102, India",
+        "address": {
+          "town": "Baramati",
+          "county": "Baramati",
+          "state_district": "Pune",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "413102",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Mumbai, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:02.738Z",
+    "results": [
+      {
+        "place_id": 434376817,
+        "osm_type": "relation",
+        "osm_id": 7888990,
+        "lat": "19.0549990",
+        "lon": "72.8692035",
+        "type": "administrative",
+        "name": "Mumbai",
+        "display_name": "Mumbai, Mumbai Suburban District, Maharashtra, India",
+        "address": {
+          "city": "Mumbai",
+          "state_district": "Mumbai Suburban District",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Nagpur, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:04.387Z",
+    "results": [
+      {
+        "place_id": 248348380,
+        "osm_type": "relation",
+        "osm_id": 12969115,
+        "lat": "21.1498134",
+        "lon": "79.0820556",
+        "type": "administrative",
+        "name": "Nagpur City",
+        "display_name": "Nagpur City, Nagpur Urban Taluka, Nagpur, Maharashtra, India",
+        "address": {
+          "city": "Nagpur City",
+          "county": "Nagpur Urban Taluka",
+          "state_district": "Nagpur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247237530,
+        "osm_type": "relation",
+        "osm_id": 1991091,
+        "lat": "21.1529647",
+        "lon": "79.0145059",
+        "type": "administrative",
+        "name": "Nagpur",
+        "display_name": "Nagpur, Maharashtra, India",
+        "address": {
+          "state_district": "Nagpur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Dhule, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:06.166Z",
+    "results": [
+      {
+        "place_id": 248452317,
+        "osm_type": "relation",
+        "osm_id": 1985898,
+        "lat": "21.1305215",
+        "lon": "74.4900614",
+        "type": "administrative",
+        "name": "Dhule",
+        "display_name": "Dhule, Maharashtra, India",
+        "address": {
+          "state_district": "Dhule",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 434187803,
+        "osm_type": "node",
+        "osm_id": 245691673,
+        "lat": "20.8980000",
+        "lon": "74.7732000",
+        "type": "city",
+        "name": "Dhule",
+        "display_name": "Dhule, Dhule Taluka, Dhule, Maharashtra, 424001, India",
+        "address": {
+          "city": "Dhule",
+          "county": "Dhule Taluka",
+          "state_district": "Dhule",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "424001",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Jalgaon, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:08.146Z",
+    "results": [
+      {
+        "place_id": 247074015,
+        "osm_type": "relation",
+        "osm_id": 1991609,
+        "lat": "20.8428827",
+        "lon": "75.5261246",
+        "type": "administrative",
+        "name": "Jalgaon",
+        "display_name": "Jalgaon, Maharashtra, India",
+        "address": {
+          "state_district": "Jalgaon",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247474023,
+        "osm_type": "node",
+        "osm_id": 1119862973,
+        "lat": "21.0100695",
+        "lon": "75.5696003",
+        "type": "city",
+        "name": "Jalgaon",
+        "display_name": "Jalgaon, Maharashtra, 425001, India",
+        "address": {
+          "city": "Jalgaon",
+          "county": "Jalgaon",
+          "state_district": "Jalgaon",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "425001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247780472,
+        "osm_type": "relation",
+        "osm_id": 10328805,
+        "lat": "21.0137606",
+        "lon": "75.5627048",
+        "type": "administrative",
+        "name": "Jalgaon",
+        "display_name": "Jalgaon, Maharashtra, India",
+        "address": {
+          "county": "Jalgaon",
+          "state_district": "Jalgaon",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Bhusawal, Jalgaon, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:10.088Z",
+    "results": [
+      {
+        "place_id": 247993005,
+        "osm_type": "relation",
+        "osm_id": 10328810,
+        "lat": "20.9946183",
+        "lon": "75.8396297",
+        "type": "administrative",
+        "name": "Bhusawal",
+        "display_name": "Bhusawal, Jalgaon, Maharashtra, India",
+        "address": {
+          "county": "Bhusawal",
+          "state_district": "Jalgaon",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Chhatrapati Sambhajinagar, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:11.693Z",
+    "results": [
+      {
+        "place_id": 249733041,
+        "osm_type": "node",
+        "osm_id": 245686245,
+        "lat": "19.8772630",
+        "lon": "75.3390241",
+        "type": "city",
+        "name": "Chhatrapati Sambhajinagar",
+        "display_name": "Chhatrapati Sambhajinagar, Maharashtra, 431002, India",
+        "address": {
+          "city": "Chhatrapati Sambhajinagar",
+          "county": "Chhatrapati Sambhajinagar",
+          "state_district": "Chhatrapati Sambhajinagar",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "431002",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248166306,
+        "osm_type": "relation",
+        "osm_id": 1991614,
+        "lat": "20.0224932",
+        "lon": "75.1515442",
+        "type": "administrative",
+        "name": "Chhatrapati Sambhajinagar",
+        "display_name": "Chhatrapati Sambhajinagar, Maharashtra, India",
+        "address": {
+          "state_district": "Chhatrapati Sambhajinagar",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249685835,
+        "osm_type": "relation",
+        "osm_id": 10344404,
+        "lat": "19.8498733",
+        "lon": "75.4365228",
+        "type": "administrative",
+        "name": "Chhatrapati Sambhajinagar",
+        "display_name": "Chhatrapati Sambhajinagar, Maharashtra, India",
+        "address": {
+          "county": "Chhatrapati Sambhajinagar",
+          "state_district": "Chhatrapati Sambhajinagar",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Solapur, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:13.404Z",
+    "results": [
+      {
+        "place_id": 251009015,
+        "osm_type": "relation",
+        "osm_id": 1997168,
+        "lat": "17.8499067",
+        "lon": "75.2763203",
+        "type": "administrative",
+        "name": "Solapur",
+        "display_name": "Solapur, Maharashtra, India",
+        "address": {
+          "state_district": "Solapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 246698209,
+        "osm_type": "node",
+        "osm_id": 245641542,
+        "lat": "17.6699734",
+        "lon": "75.9008118",
+        "type": "city",
+        "name": "Solapur",
+        "display_name": "Solapur, Solapur North, Solapur, Maharashtra, 413001, India",
+        "address": {
+          "city": "Solapur",
+          "county": "Solapur North",
+          "state_district": "Solapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "413001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248415197,
+        "osm_type": "node",
+        "osm_id": 316417231,
+        "lat": "17.7500000",
+        "lon": "75.5000000",
+        "type": "county",
+        "name": "Solapur",
+        "display_name": "Solapur, Maharashtra, India",
+        "address": {
+          "county": "Solapur",
+          "state_district": "Solapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Kolhapur, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:15.021Z",
+    "results": [
+      {
+        "place_id": 249044843,
+        "osm_type": "node",
+        "osm_id": 593878343,
+        "lat": "16.7028412",
+        "lon": "74.2405329",
+        "type": "city",
+        "name": "Kolhapur",
+        "display_name": "Kolhapur, Karvir, Kolhapur, Maharashtra, 416003, India",
+        "address": {
+          "city": "Kolhapur",
+          "county": "Karvir",
+          "state_district": "Kolhapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "416003",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249317181,
+        "osm_type": "relation",
+        "osm_id": 1997163,
+        "lat": "16.4626695",
+        "lon": "74.0894749",
+        "type": "administrative",
+        "name": "Kolhapur",
+        "display_name": "Kolhapur, Maharashtra, India",
+        "address": {
+          "state_district": "Kolhapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Amravati, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:16.956Z",
+    "results": [
+      {
+        "place_id": 247907660,
+        "osm_type": "relation",
+        "osm_id": 9510709,
+        "lat": "21.1545412",
+        "lon": "77.6442962",
+        "type": "administrative",
+        "name": "Amravati",
+        "display_name": "Amravati, Maharashtra, India",
+        "address": {
+          "state_district": "Amravati",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247149142,
+        "osm_type": "node",
+        "osm_id": 3141968010,
+        "lat": "20.9316219",
+        "lon": "77.7588455",
+        "type": "city",
+        "name": "Amravati",
+        "display_name": "Amravati, Maharashtra, 444600, India",
+        "address": {
+          "city": "Amravati",
+          "county": "Amravati",
+          "state_district": "Amravati",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "444600",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247734190,
+        "osm_type": "node",
+        "osm_id": 316417257,
+        "lat": "21.0857492",
+        "lon": "77.6669780",
+        "type": "county",
+        "name": "Amravati",
+        "display_name": "Amravati, Maharashtra, 444801, India",
+        "address": {
+          "county": "Amravati",
+          "state_district": "Amravati",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "444801",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 244560846,
+        "osm_type": "relation",
+        "osm_id": 10330556,
+        "lat": "20.9814850",
+        "lon": "77.7999854",
+        "type": "administrative",
+        "name": "Amravati",
+        "display_name": "Amravati, Maharashtra, India",
+        "address": {
+          "county": "Amravati",
+          "state_district": "Amravati",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Akola, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:18.555Z",
+    "results": [
+      {
+        "place_id": 247417820,
+        "osm_type": "relation",
+        "osm_id": 1991136,
+        "lat": "20.7618122",
+        "lon": "77.1921157",
+        "type": "administrative",
+        "name": "Akola",
+        "display_name": "Akola, Maharashtra, India",
+        "address": {
+          "state_district": "Akola",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247250747,
+        "osm_type": "node",
+        "osm_id": 245690517,
+        "lat": "20.7116604",
+        "lon": "77.0026320",
+        "type": "city",
+        "name": "Akola",
+        "display_name": "Akola, Maharashtra, 444001, India",
+        "address": {
+          "city": "Akola",
+          "county": "Akola",
+          "state_district": "Akola",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "444001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248564452,
+        "osm_type": "relation",
+        "osm_id": 10347868,
+        "lat": "19.5004024",
+        "lon": "73.8744293",
+        "type": "administrative",
+        "name": "Akola",
+        "display_name": "Akola, Ahilyanagar District, Maharashtra, India",
+        "address": {
+          "county": "Akola",
+          "state_district": "Ahilyanagar District",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Nanded, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:20.134Z",
+    "results": [
+      {
+        "place_id": 248615664,
+        "osm_type": "relation",
+        "osm_id": 1991143,
+        "lat": "19.0942729",
+        "lon": "77.4832628",
+        "type": "administrative",
+        "name": "Nanded",
+        "display_name": "Nanded, Maharashtra, India",
+        "address": {
+          "state_district": "Nanded",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249803842,
+        "osm_type": "relation",
+        "osm_id": 10340194,
+        "lat": "19.1725722",
+        "lon": "77.2914124",
+        "type": "administrative",
+        "name": "Nanded",
+        "display_name": "Nanded, Maharashtra, India",
+        "address": {
+          "county": "Nanded",
+          "state_district": "Nanded",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Latur, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:21.575Z",
+    "results": [
+      {
+        "place_id": 249197425,
+        "osm_type": "relation",
+        "osm_id": 1991624,
+        "lat": "18.3553347",
+        "lon": "76.7548997",
+        "type": "administrative",
+        "name": "Latur",
+        "display_name": "Latur, Maharashtra, India",
+        "address": {
+          "state_district": "Latur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248952924,
+        "osm_type": "node",
+        "osm_id": 245644629,
+        "lat": "18.3982273",
+        "lon": "76.5625913",
+        "type": "city",
+        "name": "Latur",
+        "display_name": "Latur, Maharashtra, 413512, India",
+        "address": {
+          "city": "Latur",
+          "county": "Latur",
+          "state_district": "Latur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "413512",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 245957409,
+        "osm_type": "relation",
+        "osm_id": 10348487,
+        "lat": "18.4266980",
+        "lon": "76.4870613",
+        "type": "administrative",
+        "name": "Latur",
+        "display_name": "Latur, Maharashtra, India",
+        "address": {
+          "county": "Latur",
+          "state_district": "Latur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Sangli, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:23.353Z",
+    "results": [
+      {
+        "place_id": 246683002,
+        "osm_type": "relation",
+        "osm_id": 1997159,
+        "lat": "17.1726928",
+        "lon": "74.5867654",
+        "type": "administrative",
+        "name": "Sangli",
+        "display_name": "Sangli, Maharashtra, India",
+        "address": {
+          "state_district": "Sangli",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 246643272,
+        "osm_type": "node",
+        "osm_id": 245638734,
+        "lat": "16.8502534",
+        "lon": "74.5948885",
+        "type": "city",
+        "name": "Sangli",
+        "display_name": "Sangli, Miraj, Sangli, Maharashtra, 416416, India",
+        "address": {
+          "city": "Sangli",
+          "county": "Miraj",
+          "state_district": "Sangli",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "416416",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Ahilyanagar, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:24.922Z",
+    "results": [
+      {
+        "place_id": 248721803,
+        "osm_type": "node",
+        "osm_id": 245669664,
+        "lat": "19.0929520",
+        "lon": "74.7493451",
+        "type": "city",
+        "name": "Ahilyanagar",
+        "display_name": "Ahilyanagar, Nagar Subdistrict, Ahilyanagar District, Maharashtra, 414001, India",
+        "address": {
+          "city": "Ahilyanagar",
+          "county": "Nagar Subdistrict",
+          "state_district": "Ahilyanagar District",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "414001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249595749,
+        "osm_type": "relation",
+        "osm_id": 1986123,
+        "lat": "19.1627725",
+        "lon": "74.8580243",
+        "type": "administrative",
+        "name": "Ahilyanagar District",
+        "display_name": "Ahilyanagar District, Maharashtra, India",
+        "address": {
+          "state_district": "Ahilyanagar District",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Shrirampur, Ahilyanagar, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:26.503Z",
+    "results": [
+      {
+        "place_id": 248740836,
+        "osm_type": "relation",
+        "osm_id": 10347876,
+        "lat": "19.6419712",
+        "lon": "74.7007090",
+        "type": "administrative",
+        "name": "Shrirampur",
+        "display_name": "Shrirampur, Ahilyanagar District, Maharashtra, India",
+        "address": {
+          "county": "Shrirampur",
+          "state_district": "Ahilyanagar District",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248741482,
+        "osm_type": "node",
+        "osm_id": 30609910,
+        "lat": "19.6199708",
+        "lon": "74.6546944",
+        "type": "town",
+        "name": "Shrirampur",
+        "display_name": "Shrirampur, Ahilyanagar District, Maharashtra, 413700, India",
+        "address": {
+          "town": "Shrirampur",
+          "county": "Shrirampur",
+          "state_district": "Ahilyanagar District",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "413700",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Satara, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:28.146Z",
+    "results": [
+      {
+        "place_id": 248244335,
+        "osm_type": "relation",
+        "osm_id": 1986143,
+        "lat": "17.6361289",
+        "lon": "74.2982781",
+        "type": "administrative",
+        "name": "Satara",
+        "display_name": "Satara, Maharashtra, India",
+        "address": {
+          "state_district": "Satara",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248326573,
+        "osm_type": "node",
+        "osm_id": 245641635,
+        "lat": "17.6883210",
+        "lon": "74.0041726",
+        "type": "city",
+        "name": "Satara",
+        "display_name": "Satara, Maharashtra, 415002, India",
+        "address": {
+          "city": "Satara",
+          "county": "Satara",
+          "state_district": "Satara",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "415002",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248326284,
+        "osm_type": "relation",
+        "osm_id": 10354583,
+        "lat": "17.6468336",
+        "lon": "73.9702522",
+        "type": "administrative",
+        "name": "Satara",
+        "display_name": "Satara, Maharashtra, India",
+        "address": {
+          "county": "Satara",
+          "state_district": "Satara",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Karad, Satara, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:29.722Z",
+    "results": [
+      {
+        "place_id": 248193471,
+        "osm_type": "node",
+        "osm_id": 343369473,
+        "lat": "17.2852127",
+        "lon": "74.1822147",
+        "type": "town",
+        "name": "Karad",
+        "display_name": "Karad, Satara, Maharashtra, 415100, India",
+        "address": {
+          "town": "Karad",
+          "county": "Karad",
+          "state_district": "Satara",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "415100",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248307928,
+        "osm_type": "relation",
+        "osm_id": 10354588,
+        "lat": "17.3147517",
+        "lon": "74.1655170",
+        "type": "administrative",
+        "name": "Karad",
+        "display_name": "Karad, Satara, Maharashtra, India",
+        "address": {
+          "county": "Karad",
+          "state_district": "Satara",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Ratnagiri, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:31.323Z",
+    "results": [
+      {
+        "place_id": 248206426,
+        "osm_type": "relation",
+        "osm_id": 1986246,
+        "lat": "17.2826079",
+        "lon": "73.4569787",
+        "type": "administrative",
+        "name": "Ratnagiri",
+        "display_name": "Ratnagiri, Maharashtra, India",
+        "address": {
+          "state_district": "Ratnagiri",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 250036714,
+        "osm_type": "node",
+        "osm_id": 245639254,
+        "lat": "16.9933521",
+        "lon": "73.2954371",
+        "type": "town",
+        "name": "Ratnagiri",
+        "display_name": "Ratnagiri, Ratnagiri Taluka, Ratnagiri, Maharashtra, 415612, India",
+        "address": {
+          "town": "Ratnagiri",
+          "county": "Ratnagiri Taluka",
+          "state_district": "Ratnagiri",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "415612",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Alibag, Raigad, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:33.370Z",
+    "results": [
+      {
+        "place_id": 249148599,
+        "osm_type": "node",
+        "osm_id": 628932479,
+        "lat": "18.6498427",
+        "lon": "72.8765469",
+        "type": "town",
+        "name": "Alibag",
+        "display_name": "Alibag, Alibag Taluka, Raigad, Maharashtra, 402200, India",
+        "address": {
+          "town": "Alibag",
+          "county": "Alibag Taluka",
+          "state_district": "Raigad",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "402200",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249186220,
+        "osm_type": "relation",
+        "osm_id": 10353547,
+        "lat": "18.6571882",
+        "lon": "72.9520113",
+        "type": "administrative",
+        "name": "Alibag Taluka",
+        "display_name": "Alibag Taluka, Raigad, Maharashtra, India",
+        "address": {
+          "county": "Alibag Taluka",
+          "state_district": "Raigad",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Panvel, Raigad, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:35.312Z",
+    "results": [
+      {
+        "place_id": 248845303,
+        "osm_type": "relation",
+        "osm_id": 13182526,
+        "lat": "18.9895249",
+        "lon": "73.1221935",
+        "type": "administrative",
+        "name": "Panvel",
+        "display_name": "Panvel, Panvel Subdistrict, Raigad, Maharashtra, India",
+        "address": {
+          "city": "Panvel",
+          "county": "Panvel Subdistrict",
+          "state_district": "Raigad",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 245548655,
+        "osm_type": "way",
+        "osm_id": 113688843,
+        "lat": "18.9910971",
+        "lon": "73.1205846",
+        "type": "station",
+        "name": "Panvel (Suburban)",
+        "display_name": "Panvel (Suburban), Panvel Station Road, New Panvel, Panvel, Panvel Subdistrict, Raigad, Maharashtra, 410206, India",
+        "address": {
+          "railway": "Panvel (Suburban)",
+          "road": "Panvel Station Road",
+          "suburb": "New Panvel",
+          "city": "Panvel",
+          "county": "Panvel Subdistrict",
+          "state_district": "Raigad",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "410206",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248885688,
+        "osm_type": "node",
+        "osm_id": 2630075009,
+        "lat": "18.9894239",
+        "lon": "73.1226950",
+        "type": "station",
+        "name": "Panvel",
+        "display_name": "Panvel, Panvel Station FOB, New Panvel, Panvel, Panvel Subdistrict, Raigad, Maharashtra, 410206, India",
+        "address": {
+          "railway": "Panvel",
+          "road": "Panvel Station FOB",
+          "suburb": "New Panvel",
+          "city": "Panvel",
+          "county": "Panvel Subdistrict",
+          "state_district": "Raigad",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "410206",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Thane, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:37.015Z",
+    "results": [
+      {
+        "place_id": 249710967,
+        "osm_type": "relation",
+        "osm_id": 7965684,
+        "lat": "19.3653598",
+        "lon": "73.3685437",
+        "type": "administrative",
+        "name": "Thane",
+        "display_name": "Thane, Maharashtra, India",
+        "address": {
+          "state_district": "Thane",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248275992,
+        "osm_type": "relation",
+        "osm_id": 7120000,
+        "lat": "19.1943294",
+        "lon": "72.9701779",
+        "type": "administrative",
+        "name": "Thane",
+        "display_name": "Thane, Thane Subdistrict, Thane, Maharashtra, India",
+        "address": {
+          "city": "Thane",
+          "county": "Thane Subdistrict",
+          "state_district": "Thane",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Kalyan, Thane, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:38.650Z",
+    "results": [
+      {
+        "place_id": 426506623,
+        "osm_type": "relation",
+        "osm_id": 21234834,
+        "lat": "19.2396742",
+        "lon": "73.1366482",
+        "type": "suburb",
+        "name": "Kalyan",
+        "display_name": "Kalyan, Ambivali, Kalyan-Dombivli, Kalyan Subdistrict, Thane, Maharashtra, 421102, India",
+        "address": {
+          "borough": "Kalyan",
+          "town": "Ambivali",
+          "city": "Kalyan-Dombivli",
+          "county": "Kalyan Subdistrict",
+          "state_district": "Thane",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "421102",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Palghar, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:39.960Z",
+    "results": [
+      {
+        "place_id": 248522424,
+        "osm_type": "relation",
+        "osm_id": 9531818,
+        "lat": "19.7572490",
+        "lon": "73.0931199",
+        "type": "administrative",
+        "name": "Palghar",
+        "display_name": "Palghar, Maharashtra, India",
+        "address": {
+          "state_district": "Palghar",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Wardha, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:41.554Z",
+    "results": [
+      {
+        "place_id": 249070073,
+        "osm_type": "relation",
+        "osm_id": 1991095,
+        "lat": "20.8256231",
+        "lon": "78.6131455",
+        "type": "administrative",
+        "name": "Wardha",
+        "display_name": "Wardha, Maharashtra, India",
+        "address": {
+          "state_district": "Wardha",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 246205596,
+        "osm_type": "node",
+        "osm_id": 245690727,
+        "lat": "20.7464941",
+        "lon": "78.5997922",
+        "type": "city",
+        "name": "Wardha",
+        "display_name": "Wardha, Maharashtra, 442001, India",
+        "address": {
+          "city": "Wardha",
+          "county": "Wardha",
+          "state_district": "Wardha",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "442001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247522243,
+        "osm_type": "relation",
+        "osm_id": 10330702,
+        "lat": "20.7357064",
+        "lon": "78.5564990",
+        "type": "administrative",
+        "name": "Wardha",
+        "display_name": "Wardha, Maharashtra, India",
+        "address": {
+          "county": "Wardha",
+          "state_district": "Wardha",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Yavatmal, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:43.149Z",
+    "results": [
+      {
+        "place_id": 247324984,
+        "osm_type": "relation",
+        "osm_id": 1991125,
+        "lat": "20.0638677",
+        "lon": "78.3565663",
+        "type": "administrative",
+        "name": "Yavatmal",
+        "display_name": "Yavatmal, Maharashtra, India",
+        "address": {
+          "state_district": "Yavatmal",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247314278,
+        "osm_type": "node",
+        "osm_id": 245688424,
+        "lat": "20.3903440",
+        "lon": "78.1328518",
+        "type": "city",
+        "name": "Yavatmal",
+        "display_name": "Yavatmal, Maharashtra, 445001, India",
+        "address": {
+          "city": "Yavatmal",
+          "county": "Yavatmal",
+          "state_district": "Yavatmal",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "445001",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247418168,
+        "osm_type": "relation",
+        "osm_id": 10336811,
+        "lat": "20.3270469",
+        "lon": "78.1186870",
+        "type": "administrative",
+        "name": "Yavatmal",
+        "display_name": "Yavatmal, Maharashtra, India",
+        "address": {
+          "county": "Yavatmal",
+          "state_district": "Yavatmal",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247278902,
+        "osm_type": "node",
+        "osm_id": 316417301,
+        "lat": "20.1500000",
+        "lon": "78.3500000",
+        "type": "district",
+        "name": "YAVATMAL",
+        "display_name": "YAVATMAL, Yavatmal, Maharashtra, 445300, India",
+        "address": {
+          "district": "YAVATMAL",
+          "state_district": "Yavatmal",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "445300",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Chandrapur, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:44.741Z",
+    "results": [
+      {
+        "place_id": 247078979,
+        "osm_type": "relation",
+        "osm_id": 1988465,
+        "lat": "20.0967555",
+        "lon": "79.5045475",
+        "type": "administrative",
+        "name": "Chandrapur",
+        "display_name": "Chandrapur, Maharashtra, India",
+        "address": {
+          "state_district": "Chandrapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248765676,
+        "osm_type": "node",
+        "osm_id": 245686536,
+        "lat": "19.9508161",
+        "lon": "79.2986673",
+        "type": "city",
+        "name": "Chandrapur",
+        "display_name": "Chandrapur, Chandrapur Taluka, Chandrapur, Maharashtra, 442401, India",
+        "address": {
+          "city": "Chandrapur",
+          "county": "Chandrapur Taluka",
+          "state_district": "Chandrapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "442401",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247480380,
+        "osm_type": "relation",
+        "osm_id": 10335688,
+        "lat": "20.0295040",
+        "lon": "79.3566653",
+        "type": "administrative",
+        "name": "Chandrapur Taluka",
+        "display_name": "Chandrapur Taluka, Chandrapur, Maharashtra, India",
+        "address": {
+          "county": "Chandrapur Taluka",
+          "state_district": "Chandrapur",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249672137,
+        "osm_type": "node",
+        "osm_id": 316417011,
+        "lat": "20.0000000",
+        "lon": "80.0000000",
+        "type": "county",
+        "name": "Chandrapur",
+        "display_name": "Chandrapur, Gadchiroli, Maharashtra, India",
+        "address": {
+          "county": "Chandrapur",
+          "state_district": "Gadchiroli",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Buldhana, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:46.292Z",
+    "results": [
+      {
+        "place_id": 247928661,
+        "osm_type": "relation",
+        "osm_id": 7398836,
+        "lat": "20.5628450",
+        "lon": "76.4086986",
+        "type": "administrative",
+        "name": "Buldhana",
+        "display_name": "Buldhana, Maharashtra, India",
+        "address": {
+          "state_district": "Buldhana",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247516351,
+        "osm_type": "relation",
+        "osm_id": 10329817,
+        "lat": "20.4548493",
+        "lon": "76.0955537",
+        "type": "administrative",
+        "name": "Buldhana",
+        "display_name": "Buldhana, Maharashtra, India",
+        "address": {
+          "county": "Buldhana",
+          "state_district": "Buldhana",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Washim, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:47.927Z",
+    "results": [
+      {
+        "place_id": 245835006,
+        "osm_type": "relation",
+        "osm_id": 1991132,
+        "lat": "20.2874178",
+        "lon": "77.2369655",
+        "type": "administrative",
+        "name": "Washim",
+        "display_name": "Washim, Maharashtra, India",
+        "address": {
+          "state_district": "Washim",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 245824624,
+        "osm_type": "node",
+        "osm_id": 245687196,
+        "lat": "20.1029211",
+        "lon": "77.1353872",
+        "type": "town",
+        "name": "Washim",
+        "display_name": "Washim, Maharashtra, 444505, India",
+        "address": {
+          "town": "Washim",
+          "county": "Washim",
+          "state_district": "Washim",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "444505",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 246240640,
+        "osm_type": "relation",
+        "osm_id": 10339719,
+        "lat": "20.0907175",
+        "lon": "77.1808469",
+        "type": "administrative",
+        "name": "Washim",
+        "display_name": "Washim, Maharashtra, India",
+        "address": {
+          "county": "Washim",
+          "state_district": "Washim",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Parbhani, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:49.587Z",
+    "results": [
+      {
+        "place_id": 251449496,
+        "osm_type": "relation",
+        "osm_id": 1991619,
+        "lat": "19.2901981",
+        "lon": "76.6026443",
+        "type": "administrative",
+        "name": "Parbhani",
+        "display_name": "Parbhani, Maharashtra, India",
+        "address": {
+          "state_district": "Parbhani",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247165491,
+        "osm_type": "relation",
+        "osm_id": 10343989,
+        "lat": "19.2447104",
+        "lon": "76.7760840",
+        "type": "administrative",
+        "name": "Parbhani",
+        "display_name": "Parbhani, Maharashtra, India",
+        "address": {
+          "county": "Parbhani",
+          "state_district": "Parbhani",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Jalna, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:51.155Z",
+    "results": [
+      {
+        "place_id": 248669132,
+        "osm_type": "relation",
+        "osm_id": 1991618,
+        "lat": "19.9188330",
+        "lon": "75.8708599",
+        "type": "administrative",
+        "name": "Jalna",
+        "display_name": "Jalna, Maharashtra, India",
+        "address": {
+          "state_district": "Jalna",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248795863,
+        "osm_type": "relation",
+        "osm_id": 10344199,
+        "lat": "19.8311880",
+        "lon": "76.0613898",
+        "type": "administrative",
+        "name": "Jalna",
+        "display_name": "Jalna, Maharashtra, India",
+        "address": {
+          "county": "Jalna",
+          "state_district": "Jalna",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Beed, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:52.776Z",
+    "results": [
+      {
+        "place_id": 250309273,
+        "osm_type": "relation",
+        "osm_id": 1991622,
+        "lat": "18.9918442",
+        "lon": "75.9097840",
+        "type": "administrative",
+        "name": "Beed",
+        "display_name": "Beed, Maharashtra, India",
+        "address": {
+          "state_district": "Beed",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248773586,
+        "osm_type": "node",
+        "osm_id": 245658856,
+        "lat": "18.9904059",
+        "lon": "75.7542291",
+        "type": "city",
+        "name": "Beed",
+        "display_name": "Beed, Maharashtra, 431122, India",
+        "address": {
+          "city": "Beed",
+          "county": "Beed",
+          "state_district": "Beed",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "431122",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 247069126,
+        "osm_type": "relation",
+        "osm_id": 10348273,
+        "lat": "18.8962682",
+        "lon": "75.7540116",
+        "type": "administrative",
+        "name": "Beed",
+        "display_name": "Beed, Maharashtra, India",
+        "address": {
+          "county": "Beed",
+          "state_district": "Beed",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Dharashiv, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:54.350Z",
+    "results": [
+      {
+        "place_id": 248544800,
+        "osm_type": "relation",
+        "osm_id": 1997169,
+        "lat": "18.1698440",
+        "lon": "76.1179632",
+        "type": "administrative",
+        "name": "Dharashiv",
+        "display_name": "Dharashiv, Maharashtra, India",
+        "address": {
+          "state_district": "Dharashiv",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248524563,
+        "osm_type": "node",
+        "osm_id": 5316782418,
+        "lat": "18.1853567",
+        "lon": "76.0420253",
+        "type": "city",
+        "name": "Dharashiv",
+        "display_name": "Dharashiv, Maharashtra, 413500, India",
+        "address": {
+          "city": "Dharashiv",
+          "county": "Dharashiv",
+          "state_district": "Dharashiv",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "413500",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 248674601,
+        "osm_type": "relation",
+        "osm_id": 10349974,
+        "lat": "18.2187008",
+        "lon": "76.1227732",
+        "type": "administrative",
+        "name": "Dharashiv",
+        "display_name": "Dharashiv, Maharashtra, India",
+        "address": {
+          "county": "Dharashiv",
+          "state_district": "Dharashiv",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Nandurbar, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:55.701Z",
+    "results": [
+      {
+        "place_id": 245888185,
+        "osm_type": "relation",
+        "osm_id": 1985899,
+        "lat": "21.5141622",
+        "lon": "74.5405513",
+        "type": "administrative",
+        "name": "Nandurbar",
+        "display_name": "Nandurbar, Maharashtra, India",
+        "address": {
+          "state_district": "Nandurbar",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 245899885,
+        "osm_type": "node",
+        "osm_id": 245694497,
+        "lat": "21.3637780",
+        "lon": "74.2411418",
+        "type": "city",
+        "name": "Nandurbar",
+        "display_name": "Nandurbar, Nandurbar Taluka, Nandurbar, Maharashtra, 425412, India",
+        "address": {
+          "city": "Nandurbar",
+          "county": "Nandurbar Taluka",
+          "state_district": "Nandurbar",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "postcode": "425412",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 245896622,
+        "osm_type": "relation",
+        "osm_id": 10327712,
+        "lat": "21.3659989",
+        "lon": "74.2840036",
+        "type": "administrative",
+        "name": "Nandurbar Taluka",
+        "display_name": "Nandurbar Taluka, Nandurbar, Maharashtra, India",
+        "address": {
+          "county": "Nandurbar Taluka",
+          "state_district": "Nandurbar",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Gondia, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:57.005Z",
+    "results": [
+      {
+        "place_id": 249776505,
+        "osm_type": "relation",
+        "osm_id": 11791485,
+        "lat": "21.4552280",
+        "lon": "80.1962729",
+        "type": "administrative",
+        "name": "Gondia City",
+        "display_name": "Gondia City, Gondiya Taluka, Gondiya, Maharashtra, India",
+        "address": {
+          "city": "Gondia City",
+          "county": "Gondiya Taluka",
+          "state_district": "Gondiya",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Bhandara, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:57:58.579Z",
+    "results": [
+      {
+        "place_id": 247250183,
+        "osm_type": "relation",
+        "osm_id": 1988468,
+        "lat": "21.1225869",
+        "lon": "79.7945090",
+        "type": "administrative",
+        "name": "Bhandara",
+        "display_name": "Bhandara, Maharashtra, India",
+        "address": {
+          "state_district": "Bhandara",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Gadchiroli, Maharashtra, India": {
+    "fetchedAt": "2026-12-13T07:58:00.547Z",
+    "results": [
+      {
+        "place_id": 246942524,
+        "osm_type": "relation",
+        "osm_id": 1988452,
+        "lat": "19.7590704",
+        "lon": "80.1622807",
+        "type": "administrative",
+        "name": "Gadchiroli",
+        "display_name": "Gadchiroli, Maharashtra, India",
+        "address": {
+          "state_district": "Gadchiroli",
+          "state": "Maharashtra",
+          "ISO3166-2-lvl4": "IN-MH",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  }
+}

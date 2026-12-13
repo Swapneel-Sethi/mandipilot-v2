@@ -1,0 +1,1000 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-13T07:59:23.136Z",
+  "sourceMetadata": {
+    "id": "openstreetmap_nominatim",
+    "publisher": "OpenStreetMap contributors",
+    "geocoder": "Nominatim",
+    "license": "Open Database License (ODbL) 1.0",
+    "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "copyrightUrl": "https://www.openstreetmap.org/copyright",
+    "policyUrl": "https://operations.osmfoundation.org/policies/nominatim/",
+    "userAgent": "MandiPilot-v2/1.0 (offline Maharashtra origin-location cache; one-time geocoding)",
+    "referer": "https://mandipilot.example/",
+    "requestIntervalMs": 1100,
+    "runtimeGeocoding": false,
+    "note": "One-time geocoding of reviewed Maharashtra localities. Coordinates are cached and committed; the application performs no runtime geocoding. These coordinates locate a seller's geographic origin and are never used as market price evidence."
+  },
+  "locations": [
+    {
+      "id": "loc-maharashtra-nashik-malegaon",
+      "label": "Malegaon",
+      "aliases": [
+        "Malegaon"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.5576062,
+      "longitude": 74.5246514,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245689525",
+      "capturedAt": "2026-12-13T07:56:42.656Z",
+      "geocodingQuery": "Malegaon, Nashik, Maharashtra, India",
+      "displayName": "Malegaon, Malegaon Taluka, Nashik, Maharashtra, 423200, India",
+      "osmType": "node",
+      "osmId": 245689525,
+      "placeType": "city",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-nashik",
+      "label": "Nashik",
+      "aliases": [
+        "Nashik",
+        "Nasik"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.0112475,
+      "longitude": 73.7902364,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245686763",
+      "capturedAt": "2026-12-13T07:56:44.310Z",
+      "geocodingQuery": "Nashik, Maharashtra, India",
+      "displayName": "Nashik, Nashik Subdistrict, Nashik, Maharashtra, 422001, India",
+      "osmType": "node",
+      "osmId": 245686763,
+      "placeType": "city",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-lasalgaon",
+      "label": "Lasalgaon",
+      "aliases": [
+        "Lasalgaon"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.1426837,
+      "longitude": 74.2377507,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245687316",
+      "capturedAt": "2026-12-13T07:56:45.877Z",
+      "geocodingQuery": "Lasalgaon, Nashik, Maharashtra, India",
+      "displayName": "Lasalgaon, Niphad Taluka, Nashik, Maharashtra, 422306, India",
+      "osmType": "node",
+      "osmId": 245687316,
+      "placeType": "village",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-manmad",
+      "label": "Manmad",
+      "aliases": [
+        "Manmad"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.2519828,
+      "longitude": 74.4392286,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/3073020308",
+      "capturedAt": "2026-12-13T07:56:47.473Z",
+      "geocodingQuery": "Manmad, Nashik, Maharashtra, India",
+      "displayName": "Manmad, Nandgaon Taluka, Nashik, Maharashtra, 423104, India",
+      "osmType": "node",
+      "osmId": 3073020308,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-sinnar",
+      "label": "Sinnar",
+      "aliases": [
+        "Sinnar",
+        "Sinner"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 19.8453138,
+      "longitude": 74.0000241,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/2299042250",
+      "capturedAt": "2026-12-13T07:56:48.761Z",
+      "geocodingQuery": "Sinnar, Nashik, Maharashtra, India",
+      "displayName": "Sinnar, Sinnar Taluka, Nashik, Maharashtra, 422103, India",
+      "osmType": "node",
+      "osmId": 2299042250,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-yeola",
+      "label": "Yeola",
+      "aliases": [
+        "Yeola"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.0429079,
+      "longitude": 74.4880389,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245686900",
+      "capturedAt": "2026-12-13T07:56:50.321Z",
+      "geocodingQuery": "Yeola, Nashik, Maharashtra, India",
+      "displayName": "Yeola, Yeola Taluka, Nashik, Maharashtra, 423400, India",
+      "osmType": "node",
+      "osmId": 245686900,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-niphad",
+      "label": "Niphad",
+      "aliases": [
+        "Niphad"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.0796924,
+      "longitude": 74.1071124,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/650711320",
+      "capturedAt": "2026-12-13T07:56:51.921Z",
+      "geocodingQuery": "Niphad, Nashik, Maharashtra, India",
+      "displayName": "Niphad, Niphad Taluka, Nashik, Maharashtra, 422230, India",
+      "osmType": "node",
+      "osmId": 650711320,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-igatpuri",
+      "label": "Igatpuri",
+      "aliases": [
+        "Igatpuri"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 19.6952545,
+      "longitude": 73.5651436,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/4931833278",
+      "capturedAt": "2026-12-13T07:56:53.505Z",
+      "geocodingQuery": "Igatpuri, Nashik, Maharashtra, India",
+      "displayName": "Igatpuri, Igatpuri Subdistrict, Nashik, Maharashtra, 422403, India",
+      "osmType": "node",
+      "osmId": 4931833278,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-dindori",
+      "label": "Dindori",
+      "aliases": [
+        "Dindori"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.2037292,
+      "longitude": 73.8325882,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/7016330787",
+      "capturedAt": "2026-12-13T07:56:55.054Z",
+      "geocodingQuery": "Dindori, Nashik, Maharashtra, India",
+      "displayName": "Dindori, Dindori Taluka, Nashik, Maharashtra, India",
+      "osmType": "node",
+      "osmId": 7016330787,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nashik-satana",
+      "label": "Satana",
+      "aliases": [
+        "Satana"
+      ],
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.5991006,
+      "longitude": 74.2021078,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/2299756706",
+      "capturedAt": "2026-12-13T07:56:56.628Z",
+      "geocodingQuery": "Satana, Nashik, Maharashtra, India",
+      "displayName": "Satana, Baglan Taluka, Nashik, Maharashtra, 423300, India",
+      "osmType": "node",
+      "osmId": 2299756706,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-pune-pune",
+      "label": "Pune",
+      "aliases": [
+        "Pune",
+        "Poona"
+      ],
+      "district": "Pune",
+      "state": "Maharashtra",
+      "latitude": 18.5213738,
+      "longitude": 73.8545071,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/16174445",
+      "capturedAt": "2026-12-13T07:56:59.077Z",
+      "geocodingQuery": "Pune, Maharashtra, India",
+      "displayName": "Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India",
+      "osmType": "node",
+      "osmId": 16174445,
+      "placeType": "city",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-pune-baramati",
+      "label": "Baramati",
+      "aliases": [
+        "Baramati"
+      ],
+      "district": "Pune",
+      "state": "Maharashtra",
+      "latitude": 18.2198538,
+      "longitude": 74.4534054,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/10351621",
+      "capturedAt": "2026-12-13T07:57:00.940Z",
+      "geocodingQuery": "Baramati, Pune, Maharashtra, India",
+      "displayName": "Baramati, Pune, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 10351621,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-mumbai-mumbai",
+      "label": "Mumbai",
+      "aliases": [
+        "Mumbai",
+        "Bombay"
+      ],
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "latitude": 19.054999,
+      "longitude": 72.8692035,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/7888990",
+      "capturedAt": "2026-12-13T07:57:02.738Z",
+      "geocodingQuery": "Mumbai, Maharashtra, India",
+      "displayName": "Mumbai, Mumbai Suburban District, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 7888990,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nagpur-nagpur",
+      "label": "Nagpur",
+      "aliases": [
+        "Nagpur"
+      ],
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "latitude": 21.1498134,
+      "longitude": 79.0820556,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/12969115",
+      "capturedAt": "2026-12-13T07:57:04.387Z",
+      "geocodingQuery": "Nagpur, Maharashtra, India",
+      "displayName": "Nagpur City, Nagpur Urban Taluka, Nagpur, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 12969115,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-dhule-dhule",
+      "label": "Dhule",
+      "aliases": [
+        "Dhule"
+      ],
+      "district": "Dhule",
+      "state": "Maharashtra",
+      "latitude": 21.1305215,
+      "longitude": 74.4900614,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1985898",
+      "capturedAt": "2026-12-13T07:57:06.166Z",
+      "geocodingQuery": "Dhule, Maharashtra, India",
+      "displayName": "Dhule, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1985898,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-jalgaon-jalgaon",
+      "label": "Jalgaon",
+      "aliases": [
+        "Jalgaon"
+      ],
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "latitude": 20.8428827,
+      "longitude": 75.5261246,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991609",
+      "capturedAt": "2026-12-13T07:57:08.146Z",
+      "geocodingQuery": "Jalgaon, Maharashtra, India",
+      "displayName": "Jalgaon, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991609,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-jalgaon-bhusawal",
+      "label": "Bhusawal",
+      "aliases": [
+        "Bhusawal",
+        "Bhusaval"
+      ],
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "latitude": 20.9946183,
+      "longitude": 75.8396297,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/10328810",
+      "capturedAt": "2026-12-13T07:57:10.088Z",
+      "geocodingQuery": "Bhusawal, Jalgaon, Maharashtra, India",
+      "displayName": "Bhusawal, Jalgaon, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 10328810,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-sambhajinagar-chhatrapati-sambhajinagar",
+      "label": "Chhatrapati Sambhajinagar",
+      "aliases": [
+        "Chhatrapati Sambhajinagar",
+        "Chattrapati Sambhajinagar",
+        "Aurangabad"
+      ],
+      "district": "Chattrapati Sambhajinagar",
+      "state": "Maharashtra",
+      "latitude": 19.877263,
+      "longitude": 75.3390241,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245686245",
+      "capturedAt": "2026-12-13T07:57:11.693Z",
+      "geocodingQuery": "Chhatrapati Sambhajinagar, Maharashtra, India",
+      "displayName": "Chhatrapati Sambhajinagar, Maharashtra, 431002, India",
+      "osmType": "node",
+      "osmId": 245686245,
+      "placeType": "city",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-solapur-solapur",
+      "label": "Solapur",
+      "aliases": [
+        "Solapur",
+        "Sholapur"
+      ],
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "latitude": 17.8499067,
+      "longitude": 75.2763203,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1997168",
+      "capturedAt": "2026-12-13T07:57:13.404Z",
+      "geocodingQuery": "Solapur, Maharashtra, India",
+      "displayName": "Solapur, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1997168,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-kolhapur-kolhapur",
+      "label": "Kolhapur",
+      "aliases": [
+        "Kolhapur"
+      ],
+      "district": "Kolhapur",
+      "state": "Maharashtra",
+      "latitude": 16.7028412,
+      "longitude": 74.2405329,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/593878343",
+      "capturedAt": "2026-12-13T07:57:15.021Z",
+      "geocodingQuery": "Kolhapur, Maharashtra, India",
+      "displayName": "Kolhapur, Karvir, Kolhapur, Maharashtra, 416003, India",
+      "osmType": "node",
+      "osmId": 593878343,
+      "placeType": "city",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-amarawati-amravati",
+      "label": "Amravati",
+      "aliases": [
+        "Amravati",
+        "Amaravati",
+        "Amraoti"
+      ],
+      "district": "Amarawati",
+      "state": "Maharashtra",
+      "latitude": 21.1545412,
+      "longitude": 77.6442962,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/9510709",
+      "capturedAt": "2026-12-13T07:57:16.956Z",
+      "geocodingQuery": "Amravati, Maharashtra, India",
+      "displayName": "Amravati, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 9510709,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-akola-akola",
+      "label": "Akola",
+      "aliases": [
+        "Akola"
+      ],
+      "district": "Akola",
+      "state": "Maharashtra",
+      "latitude": 20.7618122,
+      "longitude": 77.1921157,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991136",
+      "capturedAt": "2026-12-13T07:57:18.555Z",
+      "geocodingQuery": "Akola, Maharashtra, India",
+      "displayName": "Akola, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991136,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nanded-nanded",
+      "label": "Nanded",
+      "aliases": [
+        "Nanded",
+        "Nanded Waghala"
+      ],
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "latitude": 19.0942729,
+      "longitude": 77.4832628,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991143",
+      "capturedAt": "2026-12-13T07:57:20.134Z",
+      "geocodingQuery": "Nanded, Maharashtra, India",
+      "displayName": "Nanded, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991143,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-latur-latur",
+      "label": "Latur",
+      "aliases": [
+        "Latur"
+      ],
+      "district": "Latur",
+      "state": "Maharashtra",
+      "latitude": 18.3553347,
+      "longitude": 76.7548997,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991624",
+      "capturedAt": "2026-12-13T07:57:21.575Z",
+      "geocodingQuery": "Latur, Maharashtra, India",
+      "displayName": "Latur, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991624,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-sangli-sangli",
+      "label": "Sangli",
+      "aliases": [
+        "Sangli"
+      ],
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "latitude": 17.1726928,
+      "longitude": 74.5867654,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1997159",
+      "capturedAt": "2026-12-13T07:57:23.353Z",
+      "geocodingQuery": "Sangli, Maharashtra, India",
+      "displayName": "Sangli, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1997159,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-ahilyanagar-ahilyanagar",
+      "label": "Ahilyanagar",
+      "aliases": [
+        "Ahilyanagar",
+        "Ahmednagar"
+      ],
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "latitude": 19.092952,
+      "longitude": 74.7493451,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245669664",
+      "capturedAt": "2026-12-13T07:57:24.922Z",
+      "geocodingQuery": "Ahilyanagar, Maharashtra, India",
+      "displayName": "Ahilyanagar, Nagar Subdistrict, Ahilyanagar District, Maharashtra, 414001, India",
+      "osmType": "node",
+      "osmId": 245669664,
+      "placeType": "city",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-ahilyanagar-shrirampur",
+      "label": "Shrirampur",
+      "aliases": [
+        "Shrirampur",
+        "Srirampur"
+      ],
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "latitude": 19.6419712,
+      "longitude": 74.700709,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/10347876",
+      "capturedAt": "2026-12-13T07:57:26.503Z",
+      "geocodingQuery": "Shrirampur, Ahilyanagar, Maharashtra, India",
+      "displayName": "Shrirampur, Ahilyanagar District, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 10347876,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-satara-satara",
+      "label": "Satara",
+      "aliases": [
+        "Satara"
+      ],
+      "district": "Satara",
+      "state": "Maharashtra",
+      "latitude": 17.6361289,
+      "longitude": 74.2982781,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1986143",
+      "capturedAt": "2026-12-13T07:57:28.146Z",
+      "geocodingQuery": "Satara, Maharashtra, India",
+      "displayName": "Satara, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1986143,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-satara-karad",
+      "label": "Karad",
+      "aliases": [
+        "Karad"
+      ],
+      "district": "Satara",
+      "state": "Maharashtra",
+      "latitude": 17.2852127,
+      "longitude": 74.1822147,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/343369473",
+      "capturedAt": "2026-12-13T07:57:29.722Z",
+      "geocodingQuery": "Karad, Satara, Maharashtra, India",
+      "displayName": "Karad, Satara, Maharashtra, 415100, India",
+      "osmType": "node",
+      "osmId": 343369473,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-ratnagiri-ratnagiri",
+      "label": "Ratnagiri",
+      "aliases": [
+        "Ratnagiri"
+      ],
+      "district": "Ratnagiri",
+      "state": "Maharashtra",
+      "latitude": 17.2826079,
+      "longitude": 73.4569787,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1986246",
+      "capturedAt": "2026-12-13T07:57:31.323Z",
+      "geocodingQuery": "Ratnagiri, Maharashtra, India",
+      "displayName": "Ratnagiri, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1986246,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-raigad-alibag",
+      "label": "Alibag",
+      "aliases": [
+        "Alibag",
+        "Alibaug"
+      ],
+      "district": "Raigad",
+      "state": "Maharashtra",
+      "latitude": 18.6498427,
+      "longitude": 72.8765469,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/628932479",
+      "capturedAt": "2026-12-13T07:57:33.370Z",
+      "geocodingQuery": "Alibag, Raigad, Maharashtra, India",
+      "displayName": "Alibag, Alibag Taluka, Raigad, Maharashtra, 402200, India",
+      "osmType": "node",
+      "osmId": 628932479,
+      "placeType": "town",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-raigad-panvel",
+      "label": "Panvel",
+      "aliases": [
+        "Panvel"
+      ],
+      "district": "Raigad",
+      "state": "Maharashtra",
+      "latitude": 18.9895249,
+      "longitude": 73.1221935,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/13182526",
+      "capturedAt": "2026-12-13T07:57:35.312Z",
+      "geocodingQuery": "Panvel, Raigad, Maharashtra, India",
+      "displayName": "Panvel, Panvel Subdistrict, Raigad, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 13182526,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-thane-thane",
+      "label": "Thane",
+      "aliases": [
+        "Thane"
+      ],
+      "district": "Thane",
+      "state": "Maharashtra",
+      "latitude": 19.3653598,
+      "longitude": 73.3685437,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/7965684",
+      "capturedAt": "2026-12-13T07:57:37.015Z",
+      "geocodingQuery": "Thane, Maharashtra, India",
+      "displayName": "Thane, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 7965684,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-thane-kalyan",
+      "label": "Kalyan",
+      "aliases": [
+        "Kalyan"
+      ],
+      "district": "Thane",
+      "state": "Maharashtra",
+      "latitude": 19.2396742,
+      "longitude": 73.1366482,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/21234834",
+      "capturedAt": "2026-12-13T07:57:38.650Z",
+      "geocodingQuery": "Kalyan, Thane, Maharashtra, India",
+      "displayName": "Kalyan, Ambivali, Kalyan-Dombivli, Kalyan Subdistrict, Thane, Maharashtra, 421102, India",
+      "osmType": "relation",
+      "osmId": 21234834,
+      "placeType": "suburb",
+      "coordinatePrecision": "place_centroid"
+    },
+    {
+      "id": "loc-maharashtra-palghar-palghar",
+      "label": "Palghar",
+      "aliases": [
+        "Palghar"
+      ],
+      "district": "Palghar",
+      "state": "Maharashtra",
+      "latitude": 19.757249,
+      "longitude": 73.0931199,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/9531818",
+      "capturedAt": "2026-12-13T07:57:39.960Z",
+      "geocodingQuery": "Palghar, Maharashtra, India",
+      "displayName": "Palghar, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 9531818,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-wardha-wardha",
+      "label": "Wardha",
+      "aliases": [
+        "Wardha"
+      ],
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "latitude": 20.8256231,
+      "longitude": 78.6131455,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991095",
+      "capturedAt": "2026-12-13T07:57:41.554Z",
+      "geocodingQuery": "Wardha, Maharashtra, India",
+      "displayName": "Wardha, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991095,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-yavatmal-yavatmal",
+      "label": "Yavatmal",
+      "aliases": [
+        "Yavatmal",
+        "Yeotmal"
+      ],
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "latitude": 20.0638677,
+      "longitude": 78.3565663,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991125",
+      "capturedAt": "2026-12-13T07:57:43.149Z",
+      "geocodingQuery": "Yavatmal, Maharashtra, India",
+      "displayName": "Yavatmal, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991125,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-chandrapur-chandrapur",
+      "label": "Chandrapur",
+      "aliases": [
+        "Chandrapur"
+      ],
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "latitude": 20.0967555,
+      "longitude": 79.5045475,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1988465",
+      "capturedAt": "2026-12-13T07:57:44.741Z",
+      "geocodingQuery": "Chandrapur, Maharashtra, India",
+      "displayName": "Chandrapur, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1988465,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-buldhana-buldhana",
+      "label": "Buldhana",
+      "aliases": [
+        "Buldhana",
+        "Buldana"
+      ],
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "latitude": 20.562845,
+      "longitude": 76.4086986,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/7398836",
+      "capturedAt": "2026-12-13T07:57:46.292Z",
+      "geocodingQuery": "Buldhana, Maharashtra, India",
+      "displayName": "Buldhana, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 7398836,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-washim-washim",
+      "label": "Washim",
+      "aliases": [
+        "Washim"
+      ],
+      "district": "Washim",
+      "state": "Maharashtra",
+      "latitude": 20.2874178,
+      "longitude": 77.2369655,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991132",
+      "capturedAt": "2026-12-13T07:57:47.927Z",
+      "geocodingQuery": "Washim, Maharashtra, India",
+      "displayName": "Washim, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991132,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-parbhani-parbhani",
+      "label": "Parbhani",
+      "aliases": [
+        "Parbhani"
+      ],
+      "district": "Parbhani",
+      "state": "Maharashtra",
+      "latitude": 19.2901981,
+      "longitude": 76.6026443,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991619",
+      "capturedAt": "2026-12-13T07:57:49.587Z",
+      "geocodingQuery": "Parbhani, Maharashtra, India",
+      "displayName": "Parbhani, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991619,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-jalna-jalna",
+      "label": "Jalna",
+      "aliases": [
+        "Jalna",
+        "Jalana"
+      ],
+      "district": "Jalna",
+      "state": "Maharashtra",
+      "latitude": 19.918833,
+      "longitude": 75.8708599,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991618",
+      "capturedAt": "2026-12-13T07:57:51.155Z",
+      "geocodingQuery": "Jalna, Maharashtra, India",
+      "displayName": "Jalna, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991618,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-beed-beed",
+      "label": "Beed",
+      "aliases": [
+        "Beed",
+        "Bid"
+      ],
+      "district": "Beed",
+      "state": "Maharashtra",
+      "latitude": 18.9918442,
+      "longitude": 75.909784,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1991622",
+      "capturedAt": "2026-12-13T07:57:52.776Z",
+      "geocodingQuery": "Beed, Maharashtra, India",
+      "displayName": "Beed, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1991622,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-dharashiv-dharashiv",
+      "label": "Dharashiv",
+      "aliases": [
+        "Dharashiv",
+        "Osmanabad"
+      ],
+      "district": "Dharashiv",
+      "state": "Maharashtra",
+      "latitude": 18.169844,
+      "longitude": 76.1179632,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1997169",
+      "capturedAt": "2026-12-13T07:57:54.350Z",
+      "geocodingQuery": "Dharashiv, Maharashtra, India",
+      "displayName": "Dharashiv, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1997169,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-nandurbar-nandurbar",
+      "label": "Nandurbar",
+      "aliases": [
+        "Nandurbar"
+      ],
+      "district": "Nandurbar",
+      "state": "Maharashtra",
+      "latitude": 21.5141622,
+      "longitude": 74.5405513,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1985899",
+      "capturedAt": "2026-12-13T07:57:55.701Z",
+      "geocodingQuery": "Nandurbar, Maharashtra, India",
+      "displayName": "Nandurbar, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1985899,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-gondiya-gondia",
+      "label": "Gondia",
+      "aliases": [
+        "Gondia",
+        "Gondiya"
+      ],
+      "district": "Gondiya",
+      "state": "Maharashtra",
+      "latitude": 21.455228,
+      "longitude": 80.1962729,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/11791485",
+      "capturedAt": "2026-12-13T07:57:57.005Z",
+      "geocodingQuery": "Gondia, Maharashtra, India",
+      "displayName": "Gondia City, Gondiya Taluka, Gondiya, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 11791485,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-bhandara-bhandara",
+      "label": "Bhandara",
+      "aliases": [
+        "Bhandara"
+      ],
+      "district": "Bhandara",
+      "state": "Maharashtra",
+      "latitude": 21.1225869,
+      "longitude": 79.794509,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1988468",
+      "capturedAt": "2026-12-13T07:57:58.579Z",
+      "geocodingQuery": "Bhandara, Maharashtra, India",
+      "displayName": "Bhandara, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1988468,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    },
+    {
+      "id": "loc-maharashtra-gadchiroli-gadchiroli",
+      "label": "Gadchiroli",
+      "aliases": [
+        "Gadchiroli"
+      ],
+      "district": "Gadchiroli",
+      "state": "Maharashtra",
+      "latitude": 19.7590704,
+      "longitude": 80.1622807,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/relation/1988452",
+      "capturedAt": "2026-12-13T07:58:00.547Z",
+      "geocodingQuery": "Gadchiroli, Maharashtra, India",
+      "displayName": "Gadchiroli, Maharashtra, India",
+      "osmType": "relation",
+      "osmId": 1988452,
+      "placeType": "administrative",
+      "coordinatePrecision": "administrative_centroid"
+    }
+  ]
+}
