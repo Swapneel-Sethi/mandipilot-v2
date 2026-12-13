@@ -242,6 +242,19 @@ test("only plausible market committee pages survive the credibility filter", () 
   );
 });
 
+test("a snippet echoing query keywords does not qualify a source", () => {
+  assert.equal(
+    isLikelyMarketChargeSource({
+      title: "Saturday, 16 July 2016",
+      url: "https://ap-andhrapradesh-jobs.blogspot.com/2016/07/onion.html",
+      snippet:
+        "Onion traders said the adat, hamali and tolai charges at the market charges were unchanged.",
+    }),
+    false,
+    "only the page title counts as evidence of a charges table",
+  );
+});
+
 test("a search returning only aggregators reports empty, not junk", async () => {
   const fake = (async () =>
     new Response(

@@ -101,8 +101,10 @@ export function isLikelyMarketChargeSource(source: LangSearchSource): boolean {
     return false;
   }
   if (host.includes("apmc") || host.endsWith(".gov.in")) return true;
+  // The snippet is not evidence: a search engine echoes query keywords into it,
+  // so a recipe blog can appear to mention hamali. Only the page title counts.
   return /market\s*committee|market\s*charges|market\s*fee|hamali|tolai|adat/i.test(
-    `${source.title} ${source.snippet}`,
+    source.title,
   );
 }
 
