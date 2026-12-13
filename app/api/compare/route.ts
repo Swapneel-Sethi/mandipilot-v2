@@ -37,6 +37,7 @@ export const COMPARE_API_ERROR_CODES = [
   "INVALID_DESTINATION_SET",
   "UNKNOWN_MARKET",
   "UNKNOWN_COMMODITY",
+  "ORIGIN_UNAVAILABLE",
   "NO_PRICE_OBSERVATION",
   "UNRESOLVED_MARKET",
   "PRICE_SELECTION_AMBIGUOUS",
@@ -300,6 +301,12 @@ function mapRouteError(error: RouteEconomicsError): {
   message: string;
 } {
   switch (error.code) {
+    case "ORIGIN_UNAVAILABLE":
+      return {
+        code: "ORIGIN_UNAVAILABLE",
+        status: 422,
+        message: error.message,
+      };
     case "UNKNOWN_MARKET":
       return {
         code: "UNKNOWN_MARKET",
