@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { createMarketRepository } from "@/lib/market/repository.ts";
+import {
+  createMarketRepository,
+  marketRepository,
+} from "@/lib/market/repository.ts";
 import { computeSnapshotSha256 } from "@/lib/market/snapshot-hash.ts";
 import { ensureRuntimeRepository } from "@/lib/market/runtime-repository.ts";
 import {
@@ -492,18 +495,20 @@ export async function POST(request: Request): Promise<Response> {
     const { snapshot, observationDate } = built;
 
     // Never replace a richer verified snapshot with a thinner partial feed.
-    const activeSnapshot = currentManifest?.activeSnapshot;
+    // The baseline is the snapshot actually being served: the active manifest
+    // when one exists, otherwise the bundled snapshot the runtime fell back to.
+    await ensureRuntimeRepository();
+    const baseline =
+      currentManifest?.activeSnapshot ?? marketRepository.getSnapshotMetadata();
     if (
-      activeSnapshot !== undefined &&
       !body.force &&
       (snapshot.metadata.marketCount <
-        activeSnapshot.marketCount * MIN_COVERAGE_RATIO ||
-        snapshot.metadata.rowCount <
-          activeSnapshot.rowCount * MIN_COVERAGE_RATIO)
+        baseline.marketCount * MIN_COVERAGE_RATIO ||
+        snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO)
     ) {
       return errorResponse(
         "COVERAGE_REGRESSION",
-        `The official feed currently covers ${snapshot.metadata.marketCount} markets and ${snapshot.metadata.rowCount} observations, less than the active snapshot. The active snapshot was kept.`,
+        `The official feed currently covers ${snapshot.metadata.marketCount} markets and ${snapshot.metadata.rowCount} observations, less than the served snapshot. The served snapshot was kept.`,
         409,
         {
           currentSnapshotId,
@@ -514,6 +519,7 @@ export async function POST(request: Request): Promise<Response> {
         },
       );
     }
+
 
     if (observationDate === currentObservationDate && !body.force) {
       return errorResponse(

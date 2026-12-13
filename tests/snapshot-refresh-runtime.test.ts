@@ -409,15 +409,21 @@ test("a refresh never replaces a richer snapshot with a thinner feed", () => {
   assert.match(REFRESH_ROUTE_SOURCE, /"COVERAGE_REGRESSION"/);
   assert.match(
     REFRESH_ROUTE_SOURCE,
-    /snapshot\.metadata\.marketCount <\s*activeSnapshot\.marketCount \* MIN_COVERAGE_RATIO/,
+    /snapshot\.metadata\.marketCount <\s*baseline\.marketCount \* MIN_COVERAGE_RATIO/,
   );
   assert.match(
     REFRESH_ROUTE_SOURCE,
-    /snapshot\.metadata\.rowCount <\s*activeSnapshot\.rowCount \* MIN_COVERAGE_RATIO/,
+    /snapshot\.metadata\.rowCount < baseline\.rowCount \* MIN_COVERAGE_RATIO/,
   );
   assert.match(
     REFRESH_ROUTE_SOURCE,
-    /The active snapshot was kept\./,
-    "the operator must be told the active snapshot was not replaced",
+    /The served snapshot was kept\./,
+    "the operator must be told the served snapshot was not replaced",
+  );
+  // With no active manifest the runtime serves the bundled snapshot, so the
+  // guard must fall back to it rather than skipping the comparison.
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /currentManifest\?\.activeSnapshot \?\? marketRepository\.getSnapshotMetadata\(\)/,
   );
 });
