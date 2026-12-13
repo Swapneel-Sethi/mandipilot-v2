@@ -379,7 +379,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
       if (error instanceof Error) {
         return failure(
           emit,
-          \`Agent request failed: \${error.message}\`,
+          `Agent request failed: ${error.message}`,
           "ADAPTION_REQUEST_FAILED",
         );
       }
