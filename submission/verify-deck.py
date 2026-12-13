@@ -100,9 +100,9 @@ for fact, label in [
     ("17,357", "observation count"),
     ("1,851", "market count"),
     ("854", "commodity count"),
-    ("188,462.19", "winning net realization"),
-    ("184,717.58", "losing net realization"),
-    ("3,744.61", "net realization gap"),
+    ("198,964.97", "winning net realization"),
+    ("188,462.19", "runner up net realization"),
+    ("10,502.78", "net realization gap"),
     ("18 / 18 checks passed", "artifact verification result"),
     ("Deterministic economics", "economics slide"),
     ("Adaption", "Adaption partner tool"),
@@ -129,9 +129,12 @@ for sentence, label in [
         "ranking is exact and reproducible. Nothing is recalculated in the browser.",
         "the solution slide integer paise sentence",
     ),
-    ("Two candidate routes", "the economics slide names itself a two route comparison"),
     (
-        "The market quoting INR 100 more per quintal returns INR 3,744.61 less.",
+        "Top two of four ranked routes",
+        "the economics slide states how many routes were ranked",
+    ),
+    (
+        "Lasalgaon returns INR 10,502.78 more than Manmad: INR 100 more per quintal and 24 km less freight.",
         "the economics slide narrative",
     ),
     (

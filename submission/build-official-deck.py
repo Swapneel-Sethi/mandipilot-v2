@@ -482,26 +482,26 @@ by_name(economics, "TextBox 15")._element.getparent().remove(
 
 add_text(
     economics, 0.7, 2.52, 11.93, 0.24,
-    "Two candidate routes \u00b7 10,000 kg Red Onion \u00b7 Local grade \u00b7 modal price \u00b7 "
+    "Top two of four ranked routes \u00b7 10,000 kg Red Onion \u00b7 Local grade \u00b7 modal price \u00b7 "
     "origin APMC Nasik \u00b7 live production result",
     size=10.5, color=DIM, font=MONO,
 )
 
 economics_card(
     economics, 0.7, 2.92, 5.75, 3.02,
-    market="APMC Manmad", rank=1,
-    price="INR 2,000.00 / qtl", distance="72.9 km", cost="INR 11,537.81",
-    net="INR 188,462.19", winner=True,
+    market="APMC Lasalgaon", rank=1,
+    price="INR 2,100.00 / qtl", distance="49.0 km", cost="INR 11,035.03",
+    net="INR 198,964.97", winner=True,
 )
 economics_card(
     economics, 6.88, 2.92, 5.75, 3.02,
-    market="Amrawati (Frui & Veg.)", rank=2,
-    price="INR 2,100.00 / qtl", distance="425.9 km", cost="INR 25,282.42",
-    net="INR 184,717.58", winner=False,
+    market="APMC Manmad", rank=2,
+    price="INR 2,000.00 / qtl", distance="72.9 km", cost="INR 11,537.81",
+    net="INR 188,462.19", winner=False,
 )
 
 add_text(economics, 0.7, 6.10, 11.93, 0.28,
-         "The market quoting INR 100 more per quintal returns INR 3,744.61 less.",
+         "Lasalgaon returns INR 10,502.78 more than Manmad: INR 100 more per quintal and 24 km less freight.",
          size=15, color=MINT, font=FONT_SEMI)
 add_text(economics, 0.7, 6.42, 11.93, 0.24,
          "Freight grows with distance, while seller borne costs vary by route. "
