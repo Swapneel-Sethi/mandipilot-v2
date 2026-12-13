@@ -209,9 +209,14 @@ function sha256hex(value: string): string {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
 
-async function fetchLatestOfficialData(): Promise<{ records: unknown[]; sourceUpdatedAt: string | undefined } | null> {
+type OfficialFetchOutcome =
+  | { status: "ok"; records: unknown[]; sourceUpdatedAt: string | undefined }
+  | { status: "no_key" }
+  | { status: "unreachable" };
+
+async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
   const apiKey = process.env.DATA_GOV_IN_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey) return { status: "no_key" };
 
   // Narrowed once so the nested page fetch keeps the non-null string type.
   const officialApiKey: string = apiKey;
@@ -259,7 +264,7 @@ async function fetchLatestOfficialData(): Promise<{ records: unknown[]; sourceUp
   }
 
   const firstRecords = await fetchPage(0);
-  if (firstRecords === null) return null;
+  if (firstRecords === null) return { status: "unreachable" };
 
   const records: unknown[] = [...firstRecords];
 
@@ -269,12 +274,12 @@ async function fetchLatestOfficialData(): Promise<{ records: unknown[]; sourceUp
     offset += OFFICIAL_PAGE_SIZE
   ) {
     const nextRecords = await fetchPage(offset);
-    if (nextRecords === null) return null;
+    if (nextRecords === null) return { status: "unreachable" };
     if (nextRecords.length === 0) break;
     records.push(...nextRecords);
   }
 
-  if (records.length === 0) return null;
+  if (records.length === 0) return { status: "unreachable" };
 
   // updated_date is not present on every dataset release, so it is scanned
   // across the payload rather than assumed to sit on the first record.
@@ -290,7 +295,7 @@ async function fetchLatestOfficialData(): Promise<{ records: unknown[]; sourceUp
     }
   }
 
-  return { records, sourceUpdatedAt };
+  return { status: "ok", records, sourceUpdatedAt };
 }
 
 function buildSnapshotFromRows(
@@ -433,10 +438,12 @@ export async function POST(request: Request): Promise<Response> {
     const currentObservationDate = currentManifest?.activeSnapshot.observationDate;
 
     const fetched = await fetchLatestOfficialData();
-    if (fetched === null) {
+    if (fetched.status !== "ok") {
       return errorResponse(
         "UPSTREAM_UNAVAILABLE",
-        "Official data source unavailable or API key not configured",
+        fetched.status === "no_key"
+          ? "Refresh is not configured with the official data source API key"
+          : "Official data source could not be reached",
         503,
         { currentSnapshotId, latestAvailableDate: currentObservationDate },
       );

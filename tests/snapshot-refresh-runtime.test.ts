@@ -347,8 +347,12 @@ test("every fetched page is validated by the same envelope schema", () => {
 test("a missing key still short circuits before any network call", () => {
   assert.match(
     REFRESH_ROUTE_SOURCE,
-    /const apiKey = process\.env\.DATA_GOV_IN_API_KEY\?\.trim\(\);\n  if \(!apiKey\) return null;/,
+    /const apiKey = process\.env\.DATA_GOV_IN_API_KEY\?\.trim\(\);\n  if \(!apiKey\) return \{ status: "no_key" \};/,
   );
+  // A missing key and an unreachable upstream are different failures and must
+  // not collapse into one message the operator cannot act on.
+  assert.match(REFRESH_ROUTE_SOURCE, /"Refresh is not configured with the official data source API key"/);
+  assert.match(REFRESH_ROUTE_SOURCE, /"Official data source could not be reached"/);
 });
 
 test("sourceUpdatedAt is scanned across the payload, not assumed on row zero", () => {
