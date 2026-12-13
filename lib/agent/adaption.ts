@@ -215,6 +215,7 @@ export async function streamAdaptionResponse(
       },
       body: JSON.stringify(requestBody),
       cache: "no-store",
+      signal: AbortSignal.timeout(25_000),
     },
   );
 
