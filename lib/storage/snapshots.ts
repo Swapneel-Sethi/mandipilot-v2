@@ -120,6 +120,7 @@ export async function setActiveManifest(manifest: ActiveManifest): Promise<void>
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
+    allowOverwrite: true,
   });
 
   // Invalidate cache
@@ -191,6 +192,7 @@ export async function writeSnapshot(
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
+    allowOverwrite: true,
   });
 
   return { blobPath: blob.pathname, url: blob.url };
@@ -290,10 +292,14 @@ export async function createAndActivateSnapshot(
   const snapshot = validation.snapshot;
   const blobPath = snapshotKey(observationDate, computeSnapshotSha256(snapshot));
 
+  // The path is content addressed, so re-writing an existing path writes
+  // identical bytes. Allowing the overwrite keeps a repeat refresh of the same
+  // official data idempotent instead of failing with "blob already exists".
   await put(blobPath, JSON.stringify(snapshot, null, 2), {
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
+    allowOverwrite: true,
   });
 
   const written = await head(blobPath);
@@ -319,12 +325,14 @@ export async function createAndActivateSnapshot(
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
+    allowOverwrite: true,
   });
 
   await put(ACTIVE_MANIFEST_KEY, JSON.stringify(manifest, null, 2), {
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
+    allowOverwrite: true,
   });
 
   _manifestCache = null;
@@ -363,6 +371,7 @@ export async function appendRefreshHistory(entry: RefreshHistoryEntry): Promise<
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
+    allowOverwrite: true,
   });
 }
 

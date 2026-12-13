@@ -20,6 +20,10 @@ import {
 // so the function needs more wall clock time than a page render.
 export const maxDuration = 60;
 
+// The official data.gov.in endpoint is only reliably reachable from an Indian
+// region, so the refresh runs in Mumbai rather than the default region.
+export const preferredRegion = "bom1";
+
 // The official endpoint resets the connection on limit=all, so the dataset is
 // always read in fixed size offset pages.
 const OFFICIAL_PAGE_SIZE = 1000;
@@ -516,10 +520,26 @@ export async function POST(request: Request): Promise<Response> {
       currentSnapshotId,
     );
 
+    // The Blob path is content addressed, so a repeat refresh of the same
+    // official data resolves to the snapshot that is already active. Report
+    // that honestly rather than claiming an update.
+    if (newSnapshotId === currentSnapshotId && !body.force) {
+      return errorResponse(
+        "UNCHANGED",
+        "No newer official market data available",
+        200,
+        {
+          observationDate,
+          currentSnapshotId,
+          latestAvailableDate: observationDate,
+          message: "No newer official market data available",
+        },
+      );
+    }
+
     // Serve the newly activated snapshot on this instance immediately. Other
     // instances pick it up from the active manifest when their cache expires.
     await ensureRuntimeRepository({ force: true });
-
     await appendRefreshHistory({
       timestamp: new Date().toISOString(),
       status: "updated",

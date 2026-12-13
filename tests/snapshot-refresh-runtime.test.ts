@@ -364,3 +364,39 @@ test("sourceUpdatedAt is scanned across the payload, not assumed on row zero", (
     "the dataset no longer carries updated_date on the first record",
   );
 });
+
+// ---------------------------------------------------------------------------
+// A repeat refresh of the same official data is idempotent
+// ---------------------------------------------------------------------------
+
+const STORAGE_SOURCE = readFileSync(
+  new URL("../lib/storage/snapshots.ts", import.meta.url),
+  "utf8",
+);
+
+test("content addressed snapshot writes allow an identical overwrite", () => {
+  // The Blob path is derived from the canonical hash, so an existing path holds
+  // identical bytes. Without allowOverwrite a repeat refresh fails with
+  // "blob already exists" instead of staying idempotent.
+  const putCalls = STORAGE_SOURCE.match(/await put\([\s\S]*?\}\);/g) ?? [];
+  assert.ok(putCalls.length >= 3, "expected snapshot, ref and manifest writes");
+  for (const call of putCalls) {
+    assert.match(
+      call,
+      /allowOverwrite: true/,
+      "every content addressed write must be overwritable",
+    );
+  }
+});
+
+test("a repeat refresh reports no newer data instead of claiming an update", () => {
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /if \(newSnapshotId === currentSnapshotId && !body\.force\) \{/,
+    "the activated id must be compared with the previously active id",
+  );
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /"No newer official market data available"/,
+  );
+});
