@@ -282,6 +282,10 @@ export type AgentToolExecution = {
   ok: boolean;
   output: string;
   display?: Record<string, unknown>;
+  authoritative?: {
+    decisionArtifact?: DecisionArtifact | null;
+    comparisonRequest?: z.infer<typeof ComparisonRequestSchema> | null;
+  };
 };
 
 function zodIssues(error: z.ZodError) {
@@ -604,6 +608,74 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
       );
     }
 
+    const recommendation = comparison.recommendation;
+    const recommendedCandidate =
+      comparison.candidates.find(
+        (candidate) =>
+          candidate.route.destination.id === recommendation.destinationMarketId,
+      ) ?? comparison.candidates[0];
+    const runnerUp =
+      comparison.candidates.find((candidate) => candidate.rank === 2) ?? null;
+
+    const modelResult = {
+      status: "available",
+      objective: COMPARISON_OBJECTIVE,
+      request: comparison.request,
+      recommendation: {
+        destinationMarketId: recommendation.destinationMarketId,
+        destinationMarketName: recommendation.destinationMarketName,
+        rank: recommendation.rank,
+        pricePaisePerQtl: recommendation.pricePaisePerQtl,
+        sellerCostPaise: recommendation.totalSellerBorneCostPaise,
+        buyerCostPaise:
+          recommendedCandidate?.route.totalBuyerBorneCostPaise ?? 0,
+        netRealizationPaise: recommendation.netRealizationPaise,
+        netPerKgPaise: recommendation.netPerKgPaise,
+        distanceMetres: recommendation.distanceMetres,
+        distanceMethod: recommendedCandidate?.route.distance.method ?? null,
+        observationDate: recommendedCandidate?.route.price.date ?? null,
+      },
+      runnerUp:
+        runnerUp === null
+          ? null
+          : {
+              destinationMarketId: runnerUp.route.destination.id,
+              destinationMarketName: runnerUp.route.destination.name,
+              netRealizationPaise: runnerUp.route.netRealizationPaise,
+              netPerKgPaise: runnerUp.route.netPerKg.roundedPaise,
+              gapPaise:
+                recommendation.netRealizationPaise -
+                runnerUp.route.netRealizationPaise,
+            },
+      candidates: comparison.candidates.map((candidate) => ({
+        rank: candidate.rank,
+        marketId: candidate.route.destination.id,
+        marketName: candidate.route.destination.name,
+        pricePaisePerQtl: candidate.route.price.paisePerQtl,
+        sellerCostPaise: candidate.route.totalSellerBorneCostPaise,
+        buyerCostPaise: candidate.route.totalBuyerBorneCostPaise,
+        netRealizationPaise: candidate.route.netRealizationPaise,
+        netPerKgPaise: candidate.route.netPerKg.roundedPaise,
+        distanceMetres: candidate.route.distance.metres,
+        distanceMethod: candidate.route.distance.method,
+      })),
+      evidence: comparison.evidence,
+      verification: {
+        passed: verification.passed,
+        failedCheckIds: verification.failedCheckIds,
+      },
+      artifact: {
+        decisionId: decisionArtifact.decisionId,
+        decisionLink: `/decision/${decisionArtifact.decisionId}`,
+        verificationPassed: artifactVerification.passed,
+      },
+      provenance: {
+        snapshotCapturedAt: comparison.provenance.snapshot.capturedAt,
+        snapshotSha256: comparison.provenance.snapshot.sha256,
+      },
+      authority: "deterministic comparison engine",
+    };
+
     const result = agentComparisonResultSchema.parse({
       objective: COMPARISON_OBJECTIVE,
       tieBreakerPolicy: [...COMPARISON_TIE_BREAKER_POLICY],
@@ -620,7 +692,6 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
       createdAt: decisionArtifact.metadata.createdAt,
     });
 
-    const recommendation = comparison.recommendation;
     return {
       ok: true,
       display: {
@@ -635,22 +706,10 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
         netPerKgPaise: recommendation.netPerKgPaise,
         distanceMetres: recommendation.distanceMetres,
         evidenceLevel: comparison.evidence.level,
-        observationDate:
-          comparison.candidates.find(
-            (candidate) =>
-              candidate.route.destination.id ===
-              recommendation.destinationMarketId,
-          )?.route.price.date ?? null,
+        observationDate: recommendedCandidate?.route.price.date ?? null,
         snapshotCapturedAt: comparison.provenance.snapshot.capturedAt,
         totalBuyerBorneCostPaise:
-          comparison.candidates.find(
-            (candidate) =>
-              candidate.route.destination.id ===
-              recommendation.destinationMarketId,
-          )?.route.totalBuyerBorneCostPaise ?? null,
-        // The full ranked candidate set, so the UI can show why the winner won
-        // instead of only reporting the winner. Every value comes from the same
-        // deterministic comparison the artifact was built from.
+          recommendedCandidate?.route.totalBuyerBorneCostPaise ?? null,
         candidates: comparison.candidates.map((candidate) => ({
           rank: candidate.rank,
           marketId: candidate.route.destination.id,
@@ -664,7 +723,11 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
         })),
         authority: "deterministic comparison engine",
       },
-      output: JSON.stringify(result),
+      output: JSON.stringify(modelResult),
+      authoritative: {
+        decisionArtifact,
+        comparisonRequest: comparison.request,
+      },
     };
   } catch (error) {
     if (error instanceof RouteEconomicsError) {
