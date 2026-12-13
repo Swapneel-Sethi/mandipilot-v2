@@ -30,10 +30,17 @@ const OFFICIAL_PAGE_SIZE = 1000;
 const OFFICIAL_MAX_ROWS = 100_000;
 const OFFICIAL_PAGE_TIMEOUT_MS = 60_000;
 
+// The official source publishes through the day, so an early refresh can cover
+// far fewer markets than the snapshot already being served. A refresh may not
+// drop below this share of the active snapshot's coverage, because activating a
+// thinner feed would break destinations the product already answers for.
+const MIN_COVERAGE_RATIO = 0.9;
+
 export const REFRESH_API_ERROR_CODES = [
   "UPSTREAM_UNAVAILABLE",
   "VALIDATION_FAILED",
   "UNCHANGED",
+  "COVERAGE_REGRESSION",
   "CONCURRENT_REFRESH",
   "SNAPSHOT_WRITE_FAILED",
   "MANIFEST_UPDATE_FAILED",
@@ -41,7 +48,6 @@ export const REFRESH_API_ERROR_CODES = [
   "INTERNAL_ERROR",
   "INVALID_JSON",
 ] as const;
-
 export type RefreshApiErrorCode = (typeof REFRESH_API_ERROR_CODES)[number];
 
 const RefreshRequestSchema = z.strictObject({
@@ -484,6 +490,30 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const { snapshot, observationDate } = built;
+
+    // Never replace a richer verified snapshot with a thinner partial feed.
+    const activeSnapshot = currentManifest?.activeSnapshot;
+    if (
+      activeSnapshot !== undefined &&
+      !body.force &&
+      (snapshot.metadata.marketCount <
+        activeSnapshot.marketCount * MIN_COVERAGE_RATIO ||
+        snapshot.metadata.rowCount <
+          activeSnapshot.rowCount * MIN_COVERAGE_RATIO)
+    ) {
+      return errorResponse(
+        "COVERAGE_REGRESSION",
+        `The official feed currently covers ${snapshot.metadata.marketCount} markets and ${snapshot.metadata.rowCount} observations, less than the active snapshot. The active snapshot was kept.`,
+        409,
+        {
+          currentSnapshotId,
+          observationDate,
+          latestAvailableDate: currentObservationDate,
+          marketCount: snapshot.metadata.marketCount,
+          rowCount: snapshot.metadata.rowCount,
+        },
+      );
+    }
 
     if (observationDate === currentObservationDate && !body.force) {
       return errorResponse(

@@ -75,7 +75,12 @@ export function RefreshMarketData({
         return;
       }
 
-      setState({ kind: "unavailable", message: "Refresh unavailable" });
+      // Report the server's own reason, so a missing key, an unreachable
+      // source and a thinner feed are not collapsed into one vague message.
+      setState({
+        kind: "unavailable",
+        message: payload.message ?? "Refresh unavailable",
+      });
     } catch {
       setState({ kind: "unavailable", message: "Refresh unavailable" });
     }

@@ -400,3 +400,24 @@ test("a repeat refresh reports no newer data instead of claiming an update", () 
     /"No newer official market data available"/,
   );
 });
+
+test("a refresh never replaces a richer snapshot with a thinner feed", () => {
+  // The official source publishes through the day, so an early refresh can
+  // cover far fewer markets. Activating that feed would drop destinations the
+  // product already answers for, so the guard keeps the active snapshot.
+  assert.match(REFRESH_ROUTE_SOURCE, /const MIN_COVERAGE_RATIO = 0\.9;/);
+  assert.match(REFRESH_ROUTE_SOURCE, /"COVERAGE_REGRESSION"/);
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /snapshot\.metadata\.marketCount <\s*activeSnapshot\.marketCount \* MIN_COVERAGE_RATIO/,
+  );
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /snapshot\.metadata\.rowCount <\s*activeSnapshot\.rowCount \* MIN_COVERAGE_RATIO/,
+  );
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /The active snapshot was kept\./,
+    "the operator must be told the active snapshot was not replaced",
+  );
+});
