@@ -16,6 +16,7 @@ import {
   type DecisionArtifact,
   verifyDecisionArtifact,
 } from "../decision/artifact.ts";
+import { formatPaiseAsRupees, formatPaisePerKgAsRupees, formatKilometres } from "../format-money.ts";
 
 export const AGENT_SYSTEM_INSTRUCTIONS = [
   "You are the MandiPilot Ask orchestration and explanation layer.",
@@ -134,6 +135,44 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function safeDisplay(display: unknown): Record<string, unknown> {
   return isRecord(display) ? display : {};
+}
+
+function deterministicFallbackText(
+  artifact: DecisionArtifact,
+): string {
+  const winner = artifact.rankedCandidates.find(
+    (candidate) =>
+      candidate.route.destination.id ===
+      artifact.recommendation.destinationMarketId,
+  ) ?? artifact.rankedCandidates[0];
+  const runnerUp =
+    artifact.rankedCandidates.find((candidate) => candidate.rank === 2) ??
+    null;
+
+  const lines = [
+    \`Recommendation: \${winner.route.destination.name}.\`,
+    \`Net realization: ₹\${formatPaiseAsRupees(winner.route.netRealizationPaise)} for \${artifact.request.quantityKg.toLocaleString("en-IN")} kg.\`,
+    \`Observed price: ₹\${formatPaiseAsRupees(winner.route.price.paisePerQtl)}/quintal on \${winner.route.price.date}.\`,
+    \`Seller borne costs: ₹\${formatPaiseAsRupees(winner.route.totalSellerBorneCostPaise)}.\`,
+    \`Net per kg: ₹\${formatPaisePerKgAsRupees(winner.route.netPerKg.roundedPaise)}.\`,
+    \`Distance: \${formatKilometres(winner.route.distance.metres)} km (\${winner.route.distance.method === "road_network" ? "road network" : "Haversine estimate"}).\`,
+  ];
+
+  if (runnerUp !== null) {
+    const gap = winner.route.netRealizationPaise - runnerUp.route.netRealizationPaise;
+    lines.push(
+      \`Runner-up: \${runnerUp.route.destination.name}; winner gap: ₹\${formatPaiseAsRupees(gap)}.\`,
+    );
+  }
+
+  if (artifact.evidence.level) {
+    lines.push(\`Evidence grade: \${artifact.evidence.level}.\`);
+  }
+
+  lines.push(
+    "This answer is a deterministic fallback generated from the verified Decision Artifact because the explanatory model stream did not complete. The artifact remains the authoritative result.",
+  );
+  return lines.join(" ");
 }
 
 /**
@@ -299,10 +338,38 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
         },
       );
     } catch (error) {
+      // Once a deterministic comparison has produced and verified a Decision
+      // Artifact, the application can still complete the user request without
+      // waiting indefinitely for model prose. The artifact remains the sole
+      // authority; this text is only a deterministic explanation fallback.
+      if (decisionArtifact !== null) {
+        const fallbackText = deterministicFallbackText(decisionArtifact);
+        const previousIdForFallback = finalResponseId ?? previousResponseId ?? null;
+        emit({
+          type: "completion",
+          text: fallbackText,
+          requestId,
+          previousResponseId: previousIdForFallback,
+          authoritativeDisplays,
+          decisionArtifactId,
+          decisionLink,
+          decisionArtifact,
+        });
+        return {
+          status: "completed",
+          text: fallbackText,
+          previousResponseId: previousIdForFallback,
+          authoritativeDisplays,
+          decisionArtifactId,
+          decisionLink,
+          decisionArtifact,
+        };
+      }
+
       if (error instanceof Error) {
         return failure(
           emit,
-          `Agent request failed: ${error.message}`,
+          \`Agent request failed: \${error.message}\`,
           "ADAPTION_REQUEST_FAILED",
         );
       }
