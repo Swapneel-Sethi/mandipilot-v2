@@ -1175,7 +1175,7 @@ test("cross endpoint: decision id reproduces from the same logical comparison", 
   assert.equal(first.decisionId, second.decisionId);
 
   // The direct engine path must produce the identical id for the same request.
-  const direct = calculateRouteEconomics({
+  const direct = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: first.recommendation.destinationMarketId,
     commodityId: ONION_RED,

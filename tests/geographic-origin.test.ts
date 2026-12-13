@@ -266,14 +266,14 @@ test("identical requests produce an identical artifact and decision id", async (
 test("changing the origin changes distance and the decision identity", async () => {
   const { commodityId, marketIds } = tomatoDestinations();
 
-  const fromMalegaon = compareRouteDestinations({
+  const fromMalegaon = await compareRouteDestinations({
     origin: requireResolved("Malegaon"),
     commodityId,
     quantityKg: 20_000,
     destinationMarketIds: marketIds,
     priceSelection: { field: "modal" },
   });
-  const fromNagpur = compareRouteDestinations({
+  const fromNagpur = await compareRouteDestinations({
     origin: requireResolved("Nagpur"),
     commodityId,
     quantityKg: 20_000,
@@ -300,7 +300,7 @@ test("changing the origin changes distance and the decision identity", async () 
 });
 
 test("a market origin artifact keeps its existing identity shape", async () => {
-  const comparison = compareRouteDestinations({
+  const comparison = await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,
@@ -426,9 +426,9 @@ test("a destination without a price observation fails on the destination", async
 test("a destination with unresolved coordinates fails on the destination", async () => {
   const { commodityId, marketIds } = tomatoDestinations();
 
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         origin: requireResolved("Malegaon"),
         destinationMarketId: UNRESOLVED_MARKET,
         commodityId,
@@ -480,8 +480,8 @@ test("an invalid origin fails with ORIGIN_UNAVAILABLE, not a market error", asyn
 // Regression: the Nashik onion journey is unchanged
 // ---------------------------------------------------------------------------
 
-test("the Nashik onion golden journey still works", () => {
-  const comparison = compareRouteDestinations({
+test("the Nashik onion golden journey still works", async () => {
+  const comparison = await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,

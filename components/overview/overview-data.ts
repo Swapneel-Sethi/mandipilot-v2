@@ -399,13 +399,13 @@ function buildContext(
  * economics, and evidence grade all come from the existing comparison engine;
  * nothing is recomputed here.
  */
-export function loadOverviewOpportunities(
+export async function loadOverviewOpportunities(
   originMarketId: string = OVERVIEW_DEFAULT_ORIGIN_ID,
   commodityId: string = OVERVIEW_DEFAULT_COMMODITY_ID,
   quantityKg: number = OVERVIEW_DEFAULT_QUANTITY_KG,
   priceField: "modal" | "min" | "max" = OVERVIEW_DEFAULT_PRICE_FIELD,
   grade: string = OVERVIEW_DEFAULT_GRADE,
-): OverviewOpportunities {
+): Promise<OverviewOpportunities> {
   const context = buildContext(
     originMarketId,
     commodityId,
@@ -483,12 +483,14 @@ export function loadOverviewOpportunities(
     // A validated coordinate record and a resolvable route are both required.
     let distanceMetres: number;
     try {
-      distanceMetres = calculateRouteEconomics({
-        originMarketId,
-        destinationMarketId: observation.marketId,
-        commodityId,
-        quantityKg,
-      }).distance.metres;
+      distanceMetres = (
+        await calculateRouteEconomics({
+          originMarketId,
+          destinationMarketId: observation.marketId,
+          commodityId,
+          quantityKg,
+        })
+      ).distance.metres;
     } catch {
       continue;
     }
@@ -541,7 +543,7 @@ export function loadOverviewOpportunities(
 
   let comparison: ComparisonResult;
   try {
-    comparison = compareRouteDestinations({
+    comparison = await compareRouteDestinations({
       originMarketId,
       commodityId,
       quantityKg,
@@ -582,8 +584,7 @@ export function loadOverviewOpportunities(
       sourceId: candidate.route.price.sourceId,
       distanceMetres: candidate.route.distance.metres,
       distanceEstimated:
-        candidate.route.distance.method ===
-        "haversine_great_circle_estimated",
+        candidate.route.distance.method === "great_circle_fallback",
       sellerBorneCostPaise: candidate.route.totalSellerBorneCostPaise,
       buyerBorneCostPaise: candidate.route.totalBuyerBorneCostPaise,
       netRealizationPaise: candidate.route.netRealizationPaise,

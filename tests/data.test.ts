@@ -787,10 +787,10 @@ test("multi grade: grade filtering does not merge records", () => {
   assert.equal(faqOnly[0]?.grade, "FAQ");
 });
 
-test("multi grade: economics cannot select a grade without explicit resolution", () => {
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("multi grade: economics cannot select a grade without explicit resolution", async () => {
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: JAMKHED,
         commodityId: RED_GRAM,
@@ -805,7 +805,7 @@ test("multi grade: economics cannot select a grade without explicit resolution",
     },
   );
 
-  const resolved = calculateRouteEconomics({
+  const resolved = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: JAMKHED,
     commodityId: RED_GRAM,
@@ -1164,7 +1164,7 @@ test("assumption ranges reconcile with the declared value", () => {
   }
 });
 
-test("zero storage sentinel is explicitly marked and not observed storage cost", () => {
+test("zero storage sentinel is explicitly marked and not observed storage cost", async () => {
   const storage = getAssumption("storage-cost-configurable");
 
   assert.equal(storage.value, 0);
@@ -1174,7 +1174,7 @@ test("zero storage sentinel is explicitly marked and not observed storage cost",
   assert.match(storage.limitations, /sentinel/i);
 
   // The sentinel must not leak into a route unless storage is requested.
-  const route = calculateRouteEconomics({
+  const route = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
     commodityId: "cmd-onion-red-4d86651905",

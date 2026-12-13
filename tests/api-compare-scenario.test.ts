@@ -365,7 +365,7 @@ test("compare decision id reproduces for the same logical inputs", async () => {
   const first = await successfulComparison();
 
   const engineRequest = compareRequest([LASALGAON, SINNER]);
-  const direct = compareRouteDestinations({
+  const direct = await compareRouteDestinations({
     originMarketId: engineRequest.originMarketId,
     commodityId: engineRequest.commodityId,
     quantityKg: engineRequest.quantityKg,

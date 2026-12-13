@@ -45,15 +45,15 @@ const CONTEXT_SOURCE = stripComments(
   ),
 );
 
-function available(): OverviewOpportunities {
-  const result = loadOverviewOpportunities();
+async function available(): Promise<OverviewOpportunities> {
+  const result = await await loadOverviewOpportunities();
   assert.equal(result.status, "available", result.reason ?? "no reason");
   return result;
 }
 
 /** The comparison engine driven with the same context as the loader. */
-function engineComparison(data: OverviewOpportunities) {
-  return compareRouteDestinations({
+async function engineComparison(data: OverviewOpportunities) {
+  return await compareRouteDestinations({
     originMarketId: data.context.originMarketId,
     commodityId: data.context.commodityId,
     quantityKg: data.context.quantityKg,
@@ -63,8 +63,8 @@ function engineComparison(data: OverviewOpportunities) {
 }
 
 /** A single route computed directly, never through the Overview loader. */
-function directRoute(data: OverviewOpportunities, destinationMarketId: string) {
-  return calculateRouteEconomics({
+async function directRoute(data: OverviewOpportunities, destinationMarketId: string) {
+  return await calculateRouteEconomics({
     originMarketId: data.context.originMarketId,
     destinationMarketId,
     commodityId: data.context.commodityId,
@@ -77,7 +77,7 @@ function directRoute(data: OverviewOpportunities, destinationMarketId: string) {
  * a resolvable route. Two Nashik Onion markets (Devala, Umrane) are unresolved,
  * so a naive district count overstates the pool.
  */
-function eligiblePool(data: OverviewOpportunities): string[] {
+async function eligiblePool(data: OverviewOpportunities): Promise<string[]> {
   const pool: string[] = [];
   for (const observation of marketRepository.getPriceObservations({
     commodityId: data.context.commodityId,
@@ -87,7 +87,7 @@ function eligiblePool(data: OverviewOpportunities): string[] {
       continue;
     }
     try {
-      calculateRouteEconomics({
+      await calculateRouteEconomics({
         originMarketId: data.context.originMarketId,
         destinationMarketId: observation.marketId,
         commodityId: data.context.commodityId,
@@ -105,8 +105,8 @@ function eligiblePool(data: OverviewOpportunities): string[] {
 // Default context
 // ---------------------------------------------------------------------------
 
-test("default opportunity context is the stated Nasik Onion/Red context", () => {
-  const data = available();
+test("default opportunity context is the stated Nasik Onion/Red context", async () => {
+  const data = await available();
   const { context } = data;
 
   assert.equal(context.originMarketId, OVERVIEW_DEFAULT_ORIGIN_ID);
@@ -129,9 +129,9 @@ test("default opportunity context is the stated Nasik Onion/Red context", () => 
 // Rank ordering comes from the engine, not the component
 // ---------------------------------------------------------------------------
 
-test("rank ordering equals the comparison engine output for the same inputs", () => {
-  const data = available();
-  const direct = engineComparison(data);
+test("rank ordering equals the comparison engine output for the same inputs", async () => {
+  const data = await available();
+  const direct = await engineComparison(data);
 
   assert.deepEqual(
     direct.candidates.map((candidate) => candidate.route.destination.id),
@@ -151,8 +151,8 @@ test("rank ordering equals the comparison engine output for the same inputs", ()
   );
 });
 
-test("APMC Sinner and APMC Lasalgaon both appear when valid", () => {
-  const data = available();
+test("APMC Sinner and APMC Lasalgaon both appear when valid", async () => {
+  const data = await available();
   const names = data.rows.map((row) => row.destinationMarketName);
 
   assert.ok(names.includes("APMC Sinner"), names.join(", "));
@@ -184,8 +184,8 @@ test("the component never computes rank order itself", () => {
 // Observed values match the repository
 // ---------------------------------------------------------------------------
 
-test("observed prices match repository observations exactly", () => {
-  const data = available();
+test("observed prices match repository observations exactly", async () => {
+  const data = await available();
   const repository = marketRepository.getPriceObservations({
     commodityId: data.context.commodityId,
   });
@@ -204,8 +204,8 @@ test("observed prices match repository observations exactly", () => {
   }
 });
 
-test("all destination markets have validated coordinates", () => {
-  const data = available();
+test("all destination markets have validated coordinates", async () => {
+  const data = await available();
 
   // Every row already resolved through the route engine, which requires a
   // validated coordinate record, so a positive distance proves coordinates.
@@ -214,7 +214,7 @@ test("all destination markets have validated coordinates", () => {
     assert.equal(row.distanceEstimated, true);
   }
 
-  const direct = engineComparison(data);
+  const direct = await engineComparison(data);
   for (const candidate of direct.candidates) {
     assert.ok(
       Number.isFinite(candidate.route.destination.latitude),
@@ -227,11 +227,11 @@ test("all destination markets have validated coordinates", () => {
   }
 });
 
-test("net realization and net per kg match route economics", () => {
-  const data = available();
+test("net realization and net per kg match route economics", async () => {
+  const data = await available();
 
   for (const row of data.rows) {
-    const route = directRoute(data, row.destinationMarketId);
+    const route = await directRoute(data, row.destinationMarketId);
 
     assert.equal(route.distance.metres, row.distanceMetres);
     assert.equal(route.totalSellerBorneCostPaise, row.sellerBorneCostPaise);
@@ -242,11 +242,11 @@ test("net realization and net per kg match route economics", () => {
   }
 });
 
-test("cross layer conservation holds for every rendered row", () => {
-  const data = available();
+test("cross layer conservation holds for every rendered row", async () => {
+  const data = await available();
 
   for (const row of data.rows) {
-    const route = directRoute(data, row.destinationMarketId);
+    const route = await directRoute(data, row.destinationMarketId);
 
     // gross - seller borne = seller net, and buyer-borne never appears.
     assert.equal(
@@ -262,8 +262,8 @@ test("cross layer conservation holds for every rendered row", () => {
   }
 });
 
-test("seller net excludes buyer borne supervision", () => {
-  const data = available();
+test("seller net excludes buyer borne supervision", async () => {
+  const data = await available();
   const supervision = getAssumption(SUPERVISION_ID);
 
   assert.equal(supervision.value, 5);
@@ -272,7 +272,7 @@ test("seller net excludes buyer borne supervision", () => {
   assert.equal(supervision.farmerNetEffect, "no_deduction");
 
   for (const row of data.rows) {
-    const route = directRoute(data, row.destinationMarketId);
+    const route = await directRoute(data, row.destinationMarketId);
     const line = route.costLines.find(
       (item) => item.assumptionId === SUPERVISION_ID,
     );
@@ -288,9 +288,9 @@ test("seller net excludes buyer borne supervision", () => {
 // Evidence grade
 // ---------------------------------------------------------------------------
 
-test("evidence grade matches the comparison output", () => {
-  const data = available();
-  const direct = engineComparison(data);
+test("evidence grade matches the comparison output", async () => {
+  const data = await available();
+  const direct = await engineComparison(data);
 
   for (const candidate of direct.candidates) {
     const row = data.rows.find(
@@ -307,8 +307,8 @@ test("evidence grade matches the comparison output", () => {
 // Distance labelling
 // ---------------------------------------------------------------------------
 
-test("estimated Haversine distance is labelled as estimated", () => {
-  const data = available();
+test("estimated Haversine distance is labelled as estimated", async () => {
+  const data = await available();
 
   for (const row of data.rows) {
     assert.equal(row.distanceEstimated, true, row.destinationMarketName);
@@ -328,8 +328,8 @@ test("estimated Haversine distance is labelled as estimated", () => {
 // Observed vs derived classification
 // ---------------------------------------------------------------------------
 
-test("observed and derived fields are separated in the payload", () => {
-  const data = available();
+test("observed and derived fields are separated in the payload", async () => {
+  const data = await available();
 
   const observedKeys = [
     "observationId",
@@ -388,14 +388,14 @@ test("prices are never called predicted forecast expected or estimated", () => {
 // Assumption scope disclosure
 // ---------------------------------------------------------------------------
 
-test("assumption scope disclosure is derived from assumptions.used[]", () => {
-  const data = available();
+test("assumption scope disclosure is derived from assumptions.used[]", async () => {
+  const data = await available();
   const row = data.rows[0];
   assert.ok(row);
   assert.ok(row.assumptionAppliesTo.length > 0);
 
   // Every scope string comes straight from the verified route result.
-  const route = directRoute(data, row.destinationMarketId);
+  const route = await directRoute(data, row.destinationMarketId);
   assert.deepEqual(
     route.assumptions.used.map((used) => ({
       id: used.id,
@@ -405,8 +405,8 @@ test("assumption scope disclosure is derived from assumptions.used[]", () => {
   );
 });
 
-test("Lasalgaon assumption scope is visible", () => {
-  const data = available();
+test("Lasalgaon assumption scope is visible", async () => {
+  const data = await available();
   const scopes = new Set(
     data.rows.flatMap((row) =>
       row.assumptionAppliesTo.map((assumption) => assumption.appliesTo),
@@ -427,8 +427,8 @@ test("Lasalgaon assumption scope is visible", () => {
   );
 });
 
-test("supervision is disclosed as a model rate, not a statutory ceiling", () => {
-  const data = available();
+test("supervision is disclosed as a model rate, not a statutory ceiling", async () => {
+  const data = await available();
   const scope = data.rows[0]?.assumptionAppliesTo.find(
     (assumption) => assumption.id === SUPERVISION_ID,
   );
@@ -447,11 +447,11 @@ test("supervision is disclosed as a model rate, not a statutory ceiling", () => 
 // Multi grade ambiguity
 // ---------------------------------------------------------------------------
 
-test("multi grade Jamkhed ambiguity is rejected, never collapsed", () => {
+test("multi grade Jamkhed ambiguity is rejected, never collapsed", async () => {
   // Jamkhed red gram exposes FAQ and Non-FAQ. The Overview context is scoped
   // to the Nashik district, so Jamkhed is outside it: the loader must report
   // that honestly rather than silently picking a grade.
-  const result = loadOverviewOpportunities(
+  const result = await await loadOverviewOpportunities(
     OVERVIEW_DEFAULT_ORIGIN_ID,
     RED_GRAM,
     OVERVIEW_DEFAULT_QUANTITY_KG,
@@ -467,9 +467,9 @@ test("multi grade Jamkhed ambiguity is rejected, never collapsed", () => {
 
   // The comparison engine refuses the ambiguous grade outright, with the same
   // error semantics the repository and economics layers use.
-  assert.throws(
-    () =>
-      compareRouteDestinations({
+  await assert.rejects(
+    async () =>
+      await compareRouteDestinations({
         originMarketId: OVERVIEW_DEFAULT_ORIGIN_ID,
         commodityId: RED_GRAM,
         quantityKg: OVERVIEW_DEFAULT_QUANTITY_KG,
@@ -504,8 +504,8 @@ test("multi grade Jamkhed ambiguity is rejected, never collapsed", () => {
   );
 });
 
-test("no grade is silently selected for an ambiguous commodity", () => {
-  const explicit = loadOverviewOpportunities(
+test("no grade is silently selected for an ambiguous commodity", async () => {
+  const explicit = await await loadOverviewOpportunities(
     OVERVIEW_DEFAULT_ORIGIN_ID,
     RED_GRAM,
     OVERVIEW_DEFAULT_QUANTITY_KG,
@@ -520,7 +520,7 @@ test("no grade is silently selected for an ambiguous commodity", () => {
     );
   }
 
-  const defaultOnion = available();
+  const defaultOnion = await available();
   assert.deepEqual(
     [...new Set(defaultOnion.rows.map((row) => row.grade))],
     ["Local"],
@@ -535,8 +535,8 @@ test("no grade is silently selected for an ambiguous commodity", () => {
 // Empty and unavailable states
 // ---------------------------------------------------------------------------
 
-test("unknown commodity yields no validated route opportunity", () => {
-  const result = loadOverviewOpportunities(
+test("unknown commodity yields no validated route opportunity", async () => {
+  const result = await await loadOverviewOpportunities(
     OVERVIEW_DEFAULT_ORIGIN_ID,
     "cmd-not-a-real-commodity",
   );
@@ -552,8 +552,8 @@ test("unknown commodity yields no validated route opportunity", () => {
   assert.equal(result.verificationPassed, false);
 });
 
-test("unknown origin is reported rather than zeroed", () => {
-  const result = loadOverviewOpportunities(
+test("unknown origin is reported rather than zeroed", async () => {
+  const result = await await loadOverviewOpportunities(
     "mkt-not-a-real-origin",
     OVERVIEW_DEFAULT_COMMODITY_ID,
   );
@@ -565,8 +565,8 @@ test("unknown origin is reported rather than zeroed", () => {
   assert.equal(result.verificationPassed, false);
 });
 
-test("a commodity with no district candidates never renders a fake ranking", () => {
-  const rice = loadOverviewOpportunities(
+test("a commodity with no district candidates never renders a fake ranking", async () => {
+  const rice = await await loadOverviewOpportunities(
     OVERVIEW_DEFAULT_ORIGIN_ID,
     "cmd-rice-1009-kar-f910c2bae2",
   );
@@ -581,9 +581,9 @@ test("a commodity with no district candidates never renders a fake ranking", () 
 // Determinism and boundaries
 // ---------------------------------------------------------------------------
 
-test("repeated opportunity loading is identical", () => {
-  const first = loadOverviewOpportunities();
-  const second = loadOverviewOpportunities();
+test("repeated opportunity loading is identical", async () => {
+  const first = await await loadOverviewOpportunities();
+  const second = await await loadOverviewOpportunities();
   assert.equal(JSON.stringify(first), JSON.stringify(second));
   assert.equal(first.rows.length, 4);
 });
@@ -635,9 +635,9 @@ test("no external network call happens while loading opportunity data", async ()
   }) as typeof fetch;
 
   try {
-    const onion = loadOverviewOpportunities();
+    const onion = await await loadOverviewOpportunities();
     assert.equal(onion.status, "available");
-    const gram = loadOverviewOpportunities(
+    const gram = await await loadOverviewOpportunities(
       OVERVIEW_DEFAULT_ORIGIN_ID,
       RED_GRAM,
       OVERVIEW_DEFAULT_QUANTITY_KG,
@@ -684,8 +684,8 @@ test("the loader reads only the repository and the comparison engine", () => {
   }
 });
 
-test("presentational components receive serialisable data only", () => {
-  const data = loadOverviewOpportunities();
+test("presentational components receive serialisable data only", async () => {
+  const data = await await loadOverviewOpportunities();
   const roundTripped = JSON.parse(JSON.stringify(data));
   assert.deepEqual(roundTripped, data);
 
@@ -769,9 +769,9 @@ test("the context panel uses neutral language for valid data", () => {
 // Cross layer
 // ---------------------------------------------------------------------------
 
-test("cross layer: Overview rows equal the comparison engine exactly", () => {
-  const data = available();
-  const direct = engineComparison(data);
+test("cross layer: Overview rows equal the comparison engine exactly", async () => {
+  const data = await available();
+  const direct = await engineComparison(data);
 
   assert.equal(direct.candidates.length, data.rows.length);
 
@@ -798,8 +798,8 @@ test("cross layer: Overview rows equal the comparison engine exactly", () => {
   }
 });
 
-test("cross layer: destination selection is structural, not hand picked", () => {
-  const data = available();
+test("cross layer: destination selection is structural, not hand picked", async () => {
+  const data = await available();
   const originDistrict = marketRepository.getMarketById(
     data.context.originMarketId,
   ).district;
@@ -823,20 +823,20 @@ test("cross layer: destination selection is structural, not hand picked", () => 
 
   // The chosen set is the nearest distinct coordinate pairs, deterministic
   // across runs, so no run-specific state can change the table.
-  const again = loadOverviewOpportunities();
+  const again = await await loadOverviewOpportunities();
   assert.equal(
     again.rows.map((row) => row.destinationMarketId).join(","),
     data.rows.map((row) => row.destinationMarketId).join(","),
   );
 });
 
-test("cross layer: evidence verification passed for the rendered table", () => {
-  const data = available();
+test("cross layer: evidence verification passed for the rendered table", async () => {
+  const data = await available();
 
   assert.equal(data.verificationPassed, true);
   assert.deepEqual(data.verificationFailedCheckIds, []);
 
-  const direct = engineComparison(data);
+  const direct = await engineComparison(data);
   assert.equal(direct.verification.passed, true);
   assert.deepEqual(direct.verification.failedCheckIds, []);
   assert.equal(data.candidateCountConsidered, data.rows.length);
@@ -846,8 +846,8 @@ test("cross layer: evidence verification passed for the rendered table", () => {
 // Candidate scope disclosure
 // ---------------------------------------------------------------------------
 
-test("candidate scope is stated as the nearest four validated markets", () => {
-  const data = available();
+test("candidate scope is stated as the nearest four validated markets", async () => {
+  const data = await available();
 
   assert.equal(data.candidatePoolSize, 11, "eligible Nashik pool before the cap");
   assert.equal(data.candidateCountConsidered, 4, "destinations actually compared");
@@ -864,9 +864,9 @@ test("candidate scope is stated as the nearest four validated markets", () => {
   );
 });
 
-test("the recommendation label cannot be presented as global", () => {
-  const data = available();
-  const direct = engineComparison(data);
+test("the recommendation label cannot be presented as global", async () => {
+  const data = await available();
+  const direct = await engineComparison(data);
 
   // The engine itself ranks only the four requested destinations, so the
   // recommendation is a statement about those four, never about the district.
@@ -880,7 +880,7 @@ test("the recommendation label cannot be presented as global", () => {
 
   // A higher-net market that was excluded by the nearest-four cap must not be
   // reachable through the rendered recommendation.
-  const excluded = eligiblePool(data).filter(
+  const excluded = (await eligiblePool(data)).filter(
     (marketId) =>
       !data.rows.some((row) => row.destinationMarketId === marketId),
   );
@@ -895,19 +895,22 @@ test("the recommendation label cannot be presented as global", () => {
   // precisely why the scope must be stated explicitly: without it the table
   // would be indistinguishable from a global optimisation claim.
   const recommendedNet = data.rows[0]?.netRealizationPaise ?? 0;
-  const higherElsewhere = excluded.filter((marketId) => {
+  const higherElsewhere: string[] = [];
+  for (const marketId of excluded) {
     try {
-      const route = calculateRouteEconomics({
+      const route = await calculateRouteEconomics({
         originMarketId: data.context.originMarketId,
         destinationMarketId: marketId,
         commodityId: data.context.commodityId,
         quantityKg: data.context.quantityKg,
       });
-      return route.netRealizationPaise > recommendedNet;
+      if (route.netRealizationPaise > recommendedNet) {
+        higherElsewhere.push(marketId);
+      }
     } catch {
-      return false;
+      // Unresolvable routes are excluded.
     }
-  });
+  }
   assert.equal(
     higherElsewhere.length,
     0,
@@ -940,9 +943,9 @@ test("the table states the candidate scope in plain words", () => {
 // Coordinate deduplication audit
 // ---------------------------------------------------------------------------
 
-test("real eligible Nashik pool is eleven markets before the cap", () => {
-  const data = available();
-  const pool = eligiblePool(data);
+test("real eligible Nashik pool is eleven markets before the cap", async () => {
+  const data = await available();
+  const pool = await eligiblePool(data);
 
   // Thirteen Nashik-district Onion/Red markets exist; two of them (APMC Devala
   // and APMC Umrane) have no validated coordinate record, so the eligible pool
@@ -953,8 +956,8 @@ test("real eligible Nashik pool is eleven markets before the cap", () => {
   assert.ok(data.candidatePoolSize > data.candidateCountConsidered);
 });
 
-test("coordinate deduplication is removed so distinct markets survive", () => {
-  const data = available();
+test("coordinate deduplication is removed so distinct markets survive", async () => {
+  const data = await available();
   const names = data.rows.map((row) => row.destinationMarketName);
 
   // The current snapshot has three distinct Lasalgaon market records on one
@@ -985,12 +988,12 @@ test("coordinate deduplication is removed so distinct markets survive", () => {
   );
 });
 
-test("distinct markets sharing coordinates remain separate candidates", () => {
-  const data = available();
+test("distinct markets sharing coordinates remain separate candidates", async () => {
+  const data = await available();
 
   const byCoordinates = new Map<string, string[]>();
   for (const row of data.rows) {
-    const route = calculateRouteEconomics({
+    const route = await calculateRouteEconomics({
       originMarketId: data.context.originMarketId,
       destinationMarketId: row.destinationMarketId,
       commodityId: data.context.commodityId,
@@ -1022,8 +1025,8 @@ test("distinct markets sharing coordinates remain separate candidates", () => {
   }
 });
 
-test("no real market is removed from the eligible pool by selection", () => {
-  const data = available();
+test("no real market is removed from the eligible pool by selection", async () => {
+  const data = await available();
 
   // Every rendered market is a real, distinct snapshot market.
   for (const row of data.rows) {
@@ -1034,7 +1037,7 @@ test("no real market is removed from the eligible pool by selection", () => {
 
   // The pool size is the count of distinct eligible market ids, so nothing was
   // collapsed before the nearest-few cap.
-  const poolIds = new Set(eligiblePool(data));
+  const poolIds = new Set(await eligiblePool(data));
   assert.equal(poolIds.size, 11);
   assert.equal(data.candidatePoolSize, poolIds.size);
   assert.ok(data.candidateCountConsidered <= data.candidatePoolSize);

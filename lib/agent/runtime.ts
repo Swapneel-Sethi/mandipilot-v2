@@ -359,7 +359,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
 
       let execution;
       try {
-        execution = executeAgentTool(call.name, call.arguments, {
+        execution = await executeAgentTool(call.name, call.arguments, {
           lastComparison: context.lastComparison as never,
           lastComparisonRequest: context.lastComparisonRequest as never,
         });

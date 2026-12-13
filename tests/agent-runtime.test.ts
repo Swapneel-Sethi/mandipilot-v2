@@ -155,7 +155,7 @@ test("golden agent turn executes compare_routes and returns deterministic artifa
   assert.equal(toolResult.toolName, "compare_routes");
   assert.equal(toolResult.ok, true);
 
-  const expected = compareRouteDestinations(compareArgs());
+  const expected = await compareRouteDestinations(compareArgs());
   assert.equal(
     result.decisionArtifactId,
     typeof result.decisionArtifactId === "string" ? result.decisionArtifactId : null,
@@ -495,8 +495,8 @@ test("agent route output does not expose the server API key", async () => {
   }
 });
 
-test("route and scenario tool outputs agree with direct engine results", () => {
-  const route = calculateRouteEconomics({
+test("route and scenario tool outputs agree with direct engine results", async () => {
+  const route = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,

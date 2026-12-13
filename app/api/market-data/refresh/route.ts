@@ -27,6 +27,45 @@ export const maxDuration = 60;
 // region, so the refresh runs in Mumbai rather than the default region.
 export const preferredRegion = "bom1";
 
+// The refresh mutation is protected by a server-side bearer token.
+// The REFRESH_API_TOKEN environment variable must be set; without it, all
+// refresh requests are rejected.
+const REFRESH_API_TOKEN = process.env.REFRESH_API_TOKEN?.trim();
+
+function requireRefreshAuth(headers: Headers): { error: { code: string; message: string; status: number } } | null {
+  const token = REFRESH_API_TOKEN;
+  if (!token) {
+    return {
+      error: {
+        code: "CONFIG_ERROR",
+        message: "Refresh API is not configured",
+        status: 500,
+      },
+    };
+  }
+  const provided = headers.get("authorization");
+  if (!provided || !provided.startsWith("Bearer ")) {
+    return {
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Missing Bearer token",
+        status: 401,
+      },
+    };
+  }
+  const providedToken = provided.slice("Bearer ".length).trim();
+  if (providedToken !== token) {
+    return {
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Invalid refresh token",
+        status: 401,
+      },
+    };
+  }
+  return null;
+}
+
 // The official endpoint resets the connection on limit=all, so the dataset is
 // always read in fixed size offset pages.
 const OFFICIAL_PAGE_SIZE = 1000;
@@ -50,6 +89,8 @@ export const REFRESH_API_ERROR_CODES = [
   "UPSTREAM_SCHEMA_CHANGED",
   "INTERNAL_ERROR",
   "INVALID_JSON",
+  "CONFIG_ERROR",
+  "UNAUTHORIZED",
 ] as const;
 export type RefreshApiErrorCode = (typeof REFRESH_API_ERROR_CODES)[number];
 
@@ -436,6 +477,11 @@ export async function POST(request: Request): Promise<Response> {
 
   if (!getRefreshMutex()) {
     return errorResponse("CONCURRENT_REFRESH", "A refresh is already in progress", 409);
+  }
+
+  const authError = requireRefreshAuth(request.headers);
+  if (authError) {
+    return errorResponse(authError.error.code as RefreshApiErrorCode, authError.error.message, authError.error.status);
   }
 
   try {

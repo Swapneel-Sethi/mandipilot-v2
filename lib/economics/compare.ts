@@ -396,14 +396,14 @@ export function buildEvidenceGrade(
       detail: `Destination coordinate came from ${route.destination.coordinateSource} at ${route.destination.coordinateSourceUrl}, captured ${route.destination.coordinateCapturedAt}.`,
     },
     precisionReason(route),
-    route.distance.method === "haversine_great_circle_estimated"
+    route.distance.method === "great_circle_fallback"
       ? {
           code: "distance_estimated_haversine",
           detail: `Distance is an estimated great-circle Haversine value (${route.distance.metres} m); no sourced road-distance factor is applied.`,
         }
       : {
           code: "distance_directly_sourced",
-          detail: `Distance is directly sourced by method ${route.distance.method}.`,
+          detail: `Distance is directly sourced by method ${route.distance.method} (${route.distance.metres} m).`,
         },
   ];
 
@@ -411,7 +411,7 @@ export function buildEvidenceGrade(
     route.destination.coordinatePrecision === "marketplace" ||
     route.destination.coordinatePrecision === "market_premise";
   const directDistance =
-    route.distance.method !== "haversine_great_circle_estimated";
+    route.distance.method === "road_network";
 
   let level: (typeof EVIDENCE_GRADE_LEVELS)[number] = "low";
   if (precise && directDistance && explicitGrade) {
@@ -468,28 +468,30 @@ function assumptionProvenance() {
   };
 }
 
-export function compareRouteDestinations(
+export async function compareRouteDestinations(
   input: ComparisonRequest,
-): ComparisonResult {
+): Promise<ComparisonResult> {
   const request = ComparisonRequestSchema.parse(input);
-  const routes = request.destinationMarketIds.map((destinationMarketId) =>
-    calculateRouteEconomics({
-      ...(request.origin === undefined
-        ? { originMarketId: request.originMarketId }
-        : { origin: request.origin }),
-      destinationMarketId,
-      commodityId: request.commodityId,
-      quantityKg: request.quantityKg,
-      ...(request.storageDays === undefined
-        ? {}
-        : { storageDays: request.storageDays }),
-      ...(request.applyStorageShrinkage === undefined
-        ? {}
-        : { applyStorageShrinkage: request.applyStorageShrinkage }),
-      ...(request.priceSelection === undefined
-        ? {}
-        : { priceSelection: request.priceSelection }),
-    }),
+  const routes = await Promise.all(
+    request.destinationMarketIds.map((destinationMarketId) =>
+      calculateRouteEconomics({
+        ...(request.origin === undefined
+          ? { originMarketId: request.originMarketId }
+          : { origin: request.origin }),
+        destinationMarketId,
+        commodityId: request.commodityId,
+        quantityKg: request.quantityKg,
+        ...(request.storageDays === undefined
+          ? {}
+          : { storageDays: request.storageDays }),
+        ...(request.applyStorageShrinkage === undefined
+          ? {}
+          : { applyStorageShrinkage: request.applyStorageShrinkage }),
+        ...(request.priceSelection === undefined
+          ? {}
+          : { priceSelection: request.priceSelection }),
+      }),
+    ),
   );
 
   const ranked = [...routes].sort((left, right) =>
@@ -718,7 +720,10 @@ function verifyArithmetic(route: RouteResult): string | undefined {
   ) {
     return `Distance kilometres are inconsistent with metres for ${route.destination.id}.`;
   }
-  if (route.distance.earthRadiusMetres !== 6_371_008.8) {
+  if (
+    route.distance.method === "great_circle_fallback" &&
+    route.distance.earthRadiusMetres !== 6_371_008.8
+  ) {
     return `Haversine earth radius is inconsistent for ${route.destination.id}.`;
   }
   if (

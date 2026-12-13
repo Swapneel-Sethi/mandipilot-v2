@@ -26,12 +26,12 @@ function baseRequest() {
   };
 }
 
-function expectCode(
+async function expectCode(
   run: () => unknown,
   code: string,
-): RouteEconomicsError {
+): Promise<RouteEconomicsError> {
   try {
-    run();
+    await run();
   } catch (error) {
     assert.ok(
       error instanceof RouteEconomicsError,
@@ -43,13 +43,13 @@ function expectCode(
   assert.fail(`Expected route error ${code}`);
 }
 
-test("computes deterministic onion route with exact conservation", () => {
-  const first = calculateRouteEconomics(baseRequest());
-  const second = calculateRouteEconomics(baseRequest());
+test("computes deterministic onion route with exact conservation", async () => {
+  const first = await calculateRouteEconomics(baseRequest());
+  const second = await calculateRouteEconomics(baseRequest());
 
   assert.deepEqual(first, second);
   assert.equal(first.engineVersion, "1.0.0");
-  assert.equal(first.distance.method, "haversine_great_circle_estimated");
+  assert.equal(first.distance.method, "great_circle_fallback");
   assert.ok(first.distance.metres > 0);
   assert.match(first.distance.note, /No road-distance multiplier/i);
 
@@ -97,8 +97,8 @@ function roundDiv(numerator: bigint, denominator: bigint): number {
   );
 }
 
-test("golden demo derives cost lines and net rates from registry units", () => {
-  const result = calculateRouteEconomics(baseRequest());
+test("golden demo derives cost lines and net rates from registry units", async () => {
+  const result = await calculateRouteEconomics(baseRequest());
   const { requestedKg, requestedQuintals, requestedTonnes } = result.quantity;
 
   assert.equal(requestedKg, 10_000);
@@ -226,8 +226,8 @@ test("golden demo derives cost lines and net rates from registry units", () => {
   assert.equal(result.netPerTonne.exactRupees, "19896.497");
 });
 
-test("keeps buyer-borne market fees out of seller net realization", () => {
-  const result = calculateRouteEconomics(baseRequest());
+test("keeps buyer-borne market fees out of seller net realization", async () => {
+  const result = await calculateRouteEconomics(baseRequest());
 
   const marketFee = result.costLines.find(
     (line) => line.assumptionId === "market-fee-maharashtra-apmc",
@@ -259,10 +259,10 @@ test("keeps buyer-borne market fees out of seller net realization", () => {
   );
 });
 
-test("selects observed price date, grade, and field deterministically", () => {
-  const ambiguous = expectCode(
-    () =>
-      calculateRouteEconomics({
+test("selects observed price date, grade, and field deterministically", async () => {
+  const ambiguous = await expectCode(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASHIK,
         destinationMarketId: JAMKHED,
         commodityId: RED_GRAM,
@@ -273,21 +273,21 @@ test("selects observed price date, grade, and field deterministically", () => {
 
   assert.deepEqual(ambiguous.details.grades, ["FAQ", "Non-FAQ"]);
 
-  const faq = calculateRouteEconomics({
+  const faq = await calculateRouteEconomics({
     originMarketId: NASHIK,
     destinationMarketId: JAMKHED,
     commodityId: RED_GRAM,
     quantityKg: 5_000,
     priceSelection: { grade: "FAQ", field: "modal" },
   });
-  const min = calculateRouteEconomics({
+  const min = await calculateRouteEconomics({
     originMarketId: NASHIK,
     destinationMarketId: JAMKHED,
     commodityId: RED_GRAM,
     quantityKg: 5_000,
     priceSelection: { grade: "FAQ", field: "min" },
   });
-  const max = calculateRouteEconomics({
+  const max = await calculateRouteEconomics({
     originMarketId: NASHIK,
     destinationMarketId: JAMKHED,
     commodityId: RED_GRAM,
@@ -303,10 +303,10 @@ test("selects observed price date, grade, and field deterministically", () => {
   assert.ok(faq.grossSaleValuePaise < max.grossSaleValuePaise);
 });
 
-test("rejects unresolved markets instead of inventing coordinates", () => {
-  const error = expectCode(
-    () =>
-      calculateRouteEconomics({
+test("rejects unresolved markets instead of inventing coordinates", async () => {
+  const error = await expectCode(
+    async () =>
+      await calculateRouteEconomics({
         ...baseRequest(),
         destinationMarketId: GEVRAI,
       }),
@@ -317,19 +317,19 @@ test("rejects unresolved markets instead of inventing coordinates", () => {
   assert.equal(error.details.role, "destination");
 });
 
-test("rejects unknown markets and commodities", () => {
-  expectCode(
-    () =>
-      calculateRouteEconomics({
+test("rejects unknown markets and commodities", async () => {
+  await expectCode(
+    async () =>
+      await calculateRouteEconomics({
         ...baseRequest(),
         destinationMarketId: "mkt-does-not-exist",
       }),
     "UNKNOWN_MARKET",
   );
 
-  expectCode(
-    () =>
-      calculateRouteEconomics({
+  await expectCode(
+    async () =>
+      await calculateRouteEconomics({
         ...baseRequest(),
         commodityId: "cmd-does-not-exist",
       }),
@@ -337,10 +337,10 @@ test("rejects unknown markets and commodities", () => {
   );
 });
 
-test("rejects routes without supported destination price evidence", () => {
-  expectCode(
-    () =>
-      calculateRouteEconomics({
+test("rejects routes without supported destination price evidence", async () => {
+  await expectCode(
+    async () =>
+      await calculateRouteEconomics({
         ...baseRequest(),
         destinationMarketId: BHANDARA,
       }),
@@ -348,15 +348,15 @@ test("rejects routes without supported destination price evidence", () => {
   );
 });
 
-test("applies storage only when requested and flags the zero sentinel", () => {
-  const baseline = calculateRouteEconomics(baseRequest());
+test("applies storage only when requested and flags the zero sentinel", async () => {
+  const baseline = await calculateRouteEconomics(baseRequest());
 
   assert.equal(
     baseline.costLines.some((line) => line.category === "storage"),
     false,
   );
 
-  const stored = calculateRouteEconomics({
+  const stored = await calculateRouteEconomics({
     ...baseRequest(),
     storageDays: 30,
   });
@@ -370,8 +370,8 @@ test("applies storage only when requested and flags the zero sentinel", () => {
   assert.match(stored.warnings[0] ?? "", /zero sentinel/i);
 });
 
-test("applies supported rice shrinkage only when explicitly requested", () => {
-  const baseline = calculateRouteEconomics({
+test("applies supported rice shrinkage only when explicitly requested", async () => {
+  const baseline = await calculateRouteEconomics({
     originMarketId: NASHIK,
     destinationMarketId: BHANDARA,
     commodityId: RICE_1009,
@@ -386,7 +386,7 @@ test("applies supported rice shrinkage only when explicitly requested", () => {
     false,
   );
 
-  const shrunk = calculateRouteEconomics({
+  const shrunk = await calculateRouteEconomics({
     originMarketId: NASHIK,
     destinationMarketId: BHANDARA,
     commodityId: RICE_1009,
@@ -411,10 +411,10 @@ test("applies supported rice shrinkage only when explicitly requested", () => {
   );
 });
 
-test("rejects unsupported or unanchored shrinkage requests", () => {
-  expectCode(
-    () =>
-      calculateRouteEconomics({
+test("rejects unsupported or unanchored shrinkage requests", async () => {
+  await expectCode(
+    async () =>
+      await calculateRouteEconomics({
         ...baseRequest(),
         storageDays: 30,
         applyStorageShrinkage: true,
@@ -422,9 +422,9 @@ test("rejects unsupported or unanchored shrinkage requests", () => {
     "SHRINKAGE_UNSUPPORTED",
   );
 
-  expectCode(
-    () =>
-      calculateRouteEconomics({
+  await expectCode(
+    async () =>
+      await calculateRouteEconomics({
         ...baseRequest(),
         applyStorageShrinkage: true,
       }),

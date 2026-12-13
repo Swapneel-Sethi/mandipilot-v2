@@ -495,7 +495,7 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
   }
 }
 
-function executeCalculateRoute(raw: unknown): AgentToolExecution {
+async function executeCalculateRoute(raw: unknown): Promise<AgentToolExecution> {
   const parsed = calculateRouteArgumentsSchema.safeParse(raw);
   if (!parsed.success) {
     throw new AgentToolError(
@@ -505,7 +505,7 @@ function executeCalculateRoute(raw: unknown): AgentToolExecution {
   }
 
   try {
-    const route = calculateRouteEconomics({
+    const route = await calculateRouteEconomics({
       originMarketId: parsed.data.originMarketId,
       destinationMarketId: parsed.data.destinationMarketId,
       commodityId: parsed.data.commodityId,
@@ -550,7 +550,7 @@ function executeCalculateRoute(raw: unknown): AgentToolExecution {
   }
 }
 
-function executeCompareRoutes(raw: unknown): AgentToolExecution {
+async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
   const parsed = compareRoutesArgumentsSchema.safeParse(raw);
   if (!parsed.success) {
     throw new AgentToolError(
@@ -570,7 +570,7 @@ function executeCompareRoutes(raw: unknown): AgentToolExecution {
       return unavailable("ORIGIN_UNAVAILABLE", resolvedOrigin.message);
     }
 
-    const comparison = compareRouteDestinations({
+    const comparison = await compareRouteDestinations({
       ...(resolvedOrigin === undefined
         ? { originMarketId: parsed.data.originMarketId ?? "" }
         : { origin: resolvedOrigin.origin }),
@@ -677,10 +677,10 @@ function executeCompareRoutes(raw: unknown): AgentToolExecution {
   }
 }
 
-function executeRunScenario(
+async function executeRunScenario(
   raw: unknown,
   context: AgentToolExecutionContext,
-): AgentToolExecution {
+): Promise<AgentToolExecution> {
   const parsed = runScenarioArgumentsSchema.safeParse(raw);
   if (!parsed.success) {
     throw new AgentToolError(
@@ -720,7 +720,7 @@ function executeRunScenario(
         : { applyStorageShrinkage: parsed.data.applyStorageShrinkage }),
     };
 
-    const scenario = calculateScenario({
+    const scenario = await calculateScenario({
       baseline: scenarioRequest,
       overrides: {
         ...(destinationPricePaisePerQtl === undefined
@@ -1055,11 +1055,11 @@ export function listAgentTools(): Array<{
   ];
 }
 
-export function executeAgentTool(
+export async function executeAgentTool(
   name: string,
   rawArguments: unknown,
   context: AgentToolExecutionContext = {},
-): AgentToolExecution {
+): Promise<AgentToolExecution> {
   if (!AGENT_TOOL_NAMES.includes(name as AgentToolName)) {
     const execution: AgentToolExecution = {
       ok: false,
@@ -1092,11 +1092,11 @@ export function executeAgentTool(
       case "search_markets":
         return executeSearchMarkets(args);
       case "calculate_route":
-        return executeCalculateRoute(args);
+        return await executeCalculateRoute(args);
       case "compare_routes":
-        return executeCompareRoutes(args);
+        return await executeCompareRoutes(args);
       case "run_scenario":
-        return executeRunScenario(args, context);
+        return await executeRunScenario(args, context);
       case "get_assumptions":
         return executeGetAssumptions(args);
       case "get_provenance":

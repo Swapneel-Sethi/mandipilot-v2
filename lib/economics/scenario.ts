@@ -286,9 +286,11 @@ function roundSignedRatio(
   return Number(negative ? -rounded : rounded);
 }
 
-function attemptRoute(request: Parameters<typeof calculateRouteEconomics>[0]): RouteResult | null {
+async function attemptRoute(
+  request: Parameters<typeof calculateRouteEconomics>[0],
+): Promise<RouteResult | null> {
   try {
-    return calculateRouteEconomics(request);
+    return await calculateRouteEconomics(request);
   } catch (error) {
     if (
       error instanceof RouteEconomicsError &&
@@ -305,12 +307,12 @@ type BreakEvenPrice =
   | z.infer<typeof BreakEvenPriceComputedSchema>
   | z.infer<typeof BreakEvenPriceUnavailableSchema>;
 
-function findBreakEvenPrice(
+async function findBreakEvenPrice(
   request: Parameters<typeof calculateRouteEconomics>[0],
   targetNetRealizationPaise: number,
-): BreakEvenPrice {
-  const passes = (price: number): RouteResult | null => {
-    const route = attemptRoute({
+): Promise<BreakEvenPrice> {
+  const passes = async (price: number): Promise<RouteResult | null> => {
+    const route = await attemptRoute({
       ...request,
       pricePaisePerQtlOverride: price,
     });
@@ -321,7 +323,7 @@ function findBreakEvenPrice(
   };
 
   let high = 1;
-  let highRoute = passes(high);
+  let highRoute = await passes(high);
 
   while (highRoute === null) {
     if (high >= MAX_PRICE_OVERRIDE_PAISE_PER_QTL) {
@@ -333,7 +335,7 @@ function findBreakEvenPrice(
       };
     }
     high = Math.min(high * 2, MAX_PRICE_OVERRIDE_PAISE_PER_QTL);
-    highRoute = passes(high);
+    highRoute = await passes(high);
   }
 
   let low = 1;
@@ -341,14 +343,14 @@ function findBreakEvenPrice(
 
   while (low < upper) {
     const middle = Math.floor((low + upper) / 2);
-    if (passes(middle) !== null) {
+    if ((await passes(middle)) !== null) {
       upper = middle;
     } else {
       low = middle + 1;
     }
   }
 
-  const applied = passes(low);
+  const applied = await passes(low);
   invariant(
     applied !== null &&
       applied.netRealizationPaise >= targetNetRealizationPaise,
@@ -357,7 +359,7 @@ function findBreakEvenPrice(
   );
 
   if (low > 1) {
-    const previous = passes(low - 1);
+    const previous = await passes(low - 1);
     invariant(
       previous === null ||
         previous.netRealizationPaise < targetNetRealizationPaise,
@@ -392,11 +394,11 @@ type BreakEvenFreight =
   | z.infer<typeof BreakEvenFreightComputedSchema>
   | z.infer<typeof BreakEvenFreightUnavailableSchema>;
 
-function findBreakEvenFreight(
+async function findBreakEvenFreight(
   request: Parameters<typeof calculateRouteEconomics>[0],
   targetNetRealizationPaise: number,
   freightApplicable: boolean,
-): BreakEvenFreight {
+): Promise<BreakEvenFreight> {
   const unavailable = (
     reason: z.infer<typeof BreakEvenFreightUnavailableSchema>["reason"],
   ): BreakEvenFreight => ({
@@ -410,8 +412,8 @@ function findBreakEvenFreight(
     return unavailable("freight_assumption_not_applied");
   }
 
-  const passes = (rate: number): RouteResult | null => {
-    const route = attemptRoute({
+  const passes = async (rate: number): Promise<RouteResult | null> => {
+    const route = await attemptRoute({
       ...request,
       freightPaisePerTonneKmOverride: rate,
     });
@@ -421,7 +423,7 @@ function findBreakEvenFreight(
       : null;
   };
 
-  const zero = passes(0);
+  const zero = await passes(0);
   if (zero === null || zero.netRealizationPaise < targetNetRealizationPaise) {
     return unavailable("target_exceeds_zero_freight_net");
   }
@@ -443,7 +445,7 @@ function findBreakEvenFreight(
   let high = 1;
 
   while (high <= MAX_FREIGHT_OVERRIDE_PAISE_PER_TONNE_KM) {
-    if (passes(high) === null) {
+    if ((await passes(high)) === null) {
       break;
     }
     low = high;
@@ -458,14 +460,14 @@ function findBreakEvenFreight(
 
   while (low + 1 < high) {
     const middle = Math.floor((low + high) / 2);
-    if (passes(middle) !== null) {
+    if ((await passes(middle)) !== null) {
       low = middle;
     } else {
       high = middle;
     }
   }
 
-  const applied = passes(low);
+  const applied = await passes(low);
   invariant(
     applied !== null &&
       applied.netRealizationPaise >= targetNetRealizationPaise,
@@ -473,7 +475,7 @@ function findBreakEvenFreight(
     { freightPaisePerTonneKm: low, targetNetRealizationPaise },
   );
 
-  const next = passes(low + 1);
+  const next = await passes(low + 1);
   invariant(
     next === null ||
       next.netRealizationPaise < targetNetRealizationPaise,
@@ -519,9 +521,11 @@ function locationProvenance() {
   };
 }
 
-export function calculateScenario(input: ScenarioRequest): ScenarioResult {
+export async function calculateScenario(
+  input: ScenarioRequest,
+): Promise<ScenarioResult> {
   const request = ScenarioRequestSchema.parse(input);
-  const baseline = calculateRouteEconomics(request.baseline);
+  const baseline = await calculateRouteEconomics(request.baseline);
 
   const scenarioRequest = {
     ...request.baseline,
@@ -542,7 +546,7 @@ export function calculateScenario(input: ScenarioRequest): ScenarioResult {
         }),
   };
 
-  const scenario = calculateRouteEconomics(scenarioRequest);
+  const scenario = await calculateRouteEconomics(scenarioRequest);
   const freightApplicable = scenario.costLines.some(
     (line) => line.category === "freight",
   );
@@ -561,11 +565,11 @@ export function calculateScenario(input: ScenarioRequest): ScenarioResult {
   const targetNetRealizationPaise =
     request.targetNetRealizationPaise ?? baseline.netRealizationPaise;
 
-  const breakEvenPrice = findBreakEvenPrice(
+  const breakEvenPrice = await findBreakEvenPrice(
     scenarioRequest,
     targetNetRealizationPaise,
   );
-  const breakEvenFreight = findBreakEvenFreight(
+  const breakEvenFreight = await findBreakEvenFreight(
     scenarioRequest,
     targetNetRealizationPaise,
     freightApplicable,

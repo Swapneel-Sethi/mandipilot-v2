@@ -534,11 +534,13 @@ function structuredWarnings(
       "Buyer-borne market fees and supervision are excluded from seller net realization.",
   });
 
-  warnings.push({
-    code: "distance_estimated",
-    message:
-      "Distance is an estimated great-circle Haversine value; no sourced road-distance factor is applied.",
-  });
+  if (result.baseline.distance.method === "great_circle_fallback") {
+    warnings.push({
+      code: "distance_estimated",
+      message:
+        "Distance is an estimated great-circle Haversine value; no sourced road-distance factor is applied.",
+    });
+  }
 
   return warnings;
 }
@@ -694,7 +696,7 @@ export async function POST(request: Request): Promise<Response> {
     // 4. Only now is the deterministic scenario engine invoked.
     let result: ScenarioResult;
     try {
-      result = calculateScenario({
+      result = await calculateScenario({
         baseline: scenarioBaseline,
         overrides,
         ...(targetNetRealizationPaise === undefined

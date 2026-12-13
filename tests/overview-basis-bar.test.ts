@@ -39,13 +39,13 @@ const TABLE_SOURCE = stripComments(
   ),
 );
 
-function available() {
-  const data = loadOverviewOpportunities();
+async function available() {
+  const data = await loadOverviewOpportunities();
   assert.equal(data.status, "available", data.reason ?? "no reason");
   return data;
 }
 
-function uniqueAssumptions(data: ReturnType<typeof available>) {
+function uniqueAssumptions(data: Awaited<ReturnType<typeof available>>) {
   const seen = new Map<string, string>();
   for (const row of data.rows) {
     for (const assumption of row.assumptionAppliesTo) {
@@ -63,8 +63,8 @@ function uniqueAssumptions(data: ReturnType<typeof available>) {
 // Basis values
 // ---------------------------------------------------------------------------
 
-test("basis bar uses the actual loader values", () => {
-  const data = available();
+test("basis bar uses the actual loader values", async () => {
+  const data = await available();
   const { context } = data;
   const kpis = loadOverviewKpis();
   const repository = marketRepository.getCommodityById(
@@ -96,8 +96,8 @@ test("basis bar uses the actual loader values", () => {
   assert.match(BASIS_SOURCE, /context\.objective/);
 });
 
-test("candidate pool size and compared count are both displayed", () => {
-  const data = available();
+test("candidate pool size and compared count are both displayed", async () => {
+  const data = await available();
 
   assert.equal(data.candidatePoolSize, 11);
   assert.equal(data.candidateCountConsidered, 4);
@@ -112,8 +112,8 @@ test("candidate pool size and compared count are both displayed", () => {
   );
 });
 
-test("objective text is deterministic", () => {
-  const data = available();
+test("objective text is deterministic", async () => {
+  const data = await available();
 
   assert.equal(data.context.objective, "maximize_seller_net_realization");
   // The component never re-derives or paraphrases the objective.
@@ -121,8 +121,8 @@ test("objective text is deterministic", () => {
   assert.match(BASIS_SOURCE, /Highest seller net realization/);
 });
 
-test("distance method is explicit", () => {
-  const data = available();
+test("distance method is explicit", async () => {
+  const data = await available();
 
   assert.match(BASIS_SOURCE, /Estimated Haversine distance/);
   assert.match(BASIS_SOURCE, /Straight-line, not road routing/);
@@ -133,8 +133,8 @@ test("distance method is explicit", () => {
   }
 });
 
-test("price selection and grade are explicit", () => {
-  const data = available();
+test("price selection and grade are explicit", async () => {
+  const data = await available();
 
   assert.match(BASIS_SOURCE, /\$\{context\.priceField\}/);
   assert.match(BASIS_SOURCE, /price/);
@@ -147,8 +147,8 @@ test("price selection and grade are explicit", () => {
 // Assumption disclosure
 // ---------------------------------------------------------------------------
 
-test("assumption disclosures come from validated appliesTo", () => {
-  const data = available();
+test("assumption disclosures come from validated appliesTo", async () => {
+  const data = await available();
   const assumptions = uniqueAssumptions(data);
   const row = data.rows[0];
   assert.ok(row);
@@ -176,8 +176,8 @@ test("assumption disclosures come from validated appliesTo", () => {
   );
 });
 
-test("five bps supervision is never described as a statutory ceiling", () => {
-  const data = available();
+test("five bps supervision is never described as a statutory ceiling", async () => {
+  const data = await available();
   const supervision = getAssumption(SUPERVISION_ID);
 
   const scope = data.rows[0]?.assumptionAppliesTo.find(
@@ -207,9 +207,9 @@ test("five bps supervision is never described as a statutory ceiling", () => {
   }
 });
 
-test("ten bps is identified as the statutory ceiling", () => {
+test("ten bps is identified as the statutory ceiling", async () => {
   const supervision = getAssumption(SUPERVISION_ID);
-  const data = available();
+  const data = await available();
   const scope = data.rows[0]?.assumptionAppliesTo.find(
     (assumption) => assumption.id === SUPERVISION_ID,
   );
@@ -227,8 +227,8 @@ test("ten bps is identified as the statutory ceiling", () => {
   );
 });
 
-test("buyer borne charges are explicitly excluded from seller net", () => {
-  const data = available();
+test("buyer borne charges are explicitly excluded from seller net", async () => {
+  const data = await available();
 
   for (const row of data.rows) {
     assert.ok(row.buyerBorneCostPaise > 0);
@@ -251,7 +251,7 @@ test("buyer borne charges are explicitly excluded from seller net", () => {
   );
 });
 
-function basisText(data: ReturnType<typeof available>): string {
+function basisText(data: Awaited<ReturnType<typeof available>>): string {
   return uniqueAssumptions(data)
     .map((assumption) => assumption.appliesTo)
     .join(" ");
@@ -339,9 +339,9 @@ test("no external API calls", async () => {
   }) as typeof fetch;
 
   try {
-    const first = loadOverviewOpportunities();
+    const first = await loadOverviewOpportunities();
     assert.equal(first.status, "available");
-    const second = loadOverviewOpportunities();
+    const second = await loadOverviewOpportunities();
     assert.equal(first.status, second.status);
   } finally {
     globalThis.fetch = originalFetch;
@@ -473,8 +473,8 @@ test("semantic heading hierarchy", () => {
 // Integration
 // ---------------------------------------------------------------------------
 
-test("integration: full Overview renders the deterministic loader result", () => {
-  const data = available();
+test("integration: full Overview renders the deterministic loader result", async () => {
+  const data = await available();
   const kpis = loadOverviewKpis();
   const recommended = data.rows[0];
   assert.ok(recommended);
@@ -502,7 +502,7 @@ test("integration: full Overview renders the deterministic loader result", () =>
   assert.equal(displayed.quantity, 10_000);
 
   // Reloading must reproduce exactly, so the page is not order dependent.
-  const again = loadOverviewOpportunities();
+  const again = await loadOverviewOpportunities();
   assert.equal(
     JSON.stringify(again),
     JSON.stringify(data),
@@ -576,8 +576,8 @@ test("Lasalgaon disclosure does not imply observed destination charges", () => {
   assert.match(flat, /excluded from seller net realization/);
 });
 
-test("empty and unavailable states are honest", () => {
-  const unknown = loadOverviewOpportunities(
+test("empty and unavailable states are honest", async () => {
+  const unknown = await loadOverviewOpportunities(
     "mkt-not-a-real-origin",
     OVERVIEW_DEFAULT_COMMODITY_ID,
   );
@@ -586,7 +586,7 @@ test("empty and unavailable states are honest", () => {
   assert.equal(unknown.recommendedRank, 0);
   assert.equal(unknown.verificationPassed, false);
 
-  const empty = loadOverviewOpportunities(
+  const empty = await loadOverviewOpportunities(
     "mkt-maharashtra-nashik-apmc-nasik-210c732adc",
     "cmd-rice-1009-kar-f910c2bae2",
   );

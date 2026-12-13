@@ -118,8 +118,14 @@ function CopyDecisionIdButton({ id }: { id: string }) {
 }
 
 function distanceMethodLabel(method: string): string {
-  if (method === "haversine_great_circle_estimated") {
+  if (
+    method === "great_circle_fallback" ||
+    method === "haversine_great_circle_estimated"
+  ) {
     return "Haversine great-circle estimate";
+  }
+  if (method === "road_network") {
+    return "OSRM road network";
   }
   return "Directly sourced";
 }

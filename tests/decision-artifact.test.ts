@@ -38,8 +38,8 @@ const SOLAPUR = "mkt-maharashtra-solapur-apmc-solapur-8d4dd1e726";
 const KHAMGAON = "mkt-maharashtra-buldhana-apmc-khamgaon-a9f205c1c3";
 const CREATED_AT = "2026-12-11T18:30:00.000Z";
 
-function onionComparison(): ComparisonResult {
-  return compareRouteDestinations({
+async function onionComparison(): Promise<ComparisonResult> {
+  return await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,
@@ -48,9 +48,9 @@ function onionComparison(): ComparisonResult {
   });
 }
 
-function fixtureArtifact(): DecisionArtifact {
+async function fixtureArtifact(): Promise<DecisionArtifact> {
   return createDecisionArtifact({
-    comparison: onionComparison(),
+    comparison: await onionComparison(),
     createdAt: CREATED_AT,
   });
 }
@@ -78,8 +78,8 @@ function cloneArtifact(artifact: DecisionArtifact): DecisionArtifact {
   return structuredClone(artifact);
 }
 
-test("creates a schema-valid artifact from an engine comparison", () => {
-  const artifact = fixtureArtifact();
+test("creates a schema-valid artifact from an engine comparison", async () => {
+  const artifact = await fixtureArtifact();
   assert.equal(artifact.artifactVersion, DECISION_ARTIFACT_VERSION);
   assert.equal(artifact.decisionId.startsWith("mpd1_"), true);
   assert.equal(artifact.decisionId.length, 5 + 43);
@@ -102,9 +102,9 @@ test("creates a schema-valid artifact from an engine comparison", () => {
   assert.equal(parsed.success, true);
 });
 
-test("reuses existing schemas and engine versions without new formulas", () => {
-  const artifact = fixtureArtifact();
-  const comparison = onionComparison();
+test("reuses existing schemas and engine versions without new formulas", async () => {
+  const artifact = await fixtureArtifact();
+  const comparison = await onionComparison();
   assert.deepEqual(artifact.request, comparison.request);
   assert.deepEqual(
     artifact.rankedCandidates.map((candidate) => candidate.route),
@@ -134,8 +134,8 @@ test("reuses existing schemas and engine versions without new formulas", () => {
   );
 });
 
-test("decodes observation reference without duplicating snapshot records", () => {
-  const artifact = fixtureArtifact();
+test("decodes observation reference without duplicating snapshot records", async () => {
+  const artifact = await fixtureArtifact();
   const recommended = artifact.rankedCandidates[0];
   assert.ok(recommended);
   const route = recommended.route;
@@ -151,8 +151,8 @@ test("decodes observation reference without duplicating snapshot records", () =>
   assert.equal(route.commodity.unit, "quintal");
 });
 
-test("verifies a well-formed artifact", () => {
-  const result = verifyDecisionArtifact(fixtureArtifact());
+test("verifies a well-formed artifact", async () => {
+  const result = verifyDecisionArtifact(await fixtureArtifact());
   assert.equal(result.passed, true);
   assert.deepEqual(result.failedCheckIds, []);
   assert.deepEqual(
@@ -165,8 +165,8 @@ test("verifies a well-formed artifact", () => {
   );
 });
 
-test("Rejects snapshot data that is not yet verified", () => {
-  const comparison = onionComparison();
+test("Rejects snapshot data that is not yet verified", async () => {
+  const comparison = await onionComparison();
   const broken: ComparisonResult = structuredClone(comparison);
   broken.verification.passed = false;
   broken.verification.failedCheckIds = ["candidate_set"];
@@ -184,29 +184,29 @@ test("Rejects snapshot data that is not yet verified", () => {
   );
 });
 
-test("produces the same decision id for identical inputs", () => {
-  const first = fixtureArtifact();
-  const second = fixtureArtifact();
+test("produces the same decision id for identical inputs", async () => {
+  const first = await fixtureArtifact();
+  const second = await fixtureArtifact();
   assert.equal(first.decisionId, second.decisionId);
   assert.equal(encodeDecisionId(first), encodeDecisionId(second));
 });
 
-test("ignores creation metadata in identity", () => {
+test("ignores creation metadata in identity", async () => {
   const first = createDecisionArtifact({
-    comparison: onionComparison(),
+    comparison: await onionComparison(),
     createdAt: "2020-01-01T00:00:00.000Z",
   });
   const second = createDecisionArtifact({
-    comparison: onionComparison(),
+    comparison: await onionComparison(),
     createdAt: CREATED_AT,
   });
   assert.equal(first.decisionId, second.decisionId);
   assert.notEqual(first.metadata.createdAt, second.metadata.createdAt);
 });
 
-test("different origin market ids produce different decision ids", () => {
+test("different origin market ids produce different decision ids", async () => {
   const a = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -218,7 +218,7 @@ test("different origin market ids produce different decision ids", () => {
   assert.equal(a.decisionId, a.decisionId);
   // Moving the origin swaps route evidence, so the identity must change.
   const northerly = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: YEOLA,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -230,9 +230,9 @@ test("different origin market ids produce different decision ids", () => {
   assert.notEqual(a.decisionId, northerly.decisionId);
 });
 
-test("different quantities produce different decision ids", () => {
+test("different quantities produce different decision ids", async () => {
   const base = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -242,7 +242,7 @@ test("different quantities produce different decision ids", () => {
     createdAt: CREATED_AT,
   });
   const lighter = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 5_000,
@@ -254,9 +254,9 @@ test("different quantities produce different decision ids", () => {
   assert.notEqual(base.decisionId, lighter.decisionId);
 });
 
-test("different destination market ids produce different decision ids", () => {
+test("different destination market ids produce different decision ids", async () => {
   const a = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -266,7 +266,7 @@ test("different destination market ids produce different decision ids", () => {
     createdAt: CREATED_AT,
   });
   const b = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -278,9 +278,9 @@ test("different destination market ids produce different decision ids", () => {
   assert.notEqual(a.decisionId, b.decisionId);
 });
 
-test("different commodity ids produce different decision ids", () => {
+test("different commodity ids produce different decision ids", async () => {
   const a = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -289,7 +289,7 @@ test("different commodity ids produce different decision ids", () => {
     }),
     createdAt: CREATED_AT,
   });
-  const gram = compareRouteDestinations({
+  const gram = await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: RED_GRAM,
     quantityKg: 10_000,
@@ -303,9 +303,9 @@ test("different commodity ids produce different decision ids", () => {
   assert.notEqual(a.decisionId, b.decisionId);
 });
 
-test("different grade selection produces different decision ids", () => {
+test("different grade selection produces different decision ids", async () => {
   const faq = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: RED_GRAM,
       quantityKg: 10_000,
@@ -315,7 +315,7 @@ test("different grade selection produces different decision ids", () => {
     createdAt: CREATED_AT,
   });
   const nonFaq = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: RED_GRAM,
       quantityKg: 10_000,
@@ -329,9 +329,9 @@ test("different grade selection produces different decision ids", () => {
   assert.equal(faq.decisionId.startsWith("mpd1_"), true);
 });
 
-test("different price field produces different decision ids", () => {
+test("different price field produces different decision ids", async () => {
   const modal = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -341,7 +341,7 @@ test("different price field produces different decision ids", () => {
     createdAt: CREATED_AT,
   });
   const min = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       originMarketId: NASIK,
       commodityId: ONION_RED,
       quantityKg: 10_000,
@@ -353,9 +353,9 @@ test("different price field produces different decision ids", () => {
   assert.notEqual(modal.decisionId, min.decisionId);
 });
 
-test("different snapshot references produce different decision ids", () => {
-  const comparison = onionComparison();
-  const artifact = fixtureArtifact();
+test("different snapshot references produce different decision ids", async () => {
+  const comparison = await onionComparison();
+  const artifact = await fixtureArtifact();
   const other = structuredClone(comparison);
   other.provenance.snapshot.sha256 = "f".repeat(64);
   other.provenance.snapshot.capturedAt = "2026-01-01T00:00:00.000Z";
@@ -368,9 +368,9 @@ test("different snapshot references produce different decision ids", () => {
   );
 });
 
-test("array canonicalization is key-stable and order-stable", () => {
-  const comparison = onionComparison();
-  const artifact = fixtureArtifact();
+test("array canonicalization is key-stable and order-stable", async () => {
+  const comparison = await onionComparison();
+  const artifact = await fixtureArtifact();
   const reorderedRequest = structuredClone(comparison);
   reorderedRequest.request = {
     ...reorderedRequest.request,
@@ -416,10 +416,10 @@ test("array canonicalization is key-stable and order-stable", () => {
   );
 });
 
-test("optional fields normalize to explicit values", () => {
-  const comparison = onionComparison();
+test("optional fields normalize to explicit values", async () => {
+  const comparison = await onionComparison();
   const explicitOptional = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       ...comparison.request,
       storageDays: undefined,
       applyStorageShrinkage: undefined,
@@ -427,12 +427,12 @@ test("optional fields normalize to explicit values", () => {
     createdAt: CREATED_AT,
   });
   const implicitOptional = createDecisionArtifact({
-    comparison: onionComparison(),
+    comparison: await onionComparison(),
     createdAt: CREATED_AT,
   });
   assert.equal(explicitOptional.decisionId, implicitOptional.decisionId);
   const withoutPriceSelection = createDecisionArtifact({
-    comparison: compareRouteDestinations({
+    comparison: await compareRouteDestinations({
       ...comparison.request,
       priceSelection: undefined,
     }),
@@ -444,8 +444,8 @@ test("optional fields normalize to explicit values", () => {
   );
 });
 
-test("paise money values stay integers in identity", () => {
-  const artifact = fixtureArtifact();
+test("paise money values stay integers in identity", async () => {
+  const artifact = await fixtureArtifact();
   const canonical = canonicalizeDecisionIdentity(artifact);
   assert.match(canonical, /"moneyUnit":"paise"/);
   assert.match(canonical, /"currency":"INR"/);
@@ -454,8 +454,8 @@ test("paise money values stay integers in identity", () => {
   assert.equal(canonical.includes("NaN"), false);
 });
 
-test("decision ids are URL safe and version prefixed", () => {
-  const artifact = fixtureArtifact();
+test("decision ids are URL safe and version prefixed", async () => {
+  const artifact = await fixtureArtifact();
   const id = artifact.decisionId;
   assert.match(id, /^mpd1_[A-Za-z0-9_-]{43}$/);
   assert.equal(/[^A-Za-z0-9_-]/.test(id), false);
@@ -463,8 +463,8 @@ test("decision ids are URL safe and version prefixed", () => {
   assert.equal(id.startsWith(DECISION_ID_PREFIX), true);
 });
 
-test("decision ids survive encode/decode round trips", () => {
-  const artifact = fixtureArtifact();
+test("decision ids survive encode/decode round trips", async () => {
+  const artifact = await fixtureArtifact();
   const decoded = decodeDecisionId(artifact.decisionId);
   assert.equal(decoded.id, artifact.decisionId);
   assert.equal(decoded.version, DECISION_ID_VERSION);
@@ -531,11 +531,11 @@ test("identity failures report structured errors", () => {
   );
 });
 
-test("verifies a well-formed artifact fully", () => {
-  const result = verifyDecisionArtifact(fixtureArtifact());
+test("verifies a well-formed artifact fully", async () => {
+  const result = verifyDecisionArtifact(await fixtureArtifact());
   assert.equal(result.passed, true);
   assert.deepEqual(result.failedCheckIds, []);
-  assert.equal(result.decisionId, fixtureArtifact().decisionId);
+  assert.equal(result.decisionId, (await fixtureArtifact()).decisionId);
   assert.equal(result.checks.length, ARTIFACT_VERIFICATION_CHECK_IDS.length);
   const named = result.checks.reduce<Record<string, boolean>>(
     (acc, check) => {
@@ -551,8 +551,8 @@ test("verifies a well-formed artifact fully", () => {
   assert.equal(named.ranking_consistency, true);
 });
 
-test("detects tampered decision ids", () => {
-  const artifact = fixtureArtifact();
+test("detects tampered decision ids", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.decisionId = "mpd1_" + "a".repeat(43);
   const result = verifyDecisionArtifact(tampered);
@@ -561,8 +561,8 @@ test("detects tampered decision ids", () => {
   assert.ok(!result.failedCheckIds.includes("decision_id_format"));
 });
 
-test("detects schema violations without repairing", () => {
-  const artifact = fixtureArtifact();
+test("detects schema violations without repairing", async () => {
+  const artifact = await fixtureArtifact();
   const broken = cloneArtifact(artifact);
   delete (broken as unknown as { decisionId?: string }).decisionId;
   const result = verifyDecisionArtifact(broken);
@@ -574,8 +574,8 @@ test("detects schema violations without repairing", () => {
   assert.ok(failed.failedCheckIds.includes("artifact_schema"));
 });
 
-test("detects tampered economics", () => {
-  const artifact = fixtureArtifact();
+test("detects tampered economics", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.economicsSummary.netRealizationPaise += 1;
   tampered.economicsSummary.netPerKgPaise += 1;
@@ -586,8 +586,8 @@ test("detects tampered economics", () => {
   assert.ok(result.failedCheckIds.includes("economics_invariants"));
 });
 
-test("detects tampered candidate economics", () => {
-  const artifact = fixtureArtifact();
+test("detects tampered candidate economics", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   const recommended = tampered.rankedCandidates[0];
   assert.ok(recommended);
@@ -598,8 +598,8 @@ test("detects tampered candidate economics", () => {
   assert.ok(result.failedCheckIds.includes("evidence_verification"));
 });
 
-test("detects tampered recommendations", () => {
-  const artifact = fixtureArtifact();
+test("detects tampered recommendations", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.recommendation.netRealizationPaise += 1;
   const result = verifyDecisionArtifact(tampered);
@@ -610,8 +610,8 @@ test("detects tampered recommendations", () => {
   assert.ok(result.failedCheckIds.includes("decision_id_recomputed"));
 });
 
-test("detects recommendations absent from the candidate set", () => {
-  const artifact = fixtureArtifact();
+test("detects recommendations absent from the candidate set", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.recommendation.destinationMarketId = YEOLA;
   const result = verifyDecisionArtifact(tampered);
@@ -624,8 +624,8 @@ test("detects recommendations absent from the candidate set", () => {
   );
 });
 
-test("detects tampered provenance", () => {
-  const artifact = fixtureArtifact();
+test("detects tampered provenance", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.provenance.snapshot.sha256 = "0".repeat(64);
   const result = verifyDecisionArtifact(tampered);
@@ -635,8 +635,8 @@ test("detects tampered provenance", () => {
   assert.ok(result.failedCheckIds.includes("snapshot_provenance"));
 });
 
-test("detects tampered scenario availability", () => {
-  const artifact = fixtureArtifact();
+test("detects tampered scenario availability", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.scenarioAvailability.status = "unavailable" as never;
   const result = verifyDecisionArtifact(tampered);
@@ -644,8 +644,8 @@ test("detects tampered scenario availability", () => {
   assert.ok(result.failedCheckIds.includes("artifact_schema"));
 });
 
-test("detects result that is not yet verified", () => {
-  const artifact = fixtureArtifact();
+test("detects result that is not yet verified", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.verification.passed = false;
   tampered.verification.failedCheckIds = ["candidate_set"];
@@ -656,8 +656,8 @@ test("detects result that is not yet verified", () => {
   );
 });
 
-test("rejects invalid referenced observations", () => {
-  const artifact = fixtureArtifact();
+test("rejects invalid referenced observations", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   const recommended = tampered.rankedCandidates[0];
   assert.ok(recommended);
@@ -667,8 +667,8 @@ test("rejects invalid referenced observations", () => {
   assert.ok(result.failedCheckIds.includes("referenced_price_evidence"));
 });
 
-test("rejects observations with mismatched snapshot facts", () => {
-  const artifact = fixtureArtifact();
+test("rejects observations with mismatched snapshot facts", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   const recommended = tampered.rankedCandidates[0];
   assert.ok(recommended);
@@ -679,8 +679,8 @@ test("rejects observations with mismatched snapshot facts", () => {
   assert.ok(result.failedCheckIds.includes("economics_invariants"));
 });
 
-test("rejects unknown referenced markets and commodities", () => {
-  const artifact = fixtureArtifact();
+test("rejects unknown referenced markets and commodities", async () => {
+  const artifact = await fixtureArtifact();
   const unknownMarket = cloneArtifact(artifact);
   const tamperedOrigin = unknownMarket.rankedCandidates[0].route.origin;
   assert.equal("originKind" in tamperedOrigin, false);
@@ -701,8 +701,8 @@ test("rejects unknown referenced markets and commodities", () => {
   );
 });
 
-test("rejects unreconciled request quantities", () => {
-  const artifact = fixtureArtifact();
+test("rejects unreconciled request quantities", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.request.quantityKg = 999;
   tampered.economicsSummary.requestedKg = 999;
@@ -711,8 +711,8 @@ test("rejects unreconciled request quantities", () => {
   assert.ok(result.failedCheckIds.includes("request_reconciled"));
 });
 
-test("never repairs invalid artifacts", () => {
-  const artifact = fixtureArtifact();
+test("never repairs invalid artifacts", async () => {
+  const artifact = await fixtureArtifact();
   const tampered = cloneArtifact(artifact);
   tampered.recommendation.netRealizationPaise += 123;
   const before = structuredClone(tampered);
@@ -725,9 +725,9 @@ test("never repairs invalid artifacts", () => {
   );
 });
 
-test("repeated artifact creation is deterministic", () => {
-  const first = fixtureArtifact();
-  const second = fixtureArtifact();
+test("repeated artifact creation is deterministic", async () => {
+  const first = await fixtureArtifact();
+  const second = await fixtureArtifact();
   assert.equal(first.decisionId, second.decisionId);
   assert.deepEqual(first, second);
   assert.deepEqual(
@@ -736,8 +736,8 @@ test("repeated artifact creation is deterministic", () => {
   );
 });
 
-test("canonical identity is stable across repeated calls", () => {
-  const artifact = fixtureArtifact();
+test("canonical identity is stable across repeated calls", async () => {
+  const artifact = await fixtureArtifact();
   assert.equal(
     canonicalizeDecisionIdentity(artifact),
     canonicalizeDecisionIdentity(artifact),
@@ -756,9 +756,9 @@ function stripEnvelope(artifact: DecisionArtifact) {
   return rest;
 }
 
-test("preserves observed price distinctions and derived versions", () => {
-  const artifact = fixtureArtifact();
-  const comparison = onionComparison();
+test("preserves observed price distinctions and derived versions", async () => {
+  const artifact = await fixtureArtifact();
+  const comparison = await onionComparison();
   for (const candidate of artifact.rankedCandidates) {
     assert.equal(candidate.route.price.observationId.length > 0, true);
     assert.match(candidate.route.price.date, /^\d{4}-\d{2}-\d{2}$/);
@@ -791,8 +791,8 @@ test("preserves observed price distinctions and derived versions", () => {
   );
 });
 
-test("scenario metadata is structural only", () => {
-  const artifact = fixtureArtifact();
+test("scenario metadata is structural only", async () => {
+  const artifact = await fixtureArtifact();
   const candidate = artifact.rankedCandidates.find(
     (item) =>
       item.route.destination.id === artifact.recommendation.destinationMarketId,
@@ -808,8 +808,8 @@ test("scenario metadata is structural only", () => {
   );
 });
 
-test("artifact carries candidate count bounds and ranks", () => {
-  const artifact = fixtureArtifact();
+test("artifact carries candidate count bounds and ranks", async () => {
+  const artifact = await fixtureArtifact();
   assert.equal(artifact.economicsSummary.candidateCount, 2);
   assert.deepEqual(
     artifact.rankedCandidates.map((candidate) => candidate.rank),
@@ -822,8 +822,8 @@ test("artifact carries candidate count bounds and ranks", () => {
   );
 });
 
-test("economics summary uses exact paise and labelled units", () => {
-  const artifact = fixtureArtifact();
+test("economics summary uses exact paise and labelled units", async () => {
+  const artifact = await fixtureArtifact();
   const recommended = artifact.rankedCandidates[0];
   assert.ok(recommended);
   const route = recommended.route;
@@ -843,9 +843,9 @@ test("economics summary uses exact paise and labelled units", () => {
   assert.equal(artifact.economicsSummary.moneyUnit, "paise");
 });
 
-test("supports the Lasalgaon Onion/Red fixture values", () => {
-  const artifact = fixtureArtifact();
-  const comparison = onionComparison();
+test("supports the Lasalgaon Onion/Red fixture values", async () => {
+  const artifact = await fixtureArtifact();
+  const comparison = await onionComparison();
   const lasalgaon = comparison.candidates.find(
     (candidate) => candidate.route.destination.id === LASALGAON,
   );

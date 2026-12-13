@@ -28,10 +28,26 @@ import {
   getMarketChargeOverrides,
   type MarketCharge,
 } from "../market/market-charges.ts";
+import {
+  HAVERSINE_EARTH_RADIUS_METRES,
+  haversineMetres,
+  type LatLon,
+} from "../routing/haversine.ts";
+import { OSRM_PROFILE_DRIVING } from "../routing/osrm-client.ts";
+import {
+  buildGreatCircleFallbackResult,
+  createRoadRoutingAdapter,
+  type RoadRoutingResult,
+} from "../routing/road-routing.ts";
+import {
+  ROUTE_SOURCE_GREAT_CIRCLE_FALLBACK,
+  ROUTE_SOURCE_ROAD_NETWORK,
+  createRoutingCache,
+} from "../routing/routing-cache.ts";
 
+export { HAVERSINE_EARTH_RADIUS_METRES, haversineMetres };
 export const ROUTE_ENGINE_VERSION = "1.0.0" as const;
 export const ROUTE_ROUNDING = "half_up" as const;
-export const HAVERSINE_EARTH_RADIUS_METRES = 6_371_008.8;
 export const MAX_ROUTE_QUANTITY_KG = 100_000_000;
 export const MAX_STORAGE_DAYS = 3_650;
 export const MAX_PRICE_OVERRIDE_PAISE_PER_QTL = 100_000_000;
@@ -43,6 +59,44 @@ const QUINTALS_PER_TONNE = 10;
 const METRES_PER_KILOMETRE = 1_000;
 
 const snapshot = MarketSnapshotSchema.parse(marketSnapshotJson);
+
+/**
+ * Road routing adapter cache keyed by configured ROUTING_BASE_URL.
+ * When ROUTING_BASE_URL is unset, distance resolution cleanly falls back
+ * to Haversine great-circle estimation rather than calling an undeclared endpoint.
+ */
+const routingCache = createRoutingCache({ ttlMs: 24 * 60 * 60 * 1000 });
+let cachedRoutingBaseUrl: string | undefined;
+let cachedRoadRoutingAdapter:
+  | ReturnType<typeof createRoadRoutingAdapter>
+  | undefined;
+
+function getRoadRoutingAdapter():
+  | ReturnType<typeof createRoadRoutingAdapter>
+  | undefined {
+  const configured = process.env.ROUTING_BASE_URL?.trim();
+  const baseUrl = configured && configured.length > 0 ? configured : undefined;
+  if (baseUrl === undefined) {
+    return undefined;
+  }
+  if (
+    cachedRoadRoutingAdapter === undefined ||
+    cachedRoutingBaseUrl !== baseUrl
+  ) {
+    cachedRoutingBaseUrl = baseUrl;
+    cachedRoadRoutingAdapter = createRoadRoutingAdapter({
+      osrm: {
+        baseUrl,
+        profile: OSRM_PROFILE_DRIVING,
+        timeoutMs: 25_000,
+      },
+      cache: routingCache,
+      allowFallback: true,
+      fallbackRetrievedAt: snapshot.metadata.capturedAt,
+    });
+  }
+  return cachedRoadRoutingAdapter;
+}
 const locationRegistry = parseMarketLocationRegistry(marketLocationsJson);
 const marketById = new Map(snapshot.markets.map((market) => [market.id, market]));
 const commodityById = new Map(
@@ -79,6 +133,7 @@ export const ROUTE_ERROR_CODES = [
   "NET_REALIZATION_NEGATIVE",
   "ARITHMETIC_OVERFLOW",
   "INVARIANT_VIOLATION",
+  "ROUTING_UNAVAILABLE",
 ] as const;
 
 export type RouteErrorCode = (typeof ROUTE_ERROR_CODES)[number];
@@ -211,10 +266,13 @@ export const RouteResultSchema = z.strictObject({
     shrinkageTonnes: z.number().nonnegative(),
   }),
   distance: z.strictObject({
-    method: z.literal("haversine_great_circle_estimated"),
+    method: z.enum(["road_network", "great_circle_fallback"]),
     metres: z.int().nonnegative(),
     kilometres: z.number().nonnegative(),
-    earthRadiusMetres: z.number().positive(),
+    earthRadiusMetres: z.number().positive().optional(),
+    provider: z.string().min(1),
+    cacheKey: z.string().min(1),
+    retrievedAt: z.iso.datetime({ offset: true }),
     note: nonEmptyString,
   }),
   price: z.strictObject({
@@ -317,10 +375,6 @@ function mulDivRound(
   return numeric;
 }
 
-function toRadians(degrees: number): number {
-  return (degrees * Math.PI) / 180;
-}
-
 function exactRupeesPerUnit(
   netPaise: number,
   quantityKg: number,
@@ -350,22 +404,26 @@ function exactRupeesPerUnit(
   return fraction.length === 0 ? whole.toString() : `${whole}.${fraction}`;
 }
 
-type LatLon = { latitude: number; longitude: number };
-
-function haversineMetres(origin: LatLon, destination: LatLon): number {
-  const lat1 = toRadians(origin.latitude);
-  const lat2 = toRadians(destination.latitude);
-  const deltaLat = toRadians(destination.latitude - origin.latitude);
-  const deltaLon = toRadians(destination.longitude - origin.longitude);
-
-  const a =
-    Math.sin(deltaLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon / 2) ** 2;
-  const clamped = Math.min(1, Math.max(0, a));
-  const centralAngle =
-    2 * Math.atan2(Math.sqrt(clamped), Math.sqrt(1 - clamped));
-
-  return Math.round(HAVERSINE_EARTH_RADIUS_METRES * centralAngle);
+async function roadDistance(
+  origin: LatLon,
+  destination: LatLon,
+): Promise<RoadRoutingResult> {
+  const adapter = getRoadRoutingAdapter();
+  if (adapter === undefined) {
+    return buildGreatCircleFallbackResult(
+      origin.latitude,
+      origin.longitude,
+      destination.latitude,
+      destination.longitude,
+      snapshot.metadata.capturedAt,
+    );
+  }
+  return adapter.routeDistance(
+    origin.latitude,
+    origin.longitude,
+    destination.latitude,
+    destination.longitude,
+  );
 }
 
 function resolveMarket(
@@ -620,7 +678,9 @@ function resolveRouteOrigin(request: ParsedRouteRequest): {
   return { originRef: marketRef(market, location), origin: location };
 }
 
-export function calculateRouteEconomics(input: RouteRequest): RouteResult {
+export async function calculateRouteEconomics(
+  input: RouteRequest,
+): Promise<RouteResult> {
   const request = RouteRequestSchema.parse(input);
   const { originRef, origin } = resolveRouteOrigin(request);
   const { market: destinationMarket, location: destinationLocation } =
@@ -646,7 +706,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
     { observationId: observation.id, pricePaise },
   );
 
-  const distanceMetres = haversineMetres(origin, destinationLocation);
+  const routing = await roadDistance(origin, destinationLocation);
   const requestedKg = request.quantityKg;
   const grossSaleValuePaise = mulDivRound(pricePaise, requestedKg, 100);
 
@@ -705,14 +765,18 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
     const freightValue =
       request.freightPaisePerTonneKmOverride ?? freight.value;
     const amount = mulDivRound(
-      requestedKg * distanceMetres,
+      requestedKg * routing.distanceMetres,
       freightValue,
       KG_PER_TONNE * METRES_PER_KILOMETRE,
     );
+    const distanceSourceLabel =
+      routing.source === ROUTE_SOURCE_ROAD_NETWORK
+        ? "road-network distance"
+        : "great-circle fallback distance (not road)";
     pushLine(
       freight,
       amount,
-      `${freightValue} paise/tonne-km x (${requestedKg} kg / ${KG_PER_TONNE} kg per tonne) x (${distanceMetres} m / ${METRES_PER_KILOMETRE} m per km); straight-line Haversine distance, not a road distance.${request.freightPaisePerTonneKmOverride === undefined ? "" : " Scenario freight override applied; registry value is not used for this line."}`,
+      `${freightValue} paise/tonne-km x (${requestedKg} kg / ${KG_PER_TONNE} kg per tonne) x (${routing.distanceMetres} m / ${METRES_PER_KILOMETRE} m per km); ${distanceSourceLabel}.${request.freightPaisePerTonneKmOverride === undefined ? "" : " Scenario freight override applied; registry value is not used for this line."}`,
     );
   }
 
@@ -998,11 +1062,19 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
       shrinkageTonnes,
     },
     distance: {
-      method: "haversine_great_circle_estimated",
-      metres: distanceMetres,
-      kilometres: distanceMetres / METRES_PER_KILOMETRE,
-      earthRadiusMetres: HAVERSINE_EARTH_RADIUS_METRES,
-      note: "Estimated straight-line great-circle distance between validated market coordinates. No road-distance multiplier or routing service is applied.",
+      method: routing.source,
+      metres: routing.distanceMetres,
+      kilometres: routing.distanceMetres / METRES_PER_KILOMETRE,
+      ...(routing.source === ROUTE_SOURCE_GREAT_CIRCLE_FALLBACK
+        ? { earthRadiusMetres: HAVERSINE_EARTH_RADIUS_METRES }
+        : {}),
+      provider: routing.provider,
+      cacheKey: routing.cacheKey,
+      retrievedAt: routing.retrievedAt,
+      note:
+        routing.source === ROUTE_SOURCE_ROAD_NETWORK
+          ? `Road-network distance from ${routing.provider} (${routing.profile}); retrieved ${routing.retrievedAt}.`
+          : `Great-circle Haversine fallback distance between validated market coordinates; no road-distance multiplier or routing service is applied.`,
     },
     price: {
       observationId: observation.id,

@@ -39,12 +39,12 @@ const BASELINE = {
   priceSelection: { field: "modal" as const },
 };
 
-function expectRouteError(
+async function expectRouteError(
   run: () => unknown,
   code: string,
-): RouteEconomicsError {
+): Promise<RouteEconomicsError> {
   try {
-    run();
+    await run();
   } catch (error) {
     assert.ok(
       error instanceof RouteEconomicsError,
@@ -70,7 +70,7 @@ function roundRatio(
 }
 
 function storageLine(
-  result: ReturnType<typeof calculateScenario>,
+  result: Awaited<ReturnType<typeof calculateScenario>>,
 ) {
   return result.scenario.costLines.find(
     (line) => line.category === "storage",
@@ -78,7 +78,7 @@ function storageLine(
 }
 
 function computedBreakEvenPrice(
-  result: ReturnType<typeof calculateScenario>,
+  result: Awaited<ReturnType<typeof calculateScenario>>,
 ) {
   const breakEven = result.breakEven.destinationPrice;
   if (breakEven.status !== "computed") {
@@ -88,7 +88,7 @@ function computedBreakEvenPrice(
 }
 
 function computedBreakEvenFreight(
-  result: ReturnType<typeof calculateScenario>,
+  result: Awaited<ReturnType<typeof calculateScenario>>,
 ) {
   const breakEven = result.breakEven.freightRate;
   if (breakEven.status !== "computed") {
@@ -99,8 +99,8 @@ function computedBreakEvenFreight(
   return breakEven;
 }
 
-test("unchanged baseline scenario is a zero-delta scenario", () => {
-  const result = calculateScenario({ baseline: BASELINE });
+test("unchanged baseline scenario is a zero-delta scenario", async () => {
+  const result = await calculateScenario({ baseline: BASELINE });
 
   assert.deepEqual(result.baseline, result.scenario);
   assert.deepEqual(result.deltas, {
@@ -142,8 +142,8 @@ test("unchanged baseline scenario is a zero-delta scenario", () => {
   assert.equal(ScenarioResultSchema.safeParse(result).success, true);
 });
 
-test("higher destination price raises gross, commission, and net", () => {
-  const result = calculateScenario({
+test("higher destination price raises gross, commission, and net", async () => {
+  const result = await calculateScenario({
     baseline: BASELINE,
     overrides: { destinationPricePaisePerQtl: 220_000 },
   });
@@ -190,8 +190,8 @@ test("higher destination price raises gross, commission, and net", () => {
   );
 });
 
-test("lower destination price lowers gross, commission, and net", () => {
-  const result = calculateScenario({
+test("lower destination price lowers gross, commission, and net", async () => {
+  const result = await calculateScenario({
     baseline: BASELINE,
     overrides: { destinationPricePaisePerQtl: 200_000 },
   });
@@ -215,8 +215,8 @@ test("lower destination price lowers gross, commission, and net", () => {
   );
 });
 
-test("freight increases and decreases move seller costs inversely to net", () => {
-  const raised = calculateScenario({
+test("freight increases and decreases move seller costs inversely to net", async () => {
+  const raised = await calculateScenario({
     baseline: BASELINE,
     overrides: { freightPaisePerTonneKm: 400 },
   });
@@ -240,7 +240,7 @@ test("freight increases and decreases move seller costs inversely to net", () =>
   assert.match(raisedFreight.basis, /Scenario freight override applied/);
   assert.equal(computedBreakEvenFreight(raised).paisePerTonneKm, 378);
 
-  const lowered = calculateScenario({
+  const lowered = await calculateScenario({
     baseline: BASELINE,
     overrides: { freightPaisePerTonneKm: 300 },
   });
@@ -258,13 +258,13 @@ test("freight increases and decreases move seller costs inversely to net", () =>
   assert.equal(computedBreakEvenFreight(lowered).paisePerTonneKm, 378);
 });
 
-test("zero hold days removes baseline storage cost", () => {
-  const withStorage = calculateScenario({
+test("zero hold days removes baseline storage cost", async () => {
+  const withStorage = await calculateScenario({
     baseline: { ...BASELINE, storageDays: 30 },
   });
   assert.ok(storageLine(withStorage));
 
-  const result = calculateScenario({
+  const result = await calculateScenario({
     baseline: { ...BASELINE, storageDays: 30 },
     overrides: { storageDays: 0 },
   });
@@ -279,8 +279,8 @@ test("zero hold days removes baseline storage cost", () => {
   assert.equal(result.assumptions.storage, null);
 });
 
-test("positive hold days adds the registry storage model without inventing rates", () => {
-  const result = calculateScenario({
+test("positive hold days adds the registry storage model without inventing rates", async () => {
+  const result = await calculateScenario({
     baseline: BASELINE,
     overrides: { storageDays: 31 },
   });
@@ -306,10 +306,10 @@ test("positive hold days adds the registry storage model without inventing rates
   );
 });
 
-test("rejects unsupported shrinkage and missing storage days", () => {
-  const unsupported = expectRouteError(
-    () =>
-      calculateScenario({
+test("rejects unsupported shrinkage and missing storage days", async () => {
+  const unsupported = await expectRouteError(
+    async () =>
+      await calculateScenario({
         baseline: {
           ...BASELINE,
           storageDays: 10,
@@ -324,9 +324,9 @@ test("rejects unsupported shrinkage and missing storage days", () => {
     "Wheat",
   ]);
 
-  const missingDays = expectRouteError(
-    () =>
-      calculateScenario({
+  const missingDays = await expectRouteError(
+    async () =>
+      await calculateScenario({
         baseline: { ...BASELINE, applyStorageShrinkage: true },
       }),
     "SHRINKAGE_REQUIRES_STORAGE_DAYS",
@@ -334,9 +334,9 @@ test("rejects unsupported shrinkage and missing storage days", () => {
   assert.equal(missingDays.details.storageDays, null);
 });
 
-test("break-even destination price is the minimal integer price meeting the target", () => {
+test("break-even destination price is the minimal integer price meeting the target", async () => {
   const target = 20_396_497;
-  const result = calculateScenario({
+  const result = await calculateScenario({
     baseline: BASELINE,
     targetNetRealizationPaise: target,
   });
@@ -357,23 +357,23 @@ test("break-even destination price is the minimal integer price meeting the targ
   assert.equal(breakEven.roundingGapPaise, 64);
   assert.equal(breakEven.validated, true);
 
-  const applied = calculateRouteEconomics({
+  const applied = await calculateRouteEconomics({
     ...BASELINE,
     pricePaisePerQtlOverride: 215_209,
   });
   assert.equal(applied.netRealizationPaise, 20_396_561);
   assert.ok(applied.netRealizationPaise >= target);
 
-  const previous = calculateRouteEconomics({
+  const previous = await calculateRouteEconomics({
     ...BASELINE,
     pricePaisePerQtlOverride: 215_208,
   });
   assert.ok(previous.netRealizationPaise < target);
 });
 
-test("break-even freight is the maximal integer rate meeting the target", () => {
+test("break-even freight is the maximal integer rate meeting the target", async () => {
   const target = 19_900_000;
-  const result = calculateScenario({
+  const result = await calculateScenario({
     baseline: BASELINE,
     targetNetRealizationPaise: target,
   });
@@ -385,19 +385,19 @@ test("break-even freight is the maximal integer rate meeting the target", () => 
   assert.equal(breakEven.roundingGapPaise, 415);
   assert.equal(breakEven.validated, true);
 
-  const applied = calculateRouteEconomics({
+  const applied = await calculateRouteEconomics({
     ...BASELINE,
     freightPaisePerTonneKmOverride: 370,
   });
   assert.equal(applied.netRealizationPaise, 19_900_415);
 
-  const next = calculateRouteEconomics({
+  const next = await calculateRouteEconomics({
     ...BASELINE,
     freightPaisePerTonneKmOverride: 371,
   });
   assert.ok(next.netRealizationPaise < target);
 
-  const unreachable = calculateScenario({
+  const unreachable = await calculateScenario({
     baseline: BASELINE,
     targetNetRealizationPaise: 21_000_000,
   });
@@ -409,8 +409,8 @@ test("break-even freight is the maximal integer rate meeting the target", () => 
   });
 });
 
-test("keeps quantity and net unit conversions exact", () => {
-  const result = calculateScenario({
+test("keeps quantity and net unit conversions exact", async () => {
+  const result = await calculateScenario({
     baseline: BASELINE,
     overrides: {
       destinationPricePaisePerQtl: 220_000,
@@ -464,8 +464,8 @@ test("keeps quantity and net unit conversions exact", () => {
   assert.equal(breakEven.perKg.denominator, 100);
 });
 
-test("all scenario money is integer paise, never rendered as rupees", () => {
-  const result = calculateScenario({
+test("all scenario money is integer paise, never rendered as rupees", async () => {
+  const result = await calculateScenario({
     baseline: BASELINE,
     overrides: {
       destinationPricePaisePerQtl: 220_000,
@@ -504,7 +504,7 @@ test("all scenario money is integer paise, never rendered as rupees", () => {
   assert.ok(!JSON.stringify(result.breakEven).includes("₹"));
 });
 
-test("scenario results are deterministic and schema-valid", () => {
+test("scenario results are deterministic and schema-valid", async () => {
   const request = {
     baseline: BASELINE,
     overrides: {
@@ -515,44 +515,44 @@ test("scenario results are deterministic and schema-valid", () => {
     targetNetRealizationPaise: 20_000_000,
   };
 
-  const first = calculateScenario(request);
-  const second = calculateScenario(request);
+  const first = await calculateScenario(request);
+  const second = await calculateScenario(request);
   assert.deepEqual(first, second);
   assert.equal(ScenarioResultSchema.safeParse(first).success, true);
   assert.equal(ScenarioRequestSchema.safeParse(request).success, true);
 });
 
-test("rejects invalid values and unsupported inputs instead of clamping", () => {
-  assert.throws(
-    () => calculateScenario({ baseline: { ...BASELINE, quantityKg: -1 } }),
+test("rejects invalid values and unsupported inputs instead of clamping", async () => {
+  await assert.rejects(
+    async () => await calculateScenario({ baseline: { ...BASELINE, quantityKg: -1 } }),
     ZodError,
   );
-  assert.throws(
-    () => calculateScenario({ baseline: { ...BASELINE, quantityKg: 0 } }),
+  await assert.rejects(
+    async () => await calculateScenario({ baseline: { ...BASELINE, quantityKg: 0 } }),
     ZodError,
   );
-  assert.throws(
-    () => calculateScenario({ baseline: { ...BASELINE, storageDays: -1 } }),
+  await assert.rejects(
+    async () => await calculateScenario({ baseline: { ...BASELINE, storageDays: -1 } }),
     ZodError,
   );
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: { ...BASELINE, storageDays: MAX_STORAGE_DAYS + 1 },
       }),
     ZodError,
   );
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: BASELINE,
         overrides: { destinationPricePaisePerQtl: -1 },
       }),
     ZodError,
   );
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: BASELINE,
         overrides: {
           destinationPricePaisePerQtl:
@@ -561,25 +561,25 @@ test("rejects invalid values and unsupported inputs instead of clamping", () => 
       }),
     ZodError,
   );
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: BASELINE,
         overrides: { destinationPricePaisePerQtl: 1.5 },
       }),
     ZodError,
   );
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: BASELINE,
         overrides: { freightPaisePerTonneKm: -1 },
       }),
     ZodError,
   );
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: BASELINE,
         overrides: {
           freightPaisePerTonneKm:
@@ -588,9 +588,9 @@ test("rejects invalid values and unsupported inputs instead of clamping", () => 
       }),
     ZodError,
   );
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: BASELINE,
         targetNetRealizationPaise: -1,
       }),
@@ -610,18 +610,18 @@ test("rejects invalid values and unsupported inputs instead of clamping", () => 
     false,
   );
 
-  const unknownCommodity = expectRouteError(
-    () =>
-      calculateScenario({
+  const unknownCommodity = await expectRouteError(
+    async () =>
+      await calculateScenario({
         baseline: { ...BASELINE, commodityId: "cmd-not-real" },
       }),
     "UNKNOWN_COMMODITY",
   );
   assert.equal(unknownCommodity.details.commodityId, "cmd-not-real");
 
-  const unresolved = expectRouteError(
-    () =>
-      calculateScenario({
+  const unresolved = await expectRouteError(
+    async () =>
+      await calculateScenario({
         baseline: { ...BASELINE, destinationMarketId: GEVRAI },
       }),
     "UNRESOLVED_MARKET",
@@ -629,9 +629,9 @@ test("rejects invalid values and unsupported inputs instead of clamping", () => 
   assert.equal(unresolved.details.marketId, GEVRAI);
   assert.equal(unresolved.details.role, "destination");
 
-  const ambiguous = expectRouteError(
-    () =>
-      calculateScenario({
+  const ambiguous = await expectRouteError(
+    async () =>
+      await calculateScenario({
         baseline: {
           ...BASELINE,
           destinationMarketId: JAMKHED,
@@ -645,8 +645,8 @@ test("rejects invalid values and unsupported inputs instead of clamping", () => 
   assert.ok(Array.isArray(ambiguous.details.grades));
 });
 
-test("reconciles provenance and every assumption reference", () => {
-  const result = calculateScenario({ baseline: BASELINE });
+test("reconciles provenance and every assumption reference", async () => {
+  const result = await calculateScenario({ baseline: BASELINE });
   const snapshotSource = marketSnapshotJson.sources[0];
   assert.ok(snapshotSource);
 
@@ -734,8 +734,8 @@ test("reconciles provenance and every assumption reference", () => {
   }
 });
 
-test("conserves scenario arithmetic across price, freight, and storage overrides", () => {
-  const result = calculateScenario({
+test("conserves scenario arithmetic across price, freight, and storage overrides", async () => {
+  const result = await calculateScenario({
     baseline: BASELINE,
     overrides: {
       destinationPricePaisePerQtl: 220_000,

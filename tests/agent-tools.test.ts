@@ -63,23 +63,23 @@ test("agent tool registry exposes exactly the approved MandiPilot tools", () => 
   }
 });
 
-test("tool arguments are validated strictly", () => {
-  const oneDestination = executeAgentTool("compare_routes", {
+test("tool arguments are validated strictly", async () => {
+  const oneDestination = await executeAgentTool("compare_routes", {
     ...compareArgs([SINNER]),
   });
   assert.equal(oneDestination.ok, false);
 
-  const duplicate = executeAgentTool("compare_routes", {
+  const duplicate = await executeAgentTool("compare_routes", {
     ...compareArgs([SINNER, SINNER]),
   });
   assert.equal(duplicate.ok, false);
 
-  const extraProperty = executeAgentTool("get_assumptions", {
+  const extraProperty = await executeAgentTool("get_assumptions", {
     unknown: true,
   });
   assert.equal(extraProperty.ok, false);
 
-  const badPrice = executeAgentTool("run_scenario", {
+  const badPrice = await executeAgentTool("run_scenario", {
     originMarketId: NASIK,
     destinationMarketId: SINNER,
     commodityId: ONION_RED,
@@ -89,8 +89,8 @@ test("tool arguments are validated strictly", () => {
   assert.equal(badPrice.ok, false);
 });
 
-test("unknown tool names cannot execute application functions", () => {
-  const execution = executeAgentTool("delete_snapshot", {});
+test("unknown tool names cannot execute application functions", async () => {
+  const execution = await executeAgentTool("delete_snapshot", {});
   assert.equal(execution.ok, false);
   const parsed = parseOutput(execution);
   assert.equal(parsed.status, "error");
@@ -99,8 +99,8 @@ test("unknown tool names cannot execute application functions", () => {
   assert.equal(execution.display?.code, "UNKNOWN_TOOL");
 });
 
-test("search_markets returns only validated observations", () => {
-  const execution = executeAgentTool("search_markets", {
+test("search_markets returns only validated observations", async () => {
+  const execution = await executeAgentTool("search_markets", {
     commodityId: ONION_RED,
     state: "Maharashtra",
     limit: 5,
@@ -121,8 +121,8 @@ test("search_markets returns only validated observations", () => {
   }
 });
 
-test("search_markets returns unavailable data without inventing rows", () => {
-  const execution = executeAgentTool("search_markets", {
+test("search_markets returns unavailable data without inventing rows", async () => {
+  const execution = await executeAgentTool("search_markets", {
     commodityId: "cmd-not-real",
   });
   assert.equal(execution.ok, true);
@@ -131,7 +131,7 @@ test("search_markets returns unavailable data without inventing rows", () => {
   assert.equal(parsed.code, "COMMODITY_NOT_FOUND");
 });
 
-test("calculate_route returns the existing deterministic route result", () => {
+test("calculate_route returns the existing deterministic route result", async () => {
   const args = {
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
@@ -139,16 +139,16 @@ test("calculate_route returns the existing deterministic route result", () => {
     quantityKg: 10_000,
     priceSelection: { field: "modal" as const, grade: "Local" },
   };
-  const execution = executeAgentTool("calculate_route", args);
+  const execution = await executeAgentTool("calculate_route", args);
   assert.equal(execution.ok, true);
   const parsed = parseOutput(execution);
-  const expected = calculateRouteEconomics(args);
+  const expected = await calculateRouteEconomics(args);
   assert.equal(parsed.status, "available");
   assert.deepEqual(parsed.route, expected);
 });
 
-test("calculate_route reports unavailable instead of estimating", () => {
-  const execution = executeAgentTool("calculate_route", {
+test("calculate_route reports unavailable instead of estimating", async () => {
+  const execution = await executeAgentTool("calculate_route", {
     originMarketId: NASIK,
     destinationMarketId: "mkt-not-real",
     commodityId: ONION_RED,
@@ -159,14 +159,14 @@ test("calculate_route reports unavailable instead of estimating", () => {
   assert.equal(parsed.code, "UNKNOWN_MARKET");
 });
 
-test("compare_routes uses the deterministic engine and ranking", () => {
-  const execution = executeAgentTool(
+test("compare_routes uses the deterministic engine and ranking", async () => {
+  const execution = await executeAgentTool(
     "compare_routes",
     compareArgs([SINNER, LASALGAON]),
   );
   assert.equal(execution.ok, true);
   const parsed = parseOutput(execution);
-  const expected = compareRouteDestinations({
+  const expected = await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,
@@ -195,7 +195,7 @@ test("compare_routes uses the deterministic engine and ranking", () => {
 
 test("compare_routes produces the same Decision Artifact as the direct API flow", async () => {
   const args = compareArgs([LASALGAON, SINNER]);
-  const execution = executeAgentTool("compare_routes", args);
+  const execution = await executeAgentTool("compare_routes", args);
   assert.equal(execution.ok, true);
   const agentParsed = parseOutput(execution);
 
@@ -229,7 +229,7 @@ test("compare_routes produces the same Decision Artifact as the direct API flow"
   );
 });
 
-test("run_scenario returns the existing deterministic scenario result", () => {
+test("run_scenario returns the existing deterministic scenario result", async () => {
   const args = {
     originMarketId: NASIK,
     destinationMarketId: SINNER,
@@ -240,11 +240,11 @@ test("run_scenario returns the existing deterministic scenario result", () => {
     storageDays: 30,
     priceSelection: { field: "modal" as const, grade: "Local" },
   };
-  const execution = executeAgentTool("run_scenario", args);
+  const execution = await executeAgentTool("run_scenario", args);
   assert.equal(execution.ok, true);
   const parsed = parseOutput(execution);
 
-  const expected = calculateScenario({
+  const expected = await calculateScenario({
     baseline: {
       originMarketId: NASIK,
       destinationMarketId: SINNER,
@@ -264,8 +264,8 @@ test("run_scenario returns the existing deterministic scenario result", () => {
   assert.deepEqual(parsed.breakEven, expected.breakEven);
 });
 
-test("get_assumptions returns the versioned registry", () => {
-  const execution = executeAgentTool("get_assumptions", {});
+test("get_assumptions returns the versioned registry", async () => {
+  const execution = await executeAgentTool("get_assumptions", {});
   assert.equal(execution.ok, true);
   const parsed = parseOutput(execution);
   const assumptions = parsed.assumptions as Array<Record<string, unknown>>;
@@ -285,8 +285,8 @@ test("get_assumptions returns the versioned registry", () => {
   assert.equal(supervision.value, 5);
 });
 
-test("get_provenance matches existing deterministic provenance structures", () => {
-  const execution = executeAgentTool("get_provenance", {});
+test("get_provenance matches existing deterministic provenance structures", async () => {
+  const execution = await executeAgentTool("get_provenance", {});
   assert.equal(execution.ok, true);
   const parsed = parseOutput(execution);
 
@@ -312,8 +312,8 @@ test("get_provenance matches existing deterministic provenance structures", () =
   assert.equal(marketLocations.runtimeGeocoding, false);
 });
 
-test("JAMKHED RED_GRAM tool outputs preserve FAQ and NON_FAQ rows", () => {
-  const execution = executeAgentTool("search_markets", {
+test("JAMKHED RED_GRAM tool outputs preserve FAQ and NON_FAQ rows", async () => {
+  const execution = await executeAgentTool("search_markets", {
     query: "Jamkhed",
     commodityId: RED_GRAM,
     grade: undefined,
@@ -329,8 +329,8 @@ test("JAMKHED RED_GRAM tool outputs preserve FAQ and NON_FAQ rows", () => {
   assert.ok(grades.includes("Non-FAQ"));
 });
 
-test("snapshot provenance remains the existing locked hash", () => {
-  const execution = executeAgentTool("get_provenance", {});
+test("snapshot provenance remains the existing locked hash", async () => {
+  const execution = await executeAgentTool("get_provenance", {});
   const parsed = parseOutput(execution);
   const snapshot = parsed.snapshot as Record<string, unknown>;
   assert.equal(snapshot.sha256, SNAPSHOT_HASH);

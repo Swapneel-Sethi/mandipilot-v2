@@ -73,8 +73,8 @@ function multiGradeJamkhedRedGram() {
   return { jamkhed, redGram, grades };
 }
 
-function artifact() {
-  const comparison = compareRouteDestinations({
+async function artifact() {
+  const comparison = await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,
@@ -512,7 +512,7 @@ test("cross layer: sources API, repository, locations, and artifact agree", asyn
   const response = await sourcesResponse();
   const metadata = marketRepository.getSnapshotMetadata();
   const registry = parseMarketLocationRegistry(marketLocationsJson);
-  const decisionArtifact = artifact();
+  const decisionArtifact = await artifact();
 
   assert.equal(
     response.snapshot.sha256,

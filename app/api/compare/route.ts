@@ -390,7 +390,7 @@ export async function POST(request: Request): Promise<Response> {
     let comparison: ComparisonResult;
     try {
       assertReferencesExist(comparisonRequest);
-      comparison = compareRouteDestinations(comparisonRequest);
+      comparison = await compareRouteDestinations(comparisonRequest);
     } catch (error) {
       if (error instanceof RouteEconomicsError) {
         const mapped = mapRouteError(error);

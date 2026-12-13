@@ -55,8 +55,8 @@ const REPORT_SOURCE = stripComments(
   ),
 );
 
-function comparison() {
-  return compareRouteDestinations({
+async function comparison() {
+  return await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,
@@ -65,9 +65,9 @@ function comparison() {
   });
 }
 
-function artifact(): DecisionArtifact {
+async function artifact(): Promise<DecisionArtifact> {
   return createDecisionArtifact({
-    comparison: comparison(),
+    comparison: await comparison(),
     createdAt: marketRepository.getSnapshotMetadata().capturedAt,
   });
 }
@@ -117,8 +117,8 @@ async function verifiedScenario(
 // Cost composition
 // ---------------------------------------------------------------------------
 
-test("cost composition gross is displayed from the artifact", () => {
-  const route = recommendedRoute(artifact());
+test("cost composition gross is displayed from the artifact", async () => {
+  const route = recommendedRoute(await artifact());
   assert.match(
     COST_SOURCE,
     /formatPaiseAsRupees\(route\.grossSaleValuePaise\)/,
@@ -130,8 +130,8 @@ test("cost composition gross is displayed from the artifact", () => {
   );
 });
 
-test("cost composition seller cost lines are displayed from the artifact", () => {
-  const route = recommendedRoute(artifact());
+test("cost composition seller cost lines are displayed from the artifact", async () => {
+  const route = recommendedRoute(await artifact());
   const sellerLines = route.costLines.filter(
     (line) => line.deductedFromSellerNet,
   );
@@ -147,8 +147,8 @@ test("cost composition seller cost lines are displayed from the artifact", () =>
   );
 });
 
-test("cost composition buyer cost lines are displayed from the artifact", () => {
-  const route = recommendedRoute(artifact());
+test("cost composition buyer cost lines are displayed from the artifact", async () => {
+  const route = recommendedRoute(await artifact());
   const buyerLines = route.costLines.filter(
     (line) => !line.deductedFromSellerNet,
   );
@@ -160,8 +160,8 @@ test("cost composition buyer cost lines are displayed from the artifact", () => 
   );
 });
 
-test("cost composition net realization is displayed from the artifact", () => {
-  const route = recommendedRoute(artifact());
+test("cost composition net realization is displayed from the artifact", async () => {
+  const route = recommendedRoute(await artifact());
   assert.match(
     COST_SOURCE,
     /formatPaiseAsRupees\(route\.netRealizationPaise\)/,
@@ -212,8 +212,8 @@ test("buyer borne lines are visibly excluded from seller net", () => {
   );
 });
 
-test("assumption scope is rendered from the artifact", () => {
-  const route = recommendedRoute(artifact());
+test("assumption scope is rendered from the artifact", async () => {
+  const route = recommendedRoute(await artifact());
   assert.ok(route.assumptions.used.length > 0);
   assert.match(
     COST_SOURCE,
@@ -283,8 +283,8 @@ test("cost bar has an accessible text equivalent", () => {
 // Scenario lab contract and baseline
 // ---------------------------------------------------------------------------
 
-test("scenario baseline values come from the verified artifact", () => {
-  const base = artifact();
+test("scenario baseline values come from the verified artifact", async () => {
+  const base = await artifact();
   const route = recommendedRoute(base);
 
   assert.match(
@@ -311,7 +311,7 @@ test("scenario baseline values come from the verified artifact", () => {
 });
 
 test("destination price override submission is accepted by the existing API", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, {
     destinationPricePaisePerQtl: 220_000,
   });
@@ -322,7 +322,7 @@ test("destination price override submission is accepted by the existing API", as
 });
 
 test("freight override submission is accepted by the existing API", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, {
     freightPaisePerTonneKm: 400,
   });
@@ -333,7 +333,7 @@ test("freight override submission is accepted by the existing API", async () => 
 });
 
 test("hold/storage days override submission is accepted by the existing API", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, {
     storageDays: 30,
   });
@@ -344,7 +344,7 @@ test("hold/storage days override submission is accepted by the existing API", as
 });
 
 test("combined overrides submission is accepted by the existing API", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, {
     destinationPricePaisePerQtl: 220_000,
     freightPaisePerTonneKm: 400,
@@ -373,7 +373,7 @@ test("scenario rupee input is converted to integer paise", () => {
 });
 
 test("scenario response is verified through the existing response schema", async () => {
-  const base = artifact();
+  const base = await artifact();
   const response = await runScenarioApi(base, {
     destinationPricePaisePerQtl: 220_000,
   });
@@ -388,7 +388,7 @@ test("scenario response is verified through the existing response schema", async
 });
 
 test("malformed scenario response is rejected", async () => {
-  const base = artifact();
+  const base = await artifact();
   const outcome = await verifyScenarioResponse({
     response: { malformed: true },
     baselineArtifact: base,
@@ -403,7 +403,7 @@ test("malformed scenario response is rejected", async () => {
 });
 
 test("baseline artifact stays unchanged after scenario submission", async () => {
-  const base = artifact();
+  const base = await artifact();
   const beforeJson = JSON.stringify(base);
 
   const response = await runScenarioApi(base, {
@@ -416,20 +416,20 @@ test("baseline artifact stays unchanged after scenario submission", async () => 
   const afterJson = JSON.stringify(base);
   assert.equal(afterJson, beforeJson);
   assert.equal(base.decisionId, createDecisionArtifact({
-    comparison: comparison(),
+    comparison: await comparison(),
     createdAt: base.metadata.createdAt,
   }).decisionId);
 });
 
 test("baseline decision ID stays unchanged after scenario submission", async () => {
-  const base = artifact();
+  const base = await artifact();
   const beforeId = base.decisionId;
   await runScenarioApi(base, { storageDays: 30 });
   assert.equal(base.decisionId, beforeId);
 });
 
 test("baseline artifact verifier remains valid after scenario submission", async () => {
-  const base = artifact();
+  const base = await artifact();
   await runScenarioApi(base, { storageDays: 30 });
   assert.equal(verifyDecisionArtifact(base).passed, true);
 });
@@ -443,7 +443,7 @@ test("positive and negative delta rendering is text-labelled, not color-only", (
 });
 
 test("scenario result renders positive and negative delta values", async () => {
-  const base = artifact();
+  const base = await artifact();
   const increase = await verifiedScenario(base, {
     freightPaisePerTonneKm: 0,
   });
@@ -456,7 +456,7 @@ test("scenario result renders positive and negative delta values", async () => {
 });
 
 test("break-even destination price is rendered from the engine result", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, {
     destinationPricePaisePerQtl: 220_000,
   });
@@ -468,7 +468,7 @@ test("break-even destination price is rendered from the engine result", async ()
 });
 
 test("break-even freight is rendered from the engine result", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, {});
   assert.equal(result.breakEven.freightRate.status, "computed");
   assert.match(
@@ -485,7 +485,7 @@ test("unavailable break-even is rendered without inventing zero", async () => {
     quantityKg: 10_000,
     priceSelection: { field: "modal" as const, grade: "Local" },
   };
-  const result = calculateScenario({
+  const result = await calculateScenario({
     baseline: baselineRequest,
     overrides: {},
     targetNetRealizationPaise: Number.MAX_SAFE_INTEGER,
@@ -498,7 +498,7 @@ test("unavailable break-even is rendered without inventing zero", async () => {
 });
 
 test("zero storage sentinel warning is rendered from the engine warning", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, { storageDays: 30 });
   const warning = result.warnings.structured.find(
     (item) => item.code === "zero_storage_sentinel",
@@ -512,10 +512,10 @@ test("zero storage sentinel warning is rendered from the engine warning", async 
   assert.match(SCENARIO_SOURCE, /Engine warning:/);
 });
 
-test("unsupported storage combination is handled explicitly", () => {
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("unsupported storage combination is handled explicitly", async () => {
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: LASALGAON,
         commodityId: ONION_RED,
@@ -538,10 +538,10 @@ test("unsupported storage combination is handled explicitly", () => {
   );
 });
 
-test("missing storage days with shrinkage is handled explicitly", () => {
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("missing storage days with shrinkage is handled explicitly", async () => {
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: LASALGAON,
         commodityId: ONION_RED,
@@ -569,7 +569,7 @@ test("stale snapshot failure is handled explicitly", () => {
 });
 
 test("scenario API failure state is explicit", async () => {
-  const base = artifact();
+  const base = await artifact();
   const response = await runScenarioApi(base, {
     destinationPricePaisePerQtl: 220_000,
   });
@@ -586,7 +586,7 @@ test("scenario API failure state is explicit", async () => {
 });
 
 test("invalid or tampered baseline artifact is handled explicitly", async () => {
-  const base = artifact();
+  const base = await artifact();
   const tampered = structuredClone(base);
   tampered.recommendation.destinationMarketName = "Tampered destination";
   const response = await runScenarioApi(tampered, {
@@ -607,7 +607,7 @@ test("invalid or tampered baseline artifact is handled explicitly", async () => 
 // ---------------------------------------------------------------------------
 
 test("scenario provenance preserves snapshot source and price evidence", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, {
     destinationPricePaisePerQtl: 220_000,
   });
@@ -636,7 +636,7 @@ test("scenario provenance preserves snapshot source and price evidence", async (
 });
 
 test("scenario provenance preserves rounding policies", async () => {
-  const base = artifact();
+  const base = await artifact();
   const result = await verifiedScenario(base, { storageDays: 30 });
 
   assert.equal(result.deltas.rounding, SCENARIO_ROUNDING);
@@ -689,7 +689,7 @@ test("scenario lab duplicates no route or scenario formulas", () => {
 });
 
 test("repeated scenario responses are deterministic", async () => {
-  const base = artifact();
+  const base = await artifact();
   const first = await verifiedScenario(base, {
     destinationPricePaisePerQtl: 220_000,
     freightPaisePerTonneKm: 400,
@@ -730,7 +730,7 @@ test("placeholder scenario is no longer rendered by the decision report", () => 
 // ---------------------------------------------------------------------------
 
 test("golden path: verified artifact to verified scenario response and stable baseline", async () => {
-  const base = artifact();
+  const base = await artifact();
   const beforeJson = JSON.stringify(base);
 
   const response = await runScenarioApi(base, { storageDays: 30 });

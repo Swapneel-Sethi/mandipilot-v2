@@ -36,12 +36,12 @@ function cloneResult(result: ComparisonResult): ComparisonResult {
   return structuredClone(result);
 }
 
-function expectRouteError(
+async function expectRouteError(
   run: () => unknown,
   code: string,
-): RouteEconomicsError {
+): Promise<RouteEconomicsError> {
   try {
-    run();
+    await run();
   } catch (error) {
     assert.ok(
       error instanceof RouteEconomicsError,
@@ -53,8 +53,8 @@ function expectRouteError(
   assert.fail(`Expected route error ${code}`);
 }
 
-test("ranks four candidates by seller net realization, not headline price", () => {
-  const result = compareRouteDestinations(demoRequest());
+test("ranks four candidates by seller net realization, not headline price", async () => {
+  const result = await compareRouteDestinations(demoRequest());
 
   assert.equal(result.engineVersion, "1.0.0");
   assert.equal(result.objective, "maximize_seller_net_realization");
@@ -126,22 +126,22 @@ test("ranks four candidates by seller net realization, not headline price", () =
   assert.equal(verifyDecisionEvidence(result).passed, true);
 });
 
-test("enforces the two candidate minimum and four candidate maximum", () => {
-  const two = compareRouteDestinations({
+test("enforces the two candidate minimum and four candidate maximum", async () => {
+  const two = await compareRouteDestinations({
     ...demoRequest(),
     destinationMarketIds: [LASALGAON, SINNER],
   });
   assert.equal(two.candidates.length, 2);
   assert.equal(two.verification.passed, true);
 
-  assert.throws(() =>
-    compareRouteDestinations({
+  await assert.rejects(async () =>
+    await compareRouteDestinations({
       ...demoRequest(),
       destinationMarketIds: [LASALGAON],
     }),
   );
-  assert.throws(() =>
-    compareRouteDestinations({
+  await assert.rejects(async () =>
+    await compareRouteDestinations({
       ...demoRequest(),
       destinationMarketIds: [
         LASALGAON,
@@ -152,8 +152,8 @@ test("enforces the two candidate minimum and four candidate maximum", () => {
       ],
     }),
   );
-  assert.throws(() =>
-    compareRouteDestinations({
+  await assert.rejects(async () =>
+    await compareRouteDestinations({
       ...demoRequest(),
       destinationMarketIds: [LASALGAON, LASALGAON],
     }),
@@ -216,8 +216,8 @@ test("tie breakers are deterministic for equal net realization", () => {
   assert.equal(equalNet.length, 2);
 });
 
-test("grades evidence from observable route facts", () => {
-  const implicit = compareRouteDestinations(demoRequest());
+test("grades evidence from observable route facts", async () => {
+  const implicit = await compareRouteDestinations(demoRequest());
   for (const candidate of implicit.candidates) {
     assert.equal(candidate.evidence.level, "low");
     assert.ok(
@@ -243,7 +243,7 @@ test("grades evidence from observable route facts", () => {
     );
   }
 
-  const explicit = compareRouteDestinations({
+  const explicit = await compareRouteDestinations({
     ...demoRequest(),
     destinationMarketIds: [LASALGAON, SINNER],
     priceSelection: { field: "modal", grade: "Local" },
@@ -258,10 +258,10 @@ test("grades evidence from observable route facts", () => {
   }
 });
 
-test("rejects unresolved destination markets", () => {
-  const error = expectRouteError(
-    () =>
-      compareRouteDestinations({
+test("rejects unresolved destination markets", async () => {
+  const error = await expectRouteError(
+    async () =>
+      await compareRouteDestinations({
         ...demoRequest(),
         destinationMarketIds: [LASALGAON, GEVRAI],
       }),
@@ -272,10 +272,10 @@ test("rejects unresolved destination markets", () => {
   assert.equal(error.details.role, "destination");
 });
 
-test("rejects ambiguous multi-grade prices unless explicitly selected", () => {
-  expectRouteError(
-    () =>
-      compareRouteDestinations({
+test("rejects ambiguous multi-grade prices unless explicitly selected", async () => {
+  await expectRouteError(
+    async () =>
+      await compareRouteDestinations({
         originMarketId: NASHIK,
         commodityId: RED_GRAM,
         quantityKg: 5_000,
@@ -284,7 +284,7 @@ test("rejects ambiguous multi-grade prices unless explicitly selected", () => {
     "PRICE_SELECTION_AMBIGUOUS",
   );
 
-  const selected = compareRouteDestinations({
+  const selected = await compareRouteDestinations({
     originMarketId: NASHIK,
     commodityId: RED_GRAM,
     quantityKg: 5_000,
@@ -307,8 +307,8 @@ test("rejects ambiguous multi-grade prices unless explicitly selected", () => {
   assert.ok(verification.failedCheckIds.includes("price_selection_ambiguity"));
 });
 
-test("detects an invalid recommendation", () => {
-  const result = cloneResult(compareRouteDestinations(demoRequest()));
+test("detects an invalid recommendation", async () => {
+  const result = cloneResult(await compareRouteDestinations(demoRequest()));
   const second = result.candidates[1];
   assert.ok(second);
   result.recommendedDestinationMarketId = second.route.destination.id;
@@ -320,8 +320,8 @@ test("detects an invalid recommendation", () => {
   assert.ok(verification.failedCheckIds.includes("recommendation_rationale"));
 });
 
-test("detects coordinate provenance failures", () => {
-  const result = cloneResult(compareRouteDestinations(demoRequest()));
+test("detects coordinate provenance failures", async () => {
+  const result = cloneResult(await compareRouteDestinations(demoRequest()));
   const candidate = result.candidates[0];
   assert.ok(candidate);
   candidate.route.destination.coordinateSourceUrl =
@@ -332,8 +332,8 @@ test("detects coordinate provenance failures", () => {
   assert.ok(verification.failedCheckIds.includes("coordinate_provenance"));
 });
 
-test("detects snapshot provenance failures", () => {
-  const result = cloneResult(compareRouteDestinations(demoRequest()));
+test("detects snapshot provenance failures", async () => {
+  const result = cloneResult(await compareRouteDestinations(demoRequest()));
   result.provenance.snapshot.sha256 = "0".repeat(64);
 
   const verification = verifyDecisionEvidence(result);
@@ -341,8 +341,8 @@ test("detects snapshot provenance failures", () => {
   assert.ok(verification.failedCheckIds.includes("snapshot_provenance"));
 });
 
-test("detects arithmetic invariant failures", () => {
-  const result = cloneResult(compareRouteDestinations(demoRequest()));
+test("detects arithmetic invariant failures", async () => {
+  const result = cloneResult(await compareRouteDestinations(demoRequest()));
   const candidate = result.candidates[0];
   assert.ok(candidate);
   candidate.route.netRealizationPaise += 1;
@@ -353,8 +353,8 @@ test("detects arithmetic invariant failures", () => {
   assert.ok(verification.failedCheckIds.includes("recommendation_rationale"));
 });
 
-test("validates every price against the validated snapshot", () => {
-  const result = cloneResult(compareRouteDestinations(demoRequest()));
+test("validates every price against the validated snapshot", async () => {
+  const result = cloneResult(await compareRouteDestinations(demoRequest()));
   const candidate = result.candidates[0];
   assert.ok(candidate);
   candidate.route.price.observationId = "obs-00000000000000000000";
@@ -364,8 +364,8 @@ test("validates every price against the validated snapshot", () => {
   assert.ok(verification.failedCheckIds.includes("snapshot_price_evidence"));
 });
 
-test("rejects recommendation numeric claims unsupported by route facts", () => {
-  const result = cloneResult(compareRouteDestinations(demoRequest()));
+test("rejects recommendation numeric claims unsupported by route facts", async () => {
+  const result = cloneResult(await compareRouteDestinations(demoRequest()));
   result.recommendation.netRealizationPaise += 1;
 
   const verification = verifyDecisionEvidence(result);
@@ -381,9 +381,9 @@ test("rejects structurally invalid comparison payloads", () => {
   assert.ok(verification.checks[0]?.failureReason);
 });
 
-test("produces deterministic, repeatable comparisons", () => {
-  const first = compareRouteDestinations(demoRequest());
-  const second = compareRouteDestinations(demoRequest());
+test("produces deterministic, repeatable comparisons", async () => {
+  const first = await compareRouteDestinations(demoRequest());
+  const second = await compareRouteDestinations(demoRequest());
   assert.deepEqual(first, second);
 
   const rerun = verifyDecisionEvidence(first);

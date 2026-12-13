@@ -59,8 +59,8 @@ const GOLDEN_NET_PER_KG_PAISE = 1_990;
 const GOLDEN_NET_PER_QUINTAL_PAISE = 198_965;
 const GOLDEN_NET_PER_TONNE_PAISE = 1_989_650;
 
-function goldenRoute(): RouteResult {
-  return calculateRouteEconomics({
+async function goldenRoute(): Promise<RouteResult> {
+  return await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
@@ -85,9 +85,9 @@ function paiseToRupees(paise: number, decimals = 2): string {
 // Route economics: unit conversion boundaries
 // ---------------------------------------------------------------------------
 
-test("kg to quintal and tonne conversions stay exact", () => {
+test("kg to quintal and tonne conversions stay exact", async () => {
   for (const kg of [1, 100, 1_000, 10_000, 123_456]) {
-    const route = calculateRouteEconomics({
+    const route = await calculateRouteEconomics({
       originMarketId: NASIK,
       destinationMarketId: LASALGAON,
       commodityId: ONION_RED,
@@ -113,8 +113,8 @@ test("kg to quintal and tonne conversions stay exact", () => {
   }
 });
 
-test("conversion constants match their declared authority units", () => {
-  const route = goldenRoute();
+test("conversion constants match their declared authority units", async () => {
+  const route = await goldenRoute();
   const { conversions } = route;
 
   assert.equal(conversions.kilogramsPerQuintal, 100);
@@ -125,8 +125,8 @@ test("conversion constants match their declared authority units", () => {
   assert.equal(route.currency, "INR");
 });
 
-test("tonne kilometre freight conversion uses the registry rate", () => {
-  const route = goldenRoute();
+test("tonne kilometre freight conversion uses the registry rate", async () => {
+  const route = await goldenRoute();
   const freight = getAssumption("road-freight-national-benchmark");
   const line = route.costLines.find(
     (item) => item.assumptionId === "road-freight-national-benchmark",
@@ -147,8 +147,8 @@ test("tonne kilometre freight conversion uses the registry rate", () => {
   assert.match(line.basis, /10000 kg \/ 1000 kg per tonne/);
 });
 
-test("quintal based labour and handling charges scale with quantity", () => {
-  const route = goldenRoute();
+test("quintal based labour and handling charges scale with quantity", async () => {
+  const route = await goldenRoute();
 
   const quintalRates: Array<[string, number]> = [
     ["loading-hamali-lasalgaon", 340],
@@ -171,8 +171,8 @@ test("quintal based labour and handling charges scale with quantity", () => {
   }
 });
 
-test("basis point percentages apply to sale value with documented basis", () => {
-  const route = goldenRoute();
+test("basis point percentages apply to sale value with documented basis", async () => {
+  const route = await goldenRoute();
 
   const commission = getAssumption("commission-adati-maharashtra");
   const marketFee = getAssumption("market-fee-maharashtra-apmc");
@@ -214,8 +214,8 @@ test("basis point percentages apply to sale value with documented basis", () => 
   assert.equal(supervisionLine.amountPaise, expectedSupervision);
 });
 
-test("paise to rupee display divides by one hundred, never treating paise as rupees", () => {
-  const route = goldenRoute();
+test("paise to rupee display divides by one hundred, never treating paise as rupees", async () => {
+  const route = await goldenRoute();
 
   assert.equal(route.netPerKg.roundedPaise, 1_990);
   assert.equal(paiseToRupees(route.netPerKg.roundedPaise), "19.90");
@@ -224,8 +224,8 @@ test("paise to rupee display divides by one hundred, never treating paise as rup
   assert.equal(paiseToRupees(route.netPerTonne.roundedPaise), "19896.50");
 });
 
-test("exact rupee strings reconcile to integer paise within one paise", () => {
-  const route = goldenRoute();
+test("exact rupee strings reconcile to integer paise within one paise", async () => {
+  const route = await goldenRoute();
 
   for (const [label, rate] of [
     ["netPerKg", route.netPerKg],
@@ -245,8 +245,8 @@ test("exact rupee strings reconcile to integer paise within one paise", () => {
   }
 });
 
-test("regression: 1990 paise per kg must serialize as 19.90 rupees, never 1990", () => {
-  const route = goldenRoute();
+test("regression: 1990 paise per kg must serialize as 19.90 rupees, never 1990", async () => {
+  const route = await goldenRoute();
   const perKg = route.netPerKg;
 
   // Paise authority value stays untouched.
@@ -281,9 +281,9 @@ test("regression: 1990 paise per kg must serialize as 19.90 rupees, never 1990",
 // Route economics: aggregation, exclusion, conservation
 // ---------------------------------------------------------------------------
 
-test("gross sale value equals price times kilograms divided by one hundred", () => {
+test("gross sale value equals price times kilograms divided by one hundred", async () => {
   for (const kg of [1, 100, 1_000, 10_000, 250_000]) {
-    const route = calculateRouteEconomics({
+    const route = await calculateRouteEconomics({
       originMarketId: NASIK,
       destinationMarketId: LASALGAON,
       commodityId: ONION_RED,
@@ -296,8 +296,8 @@ test("gross sale value equals price times kilograms divided by one hundred", () 
   }
 });
 
-test("seller borne aggregation and buyer borne exclusion are exact", () => {
-  const route = goldenRoute();
+test("seller borne aggregation and buyer borne exclusion are exact", async () => {
+  const route = await goldenRoute();
 
   const sellerLines = route.costLines.filter(
     (line) => line.deductedFromSellerNet,
@@ -334,13 +334,13 @@ test("seller borne aggregation and buyer borne exclusion are exact", () => {
   assert.equal(commission.deductedFromSellerNet, true);
 });
 
-test("cross layer invariant: gross minus seller borne equals seller net", () => {
+test("cross layer invariant: gross minus seller borne equals seller net", async () => {
   const quantities = [1, 100, 1_000, 10_000, 50_000];
   const destinations = [LASALGAON, SINNER, YEOLA];
 
   for (const destinationMarketId of destinations) {
     for (const quantityKg of quantities) {
-      const route = calculateRouteEconomics({
+      const route = await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId,
         commodityId: ONION_RED,
@@ -356,8 +356,8 @@ test("cross layer invariant: gross minus seller borne equals seller net", () => 
   }
 });
 
-test("cross layer invariant: buyer borne costs never enter seller net", () => {
-  const route = goldenRoute();
+test("cross layer invariant: buyer borne costs never enter seller net", async () => {
+  const route = await goldenRoute();
   const buyerTotal = route.costLines
     .filter((line) => !line.deductedFromSellerNet)
     .reduce((total, line) => total + line.amountPaise, 0);
@@ -388,9 +388,9 @@ test("cross layer invariant: buyer borne costs never enter seller net", () => {
   );
 });
 
-test("net per kg reconciles within the integer rounding policy", () => {
+test("net per kg reconciles within the integer rounding policy", async () => {
   for (const quantityKg of [1, 7, 100, 1_000, 10_000, 33_333]) {
-    const route = calculateRouteEconomics({
+    const route = await calculateRouteEconomics({
       originMarketId: NASIK,
       destinationMarketId: LASALGAON,
       commodityId: ONION_RED,
@@ -414,9 +414,9 @@ test("net per kg reconciles within the integer rounding policy", () => {
   }
 });
 
-test("net per quintal and tonne reconcile within the rounding policy", () => {
+test("net per quintal and tonne reconcile within the rounding policy", async () => {
   for (const quantityKg of [100, 1_000, 10_000]) {
-    const route = calculateRouteEconomics({
+    const route = await calculateRouteEconomics({
       originMarketId: NASIK,
       destinationMarketId: LASALGAON,
       commodityId: ONION_RED,
@@ -445,8 +445,8 @@ test("net per quintal and tonne reconcile within the rounding policy", () => {
   }
 });
 
-test("all monetary fields carry explicit paise authority", () => {
-  const route = goldenRoute();
+test("all monetary fields carry explicit paise authority", async () => {
+  const route = await goldenRoute();
 
   assert.equal(route.moneyUnit, "paise");
   assert.equal(route.currency, "INR");
@@ -463,7 +463,7 @@ test("all monetary fields carry explicit paise authority", () => {
   }
 });
 
-test("integer paise arithmetic remains exact without floating point authority", () => {
+test("integer paise arithmetic remains exact without floating point authority", async () => {
   const quantityKg = GOLDEN_QUANTITY_KG;
   const gross =
     (BigInt(GOLDEN_PRICE_PAISE) * BigInt(quantityKg)) / BigInt(100);
@@ -474,7 +474,7 @@ test("integer paise arithmetic remains exact without floating point authority", 
     (gross * BigInt(getAssumption("market-fee-maharashtra-apmc").value)) /
     BigInt(10_000);
 
-  const route = goldenRoute();
+  const route = await goldenRoute();
 
   assert.equal(Number(gross), route.grossSaleValuePaise);
   assert.equal(Number(commission), 840_000);
@@ -491,10 +491,10 @@ test("integer paise arithmetic remains exact without floating point authority", 
   }
 });
 
-test("distance invariant uses the documented Haversine earth radius", () => {
-  const route = goldenRoute();
+test("distance invariant uses the documented Haversine earth radius", async () => {
+  const route = await goldenRoute();
 
-  assert.equal(route.distance.method, "haversine_great_circle_estimated");
+  assert.equal(route.distance.method, "great_circle_fallback");
   assert.equal(route.distance.earthRadiusMetres, 6_371_008.8);
   assert.equal(route.distance.metres, GOLDEN_DISTANCE_METRES);
   assert.equal(
@@ -510,12 +510,12 @@ test("distance invariant uses the documented Haversine earth radius", () => {
 // Route economics: rejection boundaries
 // ---------------------------------------------------------------------------
 
-test("zero and negative quantities are rejected before any arithmetic", () => {
+test("zero and negative quantities are rejected before any arithmetic", async () => {
   // Rejection happens at the request schema, so no monetary value is produced.
   for (const quantityKg of [0, -1, -10_000]) {
-    assert.throws(
-      () =>
-        calculateRouteEconomics({
+    await assert.rejects(
+      async () =>
+        await calculateRouteEconomics({
           originMarketId: NASIK,
           destinationMarketId: LASALGAON,
           commodityId: ONION_RED,
@@ -537,10 +537,10 @@ test("zero and negative quantities are rejected before any arithmetic", () => {
   }
 });
 
-test("unresolved markets are rejected instead of inventing coordinates", () => {
-  const unknown = assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("unresolved markets are rejected instead of inventing coordinates", async () => {
+  const unknown = await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: "mkt-does-not-exist",
         commodityId: ONION_RED,
@@ -553,9 +553,9 @@ test("unresolved markets are rejected instead of inventing coordinates", () => {
   );
   assert.equal(unknown, undefined);
 
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: GEVRAI,
         commodityId: ONION_RED,
@@ -568,10 +568,10 @@ test("unresolved markets are rejected instead of inventing coordinates", () => {
   );
 });
 
-test("ambiguous grade selection is rejected without silently choosing a grade", () => {
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("ambiguous grade selection is rejected without silently choosing a grade", async () => {
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId:
           "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2",
@@ -585,10 +585,10 @@ test("ambiguous grade selection is rejected without silently choosing a grade", 
   );
 });
 
-test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
-  const unsupported = assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("unsupported shrinkage and unanchored shrinkage are rejected", async () => {
+  const unsupported = await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: LASALGAON,
         commodityId: ONION_RED,
@@ -604,9 +604,9 @@ test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
   );
   assert.equal(unsupported, undefined);
 
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: LASALGAON,
         commodityId: ONION_RED,
@@ -621,8 +621,8 @@ test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
   );
 });
 
-test("supported rice shrinkage reduces saleable quantity exactly", () => {
-  const route = calculateRouteEconomics({
+test("supported rice shrinkage reduces saleable quantity exactly", async () => {
+  const route = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: BHANDARA,
     commodityId: RICE,
@@ -644,9 +644,9 @@ test("supported rice shrinkage reduces saleable quantity exactly", () => {
   );
 });
 
-test("deterministic repeated route calculation is byte identical", () => {
-  const first = goldenRoute();
-  const second = goldenRoute();
+test("deterministic repeated route calculation is byte identical", async () => {
+  const first = await goldenRoute();
+  const second = await goldenRoute();
 
   assert.equal(JSON.stringify(first), JSON.stringify(second));
   assert.equal(first.netRealizationPaise, second.netRealizationPaise);
@@ -655,11 +655,11 @@ test("deterministic repeated route calculation is byte identical", () => {
   // Mutating a returned route cannot affect the next calculation.
   const mutated = cloneResult(first);
   mutated.netRealizationPaise = 1;
-  assert.equal(goldenRoute().netRealizationPaise, GOLDEN_NET_PAISE);
+  assert.equal((await goldenRoute()).netRealizationPaise, GOLDEN_NET_PAISE);
 });
 
-test("route schema version and rounding policy are reported", () => {
-  const route = goldenRoute();
+test("route schema version and rounding policy are reported", async () => {
+  const route = await goldenRoute();
 
   assert.equal(route.engineVersion, ROUTE_ENGINE_VERSION);
   assert.equal(route.rounding, ROUTE_ROUNDING);
@@ -673,10 +673,10 @@ test("route schema version and rounding policy are reported", () => {
   }
 });
 
-test("maximum quantity bound rejects oversized requests", () => {
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("maximum quantity bound rejects oversized requests", async () => {
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: LASALGAON,
         commodityId: ONION_RED,
@@ -689,7 +689,7 @@ test("maximum quantity bound rejects oversized requests", () => {
   );
 
   // The bound itself is still accepted.
-  const route = calculateRouteEconomics({
+  const route = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
@@ -701,10 +701,10 @@ test("maximum quantity bound rejects oversized requests", () => {
   );
 });
 
-test("excessive hold days are rejected before storage is applied", () => {
-  assert.throws(
-    () =>
-      calculateRouteEconomics({
+test("excessive hold days are rejected before storage is applied", async () => {
+  await assert.rejects(
+    async () =>
+      await calculateRouteEconomics({
         originMarketId: NASIK,
         destinationMarketId: LASALGAON,
         commodityId: ONION_RED,
@@ -718,7 +718,7 @@ test("excessive hold days are rejected before storage is applied", () => {
   );
 
   // The bound itself is still accepted and adds no storage by default.
-  const route = calculateRouteEconomics({
+  const route = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
@@ -735,8 +735,8 @@ test("excessive hold days are rejected before storage is applied", () => {
 // Golden demo assertions
 // ---------------------------------------------------------------------------
 
-test("golden Nashik to Lasalgaon Onion/Red 10,000 kg route matches assumptions", () => {
-  const route = goldenRoute();
+test("golden Nashik to Lasalgaon Onion/Red 10,000 kg route matches assumptions", async () => {
+  const route = await goldenRoute();
 
   // Intentionally fixed from the captured snapshot: observation identity, date,
   // grade, modal price, and the derived Haversine distance.
@@ -771,8 +771,8 @@ test("golden Nashik to Lasalgaon Onion/Red 10,000 kg route matches assumptions",
   assert.equal(route.netPerTonne.exactRupees, "19896.497");
 });
 
-test("golden route cost lines are derived from the assumptions registry", () => {
-  const route = goldenRoute();
+test("golden route cost lines are derived from the assumptions registry", async () => {
+  const route = await goldenRoute();
 
   const freight = getAssumption("road-freight-national-benchmark");
   const commission = getAssumption("commission-adati-maharashtra");
@@ -812,8 +812,8 @@ test("golden route cost lines are derived from the assumptions registry", () => 
   assert.equal(route.costLines.length, 8);
 });
 
-test("golden route reports no warnings because storage was not requested", () => {
-  const route = goldenRoute();
+test("golden route reports no warnings because storage was not requested", async () => {
+  const route = await goldenRoute();
   assert.deepEqual(route.warnings, []);
 });
 
@@ -821,11 +821,11 @@ test("golden route reports no warnings because storage was not requested", () =>
 // Comparison hardening
 // ---------------------------------------------------------------------------
 
-function demoComparison(
+async function demoComparison(
   destinationMarketIds: string[],
   overrides: Record<string, unknown> = {},
-): ComparisonResult {
-  return compareRouteDestinations({
+): Promise<ComparisonResult> {
+  return await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,
@@ -834,23 +834,23 @@ function demoComparison(
   });
 }
 
-test("comparison enforces a two destination minimum", () => {
-  assert.throws(() => demoComparison([LASALGAON]));
-  assert.throws(() => demoComparison([]));
+test("comparison enforces a two destination minimum", async () => {
+  await assert.rejects(async () => await demoComparison([LASALGAON]));
+  await assert.rejects(async () => await demoComparison([]));
 });
 
-test("comparison enforces a four destination maximum", () => {
-  assert.throws(() =>
-    demoComparison([LASALGAON, SINNER, YEOLA, NANDGAON, SATANA]),
+test("comparison enforces a four destination maximum", async () => {
+  await assert.rejects(async () =>
+    await demoComparison([LASALGAON, SINNER, YEOLA, NANDGAON, SATANA]),
   );
 });
 
-test("comparison rejects duplicate destinations", () => {
-  assert.throws(() => demoComparison([LASALGAON, LASALGAON]));
+test("comparison rejects duplicate destinations", async () => {
+  await assert.rejects(async () => await demoComparison([LASALGAON, LASALGAON]));
 });
 
-test("comparison ranks by highest seller net realization, not headline price", () => {
-  const result = demoComparison([SATANA, BHUSAVAL]);
+test("comparison ranks by highest seller net realization, not headline price", async () => {
+  const result = await demoComparison([SATANA, BHUSAVAL]);
 
   const nets = result.candidates.map((candidate) =>
     candidate.route.netRealizationPaise,
@@ -863,12 +863,12 @@ test("comparison ranks by highest seller net realization, not headline price", (
   }
 });
 
-test("constructed case: lower headline price wins on higher seller net", () => {
+test("constructed case: lower headline price wins on higher seller net", async () => {
   // APMC Satana quotes 175,000 paise/quintal while APMC Bhusaval quotes
   // 180,000 paise/quintal, yet Satana realizes more seller net because its
   // freight and labour drag is smaller. This is the regression guard that
   // stops the comparator from degenerating into a price-first sort.
-  const result = demoComparison([BHUSAVAL, SATANA]);
+  const result = await demoComparison([BHUSAVAL, SATANA]);
 
   const satana = result.candidates.find(
     (candidate) => candidate.route.destination.id === SATANA,
@@ -985,8 +985,8 @@ test("comparator is antisymmetric and reflexive", () => {
   );
 });
 
-test("recommendation always equals rank one in a four destination comparison", () => {
-  const result = demoComparison([LASALGAON, SINNER, YEOLA, NANDGAON]);
+test("recommendation always equals rank one in a four destination comparison", async () => {
+  const result = await demoComparison([LASALGAON, SINNER, YEOLA, NANDGAON]);
 
   assert.equal(result.candidates.length, 4);
   assert.equal(result.recommendation.rank, 1);
@@ -1011,17 +1011,17 @@ test("recommendation always equals rank one in a four destination comparison", (
   assert.deepEqual(result.verification.failedCheckIds, []);
 });
 
-test("comparison is deterministic across repeated runs", () => {
-  const first = demoComparison([LASALGAON, SINNER]);
-  const second = demoComparison([LASALGAON, SINNER]);
+test("comparison is deterministic across repeated runs", async () => {
+  const first = await demoComparison([LASALGAON, SINNER]);
+  const second = await demoComparison([LASALGAON, SINNER]);
 
   assert.equal(JSON.stringify(first), JSON.stringify(second));
   assert.equal(first.verification.passed, true);
   assert.equal(first.verification.passed, second.verification.passed);
 });
 
-test("comparison evidence grade is consistent with observable route facts", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("comparison evidence grade is consistent with observable route facts", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
 
   assert.ok(["high", "medium", "low"].includes(result.evidence.level));
   assert.ok(result.evidence.reasons.length > 0);
@@ -1032,13 +1032,13 @@ test("comparison evidence grade is consistent with observable route facts", () =
   );
 });
 
-test("comparison rejects unresolved candidate markets", () => {
-  assert.throws(() => demoComparison([GEVRAI, SINNER]));
+test("comparison rejects unresolved candidate markets", async () => {
+  await assert.rejects(async () => await demoComparison([GEVRAI, SINNER]));
 });
 
-test("comparison handles multi grade ambiguity without silent selection", () => {
-  assert.throws(() =>
-    demoComparison(
+test("comparison handles multi grade ambiguity without silent selection", async () => {
+  await assert.rejects(async () =>
+    await demoComparison(
       [
         "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2",
         "mkt-maharashtra-solapur-apmc-solapur-8d4dd1e726",
@@ -1047,7 +1047,7 @@ test("comparison handles multi grade ambiguity without silent selection", () => 
     ),
   );
 
-  const selected = compareRouteDestinations({
+  const selected = await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: "cmd-red-gram-arhar-tur-whole-other-6c648ed535",
     quantityKg: 5_000,
@@ -1063,8 +1063,8 @@ test("comparison handles multi grade ambiguity without silent selection", () => 
   }
 });
 
-test("arithmetic verification detects an inflated net realization", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("arithmetic verification detects an inflated net realization", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
   const tampered = cloneComparison(result);
   const candidate = tampered.candidates[0];
   assert.ok(candidate);
@@ -1075,8 +1075,8 @@ test("arithmetic verification detects an inflated net realization", () => {
   assert.ok(verification.failedCheckIds.length > 0);
 });
 
-test("provenance verification detects a tampered snapshot hash", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("provenance verification detects a tampered snapshot hash", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
   const tampered = cloneComparison(result);
   tampered.provenance.snapshot.sha256 = "0".repeat(64);
 
@@ -1085,8 +1085,8 @@ test("provenance verification detects a tampered snapshot hash", () => {
   assert.ok(verification.failedCheckIds.includes("snapshot_provenance"));
 });
 
-test("tamper detection catches coordinate provenance failures", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("tamper detection catches coordinate provenance failures", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
   const tampered = cloneComparison(result);
   const candidate = tampered.candidates[0];
   assert.ok(candidate);
@@ -1097,8 +1097,8 @@ test("tamper detection catches coordinate provenance failures", () => {
   assert.equal(verification.passed, false);
 });
 
-test("tamper detection catches a recommendation unsupported by route facts", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("tamper detection catches a recommendation unsupported by route facts", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
   const tampered = cloneComparison(result);
   tampered.recommendation.netRealizationPaise += 1;
 
@@ -1110,8 +1110,8 @@ test("tamper detection catches a recommendation unsupported by route facts", () 
   );
 });
 
-test("tamper detection catches an invalid referenced observation", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("tamper detection catches an invalid referenced observation", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
   const tampered = cloneComparison(result);
   const candidate = tampered.candidates[0];
   assert.ok(candidate);
@@ -1124,8 +1124,8 @@ test("tamper detection catches an invalid referenced observation", () => {
   );
 });
 
-test("verified comparison payloads pass every deterministic check", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("verified comparison payloads pass every deterministic check", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
   const verification = verifyDecisionEvidence(result);
 
   assert.equal(verification.passed, true);
@@ -1134,8 +1134,8 @@ test("verified comparison payloads pass every deterministic check", () => {
   assert.equal(verification.checks.every((check) => check.passed), true);
 });
 
-test("comparison objective and tie breaker policy are echoed", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("comparison objective and tie breaker policy are echoed", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
 
   assert.equal(result.objective, COMPARISON_OBJECTIVE);
   assert.deepEqual(result.tieBreakerPolicy, [...COMPARISON_TIE_BREAKER_POLICY]);
@@ -1156,8 +1156,8 @@ test("comparison request schema normalizes destination identifiers", () => {
   );
 });
 
-test("comparison ranking facts expose exactly the comparator keys", () => {
-  const result = demoComparison([LASALGAON, SINNER]);
+test("comparison ranking facts expose exactly the comparator keys", async () => {
+  const result = await demoComparison([LASALGAON, SINNER]);
   for (const candidate of result.candidates) {
     const facts = rankingFacts(candidate.route);
     assert.deepEqual(Object.keys(facts).sort(), [
@@ -1182,8 +1182,8 @@ test("comparison ranking facts expose exactly the comparator keys", () => {
 // Scenario hardening
 // ---------------------------------------------------------------------------
 
-function goldenScenario(overrides: Record<string, unknown> = {}, target?: number) {
-  return calculateScenario({
+async function goldenScenario(overrides: Record<string, unknown> = {}, target?: number) {
+  return await calculateScenario({
     baseline: {
       originMarketId: NASIK,
       destinationMarketId: LASALGAON,
@@ -1195,8 +1195,8 @@ function goldenScenario(overrides: Record<string, unknown> = {}, target?: number
   });
 }
 
-test("scenario with no override leaves baseline economics untouched", () => {
-  const result = goldenScenario();
+test("scenario with no override leaves baseline economics untouched", async () => {
+  const result = await goldenScenario();
 
   assert.equal(result.engineVersion, SCENARIO_ENGINE_VERSION);
   assert.equal(result.scenario.netRealizationPaise, GOLDEN_NET_PAISE);
@@ -1209,8 +1209,8 @@ test("scenario with no override leaves baseline economics untouched", () => {
   );
 });
 
-test("destination price increase raises gross and net realization", () => {
-  const result = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+test("destination price increase raises gross and net realization", async () => {
+  const result = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
 
   assert.equal(result.scenario.price.paisePerQtl, 220_000);
   assert.equal(result.assumptions.price.overridden, true);
@@ -1229,8 +1229,8 @@ test("destination price increase raises gross and net realization", () => {
   assert.ok(result.scenario.netRealizationPaise > GOLDEN_NET_PAISE);
 });
 
-test("destination price decrease lowers gross and net realization", () => {
-  const result = goldenScenario({ destinationPricePaisePerQtl: 200_000 });
+test("destination price decrease lowers gross and net realization", async () => {
+  const result = await goldenScenario({ destinationPricePaisePerQtl: 200_000 });
 
   assert.equal(result.scenario.grossSaleValuePaise, 20_000_000);
   assert.equal(result.scenario.netRealizationPaise, 18_936_497);
@@ -1239,8 +1239,8 @@ test("destination price decrease lowers gross and net realization", () => {
   assert.ok(result.scenario.netRealizationPaise < GOLDEN_NET_PAISE);
 });
 
-test("freight increase raises seller cost and lowers net realization", () => {
-  const result = goldenScenario({ freightPaisePerTonneKm: 400 });
+test("freight increase raises seller cost and lowers net realization", async () => {
+  const result = await goldenScenario({ freightPaisePerTonneKm: 400 });
 
   assert.equal(result.scenario.netRealizationPaise, 19_885_724);
   assert.equal(result.scenario.totalSellerBorneCostPaise, 1_114_276);
@@ -1254,8 +1254,8 @@ test("freight increase raises seller cost and lowers net realization", () => {
   assert.equal(freight.amountPaise, 195_876);
 });
 
-test("freight decrease lowers seller cost and raises net realization", () => {
-  const result = goldenScenario({ freightPaisePerTonneKm: 300 });
+test("freight decrease lowers seller cost and raises net realization", async () => {
+  const result = await goldenScenario({ freightPaisePerTonneKm: 300 });
 
   assert.equal(result.scenario.netRealizationPaise, 19_934_693);
   assert.equal(result.scenario.totalSellerBorneCostPaise, 1_065_307);
@@ -1268,8 +1268,8 @@ test("freight decrease lowers seller cost and raises net realization", () => {
   assert.equal(freight.amountPaise, 146_907);
 });
 
-test("zero hold days removes any storage line", () => {
-  const result = goldenScenario({ storageDays: 0 });
+test("zero hold days removes any storage line", async () => {
+  const result = await goldenScenario({ storageDays: 0 });
 
   assert.equal(result.assumptions.storage, null);
   assert.equal(
@@ -1281,8 +1281,8 @@ test("zero hold days removes any storage line", () => {
   assert.equal(result.scenario.netRealizationPaise, GOLDEN_NET_PAISE);
 });
 
-test("positive hold days add a storage line at the registry rate", () => {
-  const result = goldenScenario({ storageDays: 30 });
+test("positive hold days add a storage line at the registry rate", async () => {
+  const result = await goldenScenario({ storageDays: 30 });
 
   assert.equal(result.assumptions.storage?.storageDays, 30);
   assert.equal(
@@ -1302,15 +1302,15 @@ test("positive hold days add a storage line at the registry rate", () => {
   );
 });
 
-test("storage sentinel warning is reported explicitly", () => {
-  const result = goldenScenario({ storageDays: 30 });
+test("storage sentinel warning is reported explicitly", async () => {
+  const result = await goldenScenario({ storageDays: 30 });
 
   assert.equal(result.scenario.warnings.length, 1);
   assert.match(result.scenario.warnings[0] ?? "", /zero sentinel/i);
   assert.deepEqual(result.baseline.warnings, []);
 });
 
-test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
+test("unsupported shrinkage and unanchored shrinkage are rejected", async () => {
   // Shrinkage is a baseline request field, not a scenario override. Onion has
   // no sourced shrinkage assumption, so the engine must refuse rather than
   // silently apply an invented loss rate.
@@ -1321,9 +1321,9 @@ test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
     quantityKg: GOLDEN_QUANTITY_KG,
   };
 
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: { ...baseline, storageDays: 30, applyStorageShrinkage: true },
         overrides: {},
       }),
@@ -1337,9 +1337,9 @@ test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
     },
   );
 
-  assert.throws(
-    () =>
-      calculateScenario({
+  await assert.rejects(
+    async () =>
+      await calculateScenario({
         baseline: { ...baseline, applyStorageShrinkage: true },
         overrides: {},
       }),
@@ -1355,9 +1355,9 @@ test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
 
   // Shrinkage is also rejected as an unknown override key, so the API surface
   // cannot smuggle it past the baseline validation.
-  assert.throws(
-    () =>
-      goldenScenario({
+  await assert.rejects(
+    async () =>
+      await goldenScenario({
         storageDays: 30,
         applyStorageShrinkage: true,
       }),
@@ -1368,7 +1368,7 @@ test("unsupported shrinkage and unanchored shrinkage are rejected", () => {
   );
 });
 
-test("scenario delta conservation holds for every override combination", () => {
+test("scenario delta conservation holds for every override combination", async () => {
   const combinations: Array<Record<string, unknown>> = [
     {},
     { destinationPricePaisePerQtl: 220_000 },
@@ -1380,7 +1380,7 @@ test("scenario delta conservation holds for every override combination", () => {
   ];
 
   for (const overrides of combinations) {
-    const result = goldenScenario(overrides);
+    const result = await goldenScenario(overrides);
 
     assert.equal(
       result.deltas.grossSaleValuePaise,
@@ -1408,8 +1408,8 @@ test("scenario delta conservation holds for every override combination", () => {
   }
 });
 
-test("scenario rounding policy is reported and applied to deltas", () => {
-  const result = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+test("scenario rounding policy is reported and applied to deltas", async () => {
+  const result = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
 
   assert.equal(result.deltas.rounding, SCENARIO_ROUNDING);
   assert.equal(result.scenario.rounding, ROUTE_ROUNDING);
@@ -1418,14 +1418,14 @@ test("scenario rounding policy is reported and applied to deltas", () => {
   assert.equal(result.deltas.netPerTonnePaise, 96_000);
 });
 
-test("scenario buyer borne costs stay excluded from seller net", () => {
+test("scenario buyer borne costs stay excluded from seller net", async () => {
   for (const overrides of [
     {},
     { destinationPricePaisePerQtl: 240_000 },
     { freightPaisePerTonneKm: 500 },
     { storageDays: 20 },
   ]) {
-    const result = goldenScenario(overrides);
+    const result = await goldenScenario(overrides);
     for (const route of [result.baseline, result.scenario]) {
       const buyerLines = route.costLines.filter(
         (line) => !line.deductedFromSellerNet,
@@ -1443,8 +1443,8 @@ test("scenario buyer borne costs stay excluded from seller net", () => {
   }
 });
 
-test("scenario provenance and assumption references are preserved", () => {
-  const result = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+test("scenario provenance and assumption references are preserved", async () => {
+  const result = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
 
   assert.equal(
     result.provenance.snapshot.sha256,
@@ -1473,15 +1473,15 @@ test("scenario provenance and assumption references are preserved", () => {
   );
 });
 
-test("scenario is deterministic across repeated runs", () => {
-  const first = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
-  const second = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+test("scenario is deterministic across repeated runs", async () => {
+  const first = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+  const second = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
 
   assert.equal(JSON.stringify(first), JSON.stringify(second));
 });
 
-test("scenario units carry explicit paise, rate, and day authority", () => {
-  const result = goldenScenario({
+test("scenario units carry explicit paise, rate, and day authority", async () => {
+  const result = await goldenScenario({
     destinationPricePaisePerQtl: 220_000,
     freightPaisePerTonneKm: 400,
     storageDays: 30,
@@ -1501,8 +1501,8 @@ test("scenario units carry explicit paise, rate, and day authority", () => {
   assert.equal(result.scenario.moneyUnit, "paise");
 });
 
-test("scenario per unit labels and rupee strings stay paise authoritative", () => {
-  const result = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+test("scenario per unit labels and rupee strings stay paise authoritative", async () => {
+  const result = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
 
   for (const route of [result.baseline, result.scenario]) {
     for (const rate of [
@@ -1528,11 +1528,11 @@ test("scenario per unit labels and rupee strings stay paise authoritative", () =
 // Scenario break-even hardening
 // ---------------------------------------------------------------------------
 
-function applyBreakEvenPrice(
-  baseline: ReturnType<typeof goldenScenario>["baseline"],
+async function applyBreakEvenPrice(
+  baseline: Awaited<ReturnType<typeof goldenScenario>>["baseline"],
   pricePaisePerQuintal: number,
 ) {
-  return calculateScenario({
+  return await calculateScenario({
     baseline: {
       originMarketId:
         "originKind" in baseline.origin
@@ -1546,11 +1546,11 @@ function applyBreakEvenPrice(
   });
 }
 
-function applyBreakEvenFreight(
-  baseline: ReturnType<typeof goldenScenario>["baseline"],
+async function applyBreakEvenFreight(
+  baseline: Awaited<ReturnType<typeof goldenScenario>>["baseline"],
   freightPaisePerTonneKm: number,
 ) {
-  return calculateScenario({
+  return await calculateScenario({
     baseline: {
       originMarketId:
         "originKind" in baseline.origin
@@ -1564,9 +1564,9 @@ function applyBreakEvenFreight(
   });
 }
 
-test("break even price is the minimal integer price meeting the target", () => {
+test("break even price is the minimal integer price meeting the target", async () => {
   const target = 19_900_000;
-  const result = goldenScenario({}, target);
+  const result = await goldenScenario({}, target);
   const price = result.breakEven.destinationPrice;
 
   assert.equal(price.status, "computed");
@@ -1583,21 +1583,21 @@ test("break even price is the minimal integer price meeting the target", () => {
   assert.equal(price.roundingGapPaise, 49);
 
   // Applying the value must reproduce a net at or above the target.
-  const applied = applyBreakEvenPrice(result.baseline, price.paisePerQuintal);
+  const applied = await applyBreakEvenPrice(result.baseline, price.paisePerQuintal);
   assert.ok(applied.scenario.netRealizationPaise >= target);
   assert.equal(applied.scenario.netRealizationPaise, price.appliedNetRealizationPaise);
 
   // One paise less must fall short, proving minimality.
-  const below = applyBreakEvenPrice(
+  const below = await applyBreakEvenPrice(
     result.baseline,
     price.paisePerQuintal - 1,
   );
   assert.ok(below.scenario.netRealizationPaise < target);
 });
 
-test("break even price round trip reconciles per unit labels", () => {
+test("break even price round trip reconciles per unit labels", async () => {
   const target = GOLDEN_NET_PAISE;
-  const result = goldenScenario({}, target);
+  const result = await goldenScenario({}, target);
   const price = result.breakEven.destinationPrice;
 
   assert.equal(price.status, "computed");
@@ -1606,7 +1606,7 @@ test("break even price round trip reconciles per unit labels", () => {
   assert.equal(price.appliedNetRealizationPaise, GOLDEN_NET_PAISE);
   assert.equal(price.roundingGapPaise, 0);
 
-  const applied = applyBreakEvenPrice(result.baseline, price.paisePerQuintal);
+  const applied = await applyBreakEvenPrice(result.baseline, price.paisePerQuintal);
   assert.equal(applied.scenario.netRealizationPaise, target);
 
   assert.equal(price.perKg.numerator, price.paisePerQuintal);
@@ -1615,9 +1615,9 @@ test("break even price round trip reconciles per unit labels", () => {
   assert.equal(paiseToRupees(price.paisePerQuintal), "2100.00");
 });
 
-test("break even freight is the maximal integer rate meeting the target", () => {
+test("break even freight is the maximal integer rate meeting the target", async () => {
   const target = 19_900_000;
-  const result = goldenScenario({}, target);
+  const result = await goldenScenario({}, target);
   const freight = result.breakEven.freightRate;
 
   assert.equal(freight.status, "computed");
@@ -1632,7 +1632,7 @@ test("break even freight is the maximal integer rate meeting the target", () => 
   assert.equal(freight.roundingGapPaise, 415);
 
   // Applying the rate must reach or exceed the target.
-  const applied = applyBreakEvenFreight(
+  const applied = await applyBreakEvenFreight(
     result.baseline,
     freight.paisePerTonneKm,
   );
@@ -1643,15 +1643,15 @@ test("break even freight is the maximal integer rate meeting the target", () => 
   );
 
   // A higher rate must fall short, proving maximality.
-  const above = applyBreakEvenFreight(
+  const above = await applyBreakEvenFreight(
     result.baseline,
     freight.paisePerTonneKm + 1,
   );
   assert.ok(above.scenario.netRealizationPaise < target);
 });
 
-test("unavailable break even is structured and preserves the unit", () => {
-  const result = goldenScenario({}, 999_999_999);
+test("unavailable break even is structured and preserves the unit", async () => {
+  const result = await goldenScenario({}, 999_999_999);
   const price = result.breakEven.destinationPrice;
   const freight = result.breakEven.freightRate;
 
@@ -1673,8 +1673,8 @@ test("unavailable break even is structured and preserves the unit", () => {
   }
 });
 
-test("break even with no freight line is structurally unavailable", () => {
-  const result = goldenScenario({ freightPaisePerTonneKm: 0 }, 19_900_000);
+test("break even with no freight line is structurally unavailable", async () => {
+  const result = await goldenScenario({ freightPaisePerTonneKm: 0 }, 19_900_000);
 
   // A zero freight override still leaves a cost line, so the search runs; the
   // documented behaviour is a computed value or a structured unavailable.
@@ -1685,8 +1685,8 @@ test("break even with no freight line is structurally unavailable", () => {
   assert.equal(result.breakEven.freightRate.unit, "paise_per_tonne_km");
 });
 
-test("break even search never renders paise as rupees", () => {
-  const result = goldenScenario({}, 19_900_000);
+test("break even search never renders paise as rupees", async () => {
+  const result = await goldenScenario({}, 19_900_000);
   const price = result.breakEven.destinationPrice;
 
   if (price.status === "computed") {
@@ -1700,7 +1700,7 @@ test("break even search never renders paise as rupees", () => {
 // Cross layer invariants
 // ---------------------------------------------------------------------------
 
-test("cross layer: the same logical input produces identical serialized economics", () => {
+test("cross layer: the same logical input produces identical serialized economics", async () => {
   const request = {
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
@@ -1709,30 +1709,30 @@ test("cross layer: the same logical input produces identical serialized economic
   };
 
   const runs = [
-    calculateRouteEconomics(request),
-    calculateRouteEconomics(request),
-    calculateRouteEconomics(request),
+    await calculateRouteEconomics(request),
+    await calculateRouteEconomics(request),
+    await calculateRouteEconomics(request),
   ];
 
   const serialized = runs.map((run) => JSON.stringify(run));
   assert.equal(serialized[0], serialized[1]);
   assert.equal(serialized[1], serialized[2]);
 
-  const comparison = demoComparison([LASALGAON, SINNER]);
-  const comparisonAgain = demoComparison([LASALGAON, SINNER]);
+  const comparison = await demoComparison([LASALGAON, SINNER]);
+  const comparisonAgain = await demoComparison([LASALGAON, SINNER]);
   assert.equal(JSON.stringify(comparison), JSON.stringify(comparisonAgain));
 
-  const scenario = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
-  const scenarioAgain = goldenScenario({
+  const scenario = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+  const scenarioAgain = await goldenScenario({
     destinationPricePaisePerQtl: 220_000,
   });
   assert.equal(JSON.stringify(scenario), JSON.stringify(scenarioAgain));
 });
 
-test("cross layer: net realization is conserved at every layer", () => {
-  const route = goldenRoute();
-  const comparison = demoComparison([LASALGAON, SINNER]);
-  const scenario = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+test("cross layer: net realization is conserved at every layer", async () => {
+  const route = await goldenRoute();
+  const comparison = await demoComparison([LASALGAON, SINNER]);
+  const scenario = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
 
   // Route layer.
   assert.equal(
@@ -1766,15 +1766,15 @@ test("cross layer: net realization is conserved at every layer", () => {
   );
 });
 
-test("cross layer: scenario baseline equals the engine route it was built from", () => {
-  const route = goldenRoute();
-  const scenario = goldenScenario({
+test("cross layer: scenario baseline equals the engine route it was built from", async () => {
+  const route = await goldenRoute();
+  const scenario = await goldenScenario({
     destinationPricePaisePerQtl: 220_000,
   });
 
   // A fresh route with identical inputs must match the scenario baseline
   // byte for byte, proving no hidden re-derivation inside the scenario engine.
-  const fresh = calculateRouteEconomics({
+  const fresh = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
@@ -1785,9 +1785,9 @@ test("cross layer: scenario baseline equals the engine route it was built from",
   assert.equal(scenario.baseline.netRealizationPaise, route.netRealizationPaise);
 });
 
-test("cross layer: buyer borne costs stay out of seller net across all layers", () => {
-  const comparison = demoComparison([LASALGAON, SINNER, YEOLA]);
-  const scenario = goldenScenario({ destinationPricePaisePerQtl: 230_000 });
+test("cross layer: buyer borne costs stay out of seller net across all layers", async () => {
+  const comparison = await demoComparison([LASALGAON, SINNER, YEOLA]);
+  const scenario = await goldenScenario({ destinationPricePaisePerQtl: 230_000 });
 
   for (const candidate of comparison.candidates) {
     const buyer = candidate.route.costLines.filter(
@@ -1814,12 +1814,11 @@ test("cross layer: buyer borne costs stay out of seller net across all layers", 
   }
 });
 
-test("cross layer: no monetary field is mislabelled as rupees", () => {
+test("cross layer: no monetary field is mislabelled as rupees", async () => {
+  const comparison = await demoComparison([LASALGAON, SINNER]);
   const routes = [
-    goldenRoute(),
-    ...demoComparison([LASALGAON, SINNER]).candidates.map(
-      (candidate) => candidate.route,
-    ),
+    await goldenRoute(),
+    ...comparison.candidates.map((candidate) => candidate.route),
   ];
 
   for (const route of routes) {
@@ -1842,10 +1841,10 @@ test("cross layer: no monetary field is mislabelled as rupees", () => {
   }
 });
 
-test("cross layer: assumption registry versions are echoed everywhere", () => {
-  const route = goldenRoute();
-  const comparison = demoComparison([LASALGAON, SINNER]);
-  const scenario = goldenScenario({ destinationPricePaisePerQtl: 220_000 });
+test("cross layer: assumption registry versions are echoed everywhere", async () => {
+  const route = await goldenRoute();
+  const comparison = await demoComparison([LASALGAON, SINNER]);
+  const scenario = await goldenScenario({ destinationPricePaisePerQtl: 220_000 });
 
   assert.equal(
     route.assumptions.registryVersion,
@@ -1865,10 +1864,10 @@ test("cross layer: assumption registry versions are echoed everywhere", () => {
   );
 });
 
-test("cross layer: engine versions are distinct and reported", () => {
-  const route = goldenRoute();
-  const comparison = demoComparison([LASALGAON, SINNER]);
-  const scenario = goldenScenario();
+test("cross layer: engine versions are distinct and reported", async () => {
+  const route = await goldenRoute();
+  const comparison = await demoComparison([LASALGAON, SINNER]);
+  const scenario = await goldenScenario();
 
   assert.equal(route.engineVersion, ROUTE_ENGINE_VERSION);
   assert.equal(comparison.engineVersion, "1.0.0");
@@ -1878,8 +1877,8 @@ test("cross layer: engine versions are distinct and reported", () => {
   assert.notEqual(ROUTE_ROUNDING, SCENARIO_ROUNDING);
 });
 
-test("cross layer: quantity conversion survives an override round trip", () => {
-  const base = goldenScenario().baseline;
+test("cross layer: quantity conversion survives an override round trip", async () => {
+  const base = (await goldenScenario()).baseline;
 
   for (const quantityKg of [100, 1_000, 10_000, 25_000]) {
     for (const overrides of [
@@ -1887,7 +1886,7 @@ test("cross layer: quantity conversion survives an override round trip", () => {
       { destinationPricePaisePerQtl: 230_000 },
       { freightPaisePerTonneKm: 500 },
     ]) {
-      const result = calculateScenario({
+      const result = await calculateScenario({
         baseline: {
           originMarketId: NASIK,
           destinationMarketId: LASALGAON,

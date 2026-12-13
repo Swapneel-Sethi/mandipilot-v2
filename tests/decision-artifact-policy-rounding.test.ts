@@ -28,8 +28,8 @@ const NASIK = "mkt-maharashtra-nashik-apmc-nasik-210c732adc";
 const LASALGAON = "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b";
 const ONION_RED = "cmd-onion-red-4d86651905";
 
-function comparison() {
-  return compareRouteDestinations({
+async function comparison() {
+  return await compareRouteDestinations({
     originMarketId: NASIK,
     commodityId: ONION_RED,
     quantityKg: 10_000,
@@ -41,9 +41,9 @@ function comparison() {
   });
 }
 
-function artifact(createdAt = "2026-12-11T18:30:00.000Z"): DecisionArtifact {
+async function artifact(createdAt = "2026-12-11T18:30:00.000Z"): Promise<DecisionArtifact> {
   return createDecisionArtifact({
-    comparison: comparison(),
+    comparison: await comparison(),
     createdAt,
   });
 }
@@ -70,9 +70,9 @@ const REPORT_SOURCE = stripComments(
 // Objective and tie-break policy are artifact-bound
 // ---------------------------------------------------------------------------
 
-test("same decision and same policy produce the same decision id", () => {
-  const first = artifact("2026-12-11T18:30:00.000Z");
-  const second = artifact("2026-12-12T18:30:00.000Z");
+test("same decision and same policy produce the same decision id", async () => {
+  const first = await artifact("2026-12-11T18:30:00.000Z");
+  const second = await artifact("2026-12-12T18:30:00.000Z");
 
   assert.equal(first.decisionId, second.decisionId);
   assert.equal(first.objective, COMPARISON_OBJECTIVE);
@@ -85,8 +85,8 @@ test("same decision and same policy produce the same decision id", () => {
   );
 });
 
-test("changing objective changes the canonical decision id", () => {
-  const base = artifact();
+test("changing objective changes the canonical decision id", async () => {
+  const base = await artifact();
   const changedObjectiveId = encodeDecisionId({
     ...base,
     objective: "minimize_seller_net_realization",
@@ -95,8 +95,8 @@ test("changing objective changes the canonical decision id", () => {
   assert.notEqual(changedObjectiveId, base.decisionId);
 });
 
-test("changing tie breaker policy changes the canonical decision id", () => {
-  const base = artifact();
+test("changing tie breaker policy changes the canonical decision id", async () => {
+  const base = await artifact();
   const changedTieBreakerId = encodeDecisionId({
     ...base,
     tieBreakerPolicy: [...COMPARISON_TIE_BREAKER_POLICY].reverse(),
@@ -105,8 +105,8 @@ test("changing tie breaker policy changes the canonical decision id", () => {
   assert.notEqual(changedTieBreakerId, base.decisionId);
 });
 
-test("tampered objective is rejected", () => {
-  const base = artifact();
+test("tampered objective is rejected", async () => {
+  const base = await artifact();
   const tampered = cloneArtifact(base);
   tampered.objective = "minimize_seller_net_realization";
 
@@ -116,8 +116,8 @@ test("tampered objective is rejected", () => {
   assert.ok(result.failedCheckIds.includes("decision_id_recomputed"));
 });
 
-test("tampered tie breaker policy is rejected", () => {
-  const base = artifact();
+test("tampered tie breaker policy is rejected", async () => {
+  const base = await artifact();
   const tampered = cloneArtifact(base);
   tampered.tieBreakerPolicy = [...COMPARISON_TIE_BREAKER_POLICY].reverse();
 
@@ -127,8 +127,8 @@ test("tampered tie breaker policy is rejected", () => {
   assert.ok(result.failedCheckIds.includes("decision_id_recomputed"));
 });
 
-test("artifact verification records and passes the decision policy check", () => {
-  const base = artifact();
+test("artifact verification records and passes the decision policy check", async () => {
+  const base = await artifact();
   const result = verifyDecisionArtifact(base);
 
   assert.equal(result.passed, true);
@@ -141,8 +141,8 @@ test("artifact verification records and passes the decision policy check", () =>
   assert.equal(policyCheck.passed, true);
 });
 
-test("artifact declared policy drives ranking consistency", () => {
-  const base = artifact();
+test("artifact declared policy drives ranking consistency", async () => {
+  const base = await artifact();
   const result = verifyDecisionArtifact(base);
   assert.equal(result.passed, true);
 
@@ -162,7 +162,7 @@ test("artifact declared policy drives ranking consistency", () => {
 });
 
 test("decision page renders policy fields only from the verified artifact", async () => {
-  const base = artifact();
+  const base = await artifact();
   const outcome = await verifyStoredDecisionArtifact({
     requestedId: base.decisionId,
     artifact: base,
@@ -184,7 +184,7 @@ test("decision page renders policy fields only from the verified artifact", asyn
 });
 
 test("verification result cannot inject current server policy into the artifact", async () => {
-  const base = artifact();
+  const base = await artifact();
   const outcome = await verifyStoredDecisionArtifact({
     requestedId: base.decisionId,
     artifact: base,
@@ -218,8 +218,8 @@ test("verification result cannot inject current server policy into the artifact"
 // Rounding provenance
 // ---------------------------------------------------------------------------
 
-test("route economics uses half_up integer paise rounding", () => {
-  const route = calculateRouteEconomics({
+test("route economics uses half_up integer paise rounding", async () => {
+  const route = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
@@ -235,8 +235,8 @@ test("route economics uses half_up integer paise rounding", () => {
   assert.equal(route.netPerTonne.roundedPaise, 1_989_650);
 });
 
-test("scenario delta and break-even policies are separate from route rounding", () => {
-  const result = calculateScenario({
+test("scenario delta and break-even policies are separate from route rounding", async () => {
+  const result = await calculateScenario({
     baseline: {
       originMarketId: NASIK,
       destinationMarketId: LASALGAON,
@@ -273,8 +273,8 @@ test("scenario delta and break-even policies are separate from route rounding", 
   }
 });
 
-test("artifact provenance names every rounding policy explicitly", () => {
-  const base = artifact();
+test("artifact provenance names every rounding policy explicitly", async () => {
+  const base = await artifact();
   const rounding = base.economicsSummary.calculation.rounding;
 
   assert.equal(rounding.routeMonetaryRounding, ROUTE_ROUNDING);
@@ -315,8 +315,8 @@ test("artifact provenance names every rounding policy explicitly", () => {
   );
 });
 
-test("documented route policy reproduces Golden Lasalgaon artifact economics", () => {
-  const route = calculateRouteEconomics({
+test("documented route policy reproduces Golden Lasalgaon artifact economics", async () => {
+  const route = await calculateRouteEconomics({
     originMarketId: NASIK,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
@@ -324,13 +324,13 @@ test("documented route policy reproduces Golden Lasalgaon artifact economics", (
     priceSelection: { field: "modal", grade: "Local" },
   });
 
-  assert.equal(route.rounding, baseArtifact().economicsSummary.calculation.rounding.routeMonetaryRounding);
+  assert.equal(route.rounding, (await baseArtifact()).economicsSummary.calculation.rounding.routeMonetaryRounding);
   assert.equal(route.price.paisePerQtl, 210_000);
   assert.equal(route.grossSaleValuePaise, 21_000_000);
   assert.equal(route.totalSellerBorneCostPaise, 1_103_503);
   assert.equal(route.netRealizationPaise, 19_896_497);
 });
 
-function baseArtifact(): DecisionArtifact {
-  return artifact();
+async function baseArtifact(): Promise<DecisionArtifact> {
+  return await artifact();
 }

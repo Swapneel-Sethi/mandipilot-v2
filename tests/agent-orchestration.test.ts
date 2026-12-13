@@ -73,12 +73,12 @@ type RecordedRequest = {
 // search_markets resolves the plural wording a farmer actually uses
 // ---------------------------------------------------------------------------
 
-test("search_markets resolves a plural commodity query to the canonical commodity", () => {
-  const singular = executeAgentTool("search_markets", {
+test("search_markets resolves a plural commodity query to the canonical commodity", async () => {
+  const singular = await executeAgentTool("search_markets", {
     district: "Nashik",
     commodityQuery: "onion",
   });
-  const plural = executeAgentTool("search_markets", {
+  const plural = await executeAgentTool("search_markets", {
     district: "Nashik",
     commodityQuery: "onions",
   });
@@ -97,8 +97,8 @@ test("search_markets resolves a plural commodity query to the canonical commodit
   );
 });
 
-test("plural tolerance stays a substring match and never invents a commodity", () => {
-  const result = executeAgentTool("search_markets", {
+test("plural tolerance stays a substring match and never invents a commodity", async () => {
+  const result = await executeAgentTool("search_markets", {
     commodityQuery: "onions",
     limit: 50,
   });
@@ -117,7 +117,7 @@ test("plural tolerance stays a substring match and never invents a commodity", (
     );
   }
 
-  const nonsense = executeAgentTool("search_markets", {
+  const nonsense = await executeAgentTool("search_markets", {
     commodityQuery: "unicorns",
   });
   const missing = JSON.parse(nonsense.output) as { status: string; code: string };

@@ -31,7 +31,7 @@ export default async function OverviewPage() {
   // serialisable validated objects are passed to the presentational
   // components. No client component touches the snapshot file.
   const kpiResult = loadOverviewKpis();
-  const opportunities = loadOverviewOpportunities();
+  const opportunities = await loadOverviewOpportunities();
   const metadata = marketRepository.getSnapshotMetadata();
   const source = marketRepository.getSourceMetadata();
   const markets = marketRepository.listMarkets();

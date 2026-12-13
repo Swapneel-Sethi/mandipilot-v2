@@ -133,9 +133,9 @@ export function RouteComparison({
                 <td className="tnum py-2 pr-3 text-right text-ink">
                   {formatKilometres(route.distance.metres)} km
                   <span className="ml-2 text-[11px] text-muted">
-                    {route.distance.method === "haversine_great_circle_estimated"
+                    {route.distance.method === "great_circle_fallback"
                       ? "Haversine estimate"
-                      : "Directly sourced"}
+                      : "Road network"}
                   </span>
                 </td>
                 <td className="tnum py-2 pr-3 text-right text-ink">
