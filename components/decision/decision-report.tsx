@@ -26,6 +26,7 @@ import {
 } from "./verify-artifact-action";
 import { RouteComparison } from "./route-comparison";
 import { CostComposition } from "./cost-composition";
+import { ChargeSourceLookup } from "./charge-source-lookup";
 import { ScenarioLab } from "./scenario-lab";
 import type { DecisionArtifact } from "../../lib/decision/artifact.ts";
 
@@ -376,6 +377,16 @@ function VerifiedReport({
       {recommended ? (
         <>
           <CostComposition route={recommended.route} className="mb-4" />
+          <Panel
+            title="Charge schedule sources"
+            description="The charges above come from the assumption registry. Where a market publishes its own schedule, verify that rate at the source; MandiPilot never takes a cost from a search result."
+            className="mb-4"
+          >
+            <ChargeSourceLookup
+              marketId={artifact.recommendation.destinationMarketId}
+              marketName={artifact.recommendation.destinationMarketName}
+            />
+          </Panel>
           <ScenarioLab artifact={artifact} route={recommended.route} className="mb-4" />
         </>
       ) : null}
