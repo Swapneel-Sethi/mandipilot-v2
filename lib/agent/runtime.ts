@@ -138,8 +138,30 @@ function safeDisplay(display: unknown): Record<string, unknown> {
  * an authoritative result. Deterministic values are rendered separately from
  * tool displays.
  */
+/**
+ * Canonical MandiPilot identifiers are not numeric claims. They are the only
+ * reference a reader can use to open an artifact, so they are preserved while
+ * every real numeric literal is still replaced. The prefixes are matched from
+ * their first character so a partially streamed id stays prefix stable and the
+ * client can keep concatenating deltas without duplication.
+ */
+const PRESERVED_IDENTIFIER = /\b(?:mpd|mkt|cmd)[A-Za-z0-9_-]*/g;
+
 export function sanitizeAgentExplanation(text: string): string {
-  return text.replace(/(?:\d[\d,]*(?:\.\d+)?|\.\d+)/g, "the deterministic value");
+  const preserved: string[] = [];
+  const masked = text.replace(PRESERVED_IDENTIFIER, (match) => {
+    preserved.push(match);
+    return `\u0001${"x".repeat(preserved.length)}\u0001`;
+  });
+
+  const sanitized = masked.replace(
+    /(?:\d[\d,]*(?:\.\d+)?|\.\d+)/g,
+    "the deterministic value",
+  );
+
+  return sanitized.replace(/\u0001(x+)\u0001/g, (_match, run: string) =>
+    preserved[run.length - 1] ?? "",
+  );
 }
 
 function commonPrefixLength(left: string, right: string): number {

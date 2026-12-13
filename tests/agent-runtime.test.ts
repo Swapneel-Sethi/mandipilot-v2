@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { POST as postAgent } from "../app/api/agent/route.ts";
-import { runAgentTurn, type AgentEvent } from "../lib/agent/runtime.ts";
+import {
+  runAgentTurn,
+  sanitizeAgentExplanation,
+  type AgentEvent,
+} from "../lib/agent/runtime.ts";
 import {
   ADAPTION_DEFAULT_BASE_URL,
   resolveAdaptionConfig,
@@ -631,4 +635,37 @@ test("browser supplied artifact is rejected unless deterministic verification pa
     assert.fail("error event missing");
   }
   assert.equal(error.code, "INVALID_PREVIOUS_ARTIFACT");
+});
+test("prose sanitization keeps canonical identifiers and still hides numbers", () => {
+  const text = [
+    "Decision Artifact ID: mpd1_XISC_jlMzP-NOTuDKdf-MEO-Eq-Acg",
+    "Commodity cmd-onion-red-4d86651905 at mkt-maharashtra-nashik-apmc-nasin-abc123.",
+    "Net realization is 18846219 paise over 72.9 km, rank 1 of 4.",
+  ].join("\n");
+
+  const sanitized = sanitizeAgentExplanation(text);
+
+  // Identifiers survive intact so the artifact can still be opened.
+  assert.match(sanitized, /mpd1_XISC_jlMzP-NOTuDKdf-MEO-Eq-Acg/);
+  assert.match(sanitized, /cmd-onion-red-4d86651905/);
+  assert.match(sanitized, /mkt-maharashtra-nashik-apmc-nasin-abc123/);
+
+  // Every real numeric literal is still replaced.
+  assert.equal(sanitized.includes("18846219"), false);
+  assert.equal(sanitized.includes("72.9"), false);
+  assert.match(sanitized, /Net realization is the deterministic value paise/);
+  assert.match(sanitized, /the deterministic value km, rank the deterministic value of the deterministic value/);
+});
+
+test("prose sanitization is prefix stable while an id is still streaming", () => {
+  const partial = ["mpd", "mpd1", "mpd1_", "mpd1_XI", "mpd1_XISC"];
+  for (let index = 1; index < partial.length; index += 1) {
+    const shorter = sanitizeAgentExplanation(partial[index - 1] ?? "");
+    const longer = sanitizeAgentExplanation(partial[index] ?? "");
+    assert.equal(
+      longer.startsWith(shorter),
+      true,
+      `${partial[index]} must extend ${partial[index - 1]}`,
+    );
+  }
 });
