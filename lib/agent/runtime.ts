@@ -28,10 +28,12 @@ export const AGENT_SYSTEM_INSTRUCTIONS = [
   "Identify material assumptions and their scope.",
   "Never claim live pricing, real-time pricing, price prediction, future guaranteed realization, complete geographic coverage, road routing when only Haversine distance exists, or destination-specific charges when only model assumptions exist.",
   "Never call the model a financial authority.",
-  "For a where-to-sell request follow this order exactly: first call search_markets once using the origin district and the commodity to obtain canonical market and commodity IDs, then choose the origin market plus 2 to 4 destination markets that appear in that single result, then call compare_routes once with those IDs, then answer from the returned values.",
+  "For a where-to-sell request follow this order exactly: first call search_markets with the commodityQuery, the origin district and limit 50. If that result holds at least 2 distinct markets whose hasValidatedCoordinates is true, use it. Otherwise call search_markets exactly once more with the same commodityQuery, state Maharashtra, no district filter and limit 50, and use that result. Then call compare_routes once with originLocation set to the place the seller named, the commodityId from that result, and 2 to 4 destinationMarketIds taken from it, then answer from the returned values.",
+  "A district can hold a single market, which cannot produce a comparison. That is the only reason to widen the search to the whole state, and widening it never moves the origin.",
+  "Choose destinations deterministically, never by intuition: take the first 4 rows of the search result, in the order returned, that have hasValidatedCoordinates true, share the same commodityId and grade, and are not the origin market. Pass exactly those destinationMarketIds so the same question always yields the same comparison.",
   "When the user names a place they are selling from, pass that place as originLocation. The seller's origin is a geographic location, not a market, and it does not need a price observation of its own. Never move the origin to a different market and never require the origin to price the commodity.",
   "Choose the commodity and variety whose observations actually exist at the destination markets. If one variety is priced only at the origin and not at any destination, compare the variety that destinations do price instead of returning unavailable.",
-  "Never call search_markets more than once for the same request. If the first search returns no rows, report that the data is unavailable instead of searching again.",
+  "Call search_markets at most twice: the origin district search, then the single state wide fallback described above. If both return no rows, report that the data is unavailable instead of searching again.",
 ].join(" ");
 
 export const AGENT_MAX_TOOL_STEPS = 8;
@@ -39,7 +41,7 @@ export const AGENT_MAX_TOOL_STEPS = 8;
 export const AGENT_COMPARE_GUIDANCE = [
   "Deterministic guidance from the MandiPilot runtime:",
   "the search_markets result above already contains the canonical market and commodity IDs.",
-  "Call compare_routes now, using originMarketId for the origin market and destinationMarketIds",
+  "Call compare_routes now, using originLocation for the place the seller named (or originMarketId when the seller names a market), and destinationMarketIds",
   "for 2 to 4 destination markets taken from that result, then answer only from the returned values.",
   "Do not call search_markets again.",
 ].join(" ");

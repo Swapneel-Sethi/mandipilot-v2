@@ -7,6 +7,7 @@ import {
   marketRepository,
 } from "../market/repository.ts";
 import { parseMarketLocationRegistry } from "../geo/market-locations.ts";
+import { resolveOriginLocation } from "../geo/origin.ts";
 import {
   COMPARISON_OBJECTIVE,
   COMPARISON_TIE_BREAKER_POLICY,
@@ -101,19 +102,29 @@ const calculateRouteArgumentsSchema = z.strictObject({
   applyStorageShrinkage: z.boolean().optional(),
 });
 
-const compareRoutesArgumentsSchema = z.strictObject({
-  originMarketId: z.string().min(1).max(200),
-  commodityId: z.string().min(1).max(200),
-  quantityKg: z.int().positive().max(MAX_ROUTE_QUANTITY_KG),
-  destinationMarketIds: z
-    .array(z.string().min(1).max(200))
-    .min(2)
-    .max(4)
-    .refine((ids) => new Set(ids).size === ids.length),
-  priceSelection: priceSelectionSchema.optional(),
-  storageDays: z.int().nonnegative().max(MAX_STORAGE_DAYS).optional(),
-  applyStorageShrinkage: z.boolean().optional(),
-});
+const compareRoutesArgumentsSchema = z
+  .strictObject({
+    originMarketId: z.string().min(1).max(200).optional(),
+    originLocation: z.string().min(1).max(200).optional(),
+    commodityId: z.string().min(1).max(200),
+    quantityKg: z.int().positive().max(MAX_ROUTE_QUANTITY_KG),
+    destinationMarketIds: z
+      .array(z.string().min(1).max(200))
+      .min(2)
+      .max(4)
+      .refine((ids) => new Set(ids).size === ids.length),
+    priceSelection: priceSelectionSchema.optional(),
+    storageDays: z.int().nonnegative().max(MAX_STORAGE_DAYS).optional(),
+    applyStorageShrinkage: z.boolean().optional(),
+  })
+  // A seller origin is either a snapshot market or a geographic place. It is
+  // never both, and never neither.
+  .refine(
+    (args) =>
+      (args.originMarketId === undefined) !==
+      (args.originLocation === undefined),
+    { message: "Provide exactly one origin: originMarketId or originLocation" },
+  );
 
 const runScenarioArgumentsSchema = z.strictObject({
   originMarketId: z.string().min(1).max(200),
@@ -549,8 +560,20 @@ function executeCompareRoutes(raw: unknown): AgentToolExecution {
   }
 
   try {
+    // A named place resolves to validated coordinates. The seller's origin is a
+    // geographic location and never has to be a market in the snapshot.
+    const resolvedOrigin =
+      parsed.data.originLocation === undefined
+        ? undefined
+        : resolveOriginLocation(parsed.data.originLocation);
+    if (resolvedOrigin !== undefined && resolvedOrigin.status !== "resolved") {
+      return unavailable("ORIGIN_UNAVAILABLE", resolvedOrigin.message);
+    }
+
     const comparison = compareRouteDestinations({
-      originMarketId: parsed.data.originMarketId,
+      ...(resolvedOrigin === undefined
+        ? { originMarketId: parsed.data.originMarketId ?? "" }
+        : { origin: resolvedOrigin.origin }),
       commodityId: parsed.data.commodityId,
       quantityKg: parsed.data.quantityKg,
       destinationMarketIds: parsed.data.destinationMarketIds,
@@ -934,6 +957,7 @@ export function listAgentTools(): Array<{
         additionalProperties: false,
         properties: {
           originMarketId: { type: "string", maxLength: 200 },
+          originLocation: { type: "string", maxLength: 200 },
           commodityId: { type: "string", maxLength: 200 },
           quantityKg: { type: "integer", minimum: 1 },
           destinationMarketIds: {
@@ -955,7 +979,6 @@ export function listAgentTools(): Array<{
           applyStorageShrinkage: { type: "boolean" },
         },
         required: [
-          "originMarketId",
           "commodityId",
           "quantityKg",
           "destinationMarketIds",
