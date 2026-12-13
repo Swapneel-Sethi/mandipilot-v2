@@ -83,11 +83,9 @@ Implemented routes:
 | Route | Status |
 |---|---|
 | `/` | Overview analytics using validated data |
-| `/markets` | Market price exploration and verified comparison flow |
 | `/decision/[id]` | Verified Decision Artifact view, costs, and scenario lab |
 | `/sources` | Provenance, assumptions, methodology, and limitations |
 | `/ask` | Agent command surface over deterministic MandiPilot tools |
-| `/history` | Route exists; no complete local history browser is implemented |
 
 APIs:
 
