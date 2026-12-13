@@ -8,7 +8,6 @@ export const navItems = [
   { href: "/", label: "Overview" },
   { href: "/ask", label: "Ask" },
   { href: "/markets", label: "Markets" },
-  { href: "/sources", label: "Sources" },
   { href: "/history", label: "History" },
 ] as const;
 

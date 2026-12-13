@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AgentConsole } from "@/components/ask/agent-console";
-import { ManualAnalysisPanel } from "@/components/ask/manual-analysis-panel";
 import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 
@@ -19,8 +18,6 @@ export default function AskPage() {
       />
 
       <AgentConsole />
-
-      <ManualAnalysisPanel />
     </>
   );
 }

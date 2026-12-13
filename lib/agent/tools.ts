@@ -625,6 +625,18 @@ function executeCompareRoutes(raw: unknown): AgentToolExecution {
               candidate.route.destination.id ===
               recommendation.destinationMarketId,
           )?.route.totalBuyerBorneCostPaise ?? null,
+        // The full ranked candidate set, so the UI can show why the winner won
+        // instead of only reporting the winner. Every value comes from the same
+        // deterministic comparison the artifact was built from.
+        candidates: comparison.candidates.map((candidate) => ({
+          rank: candidate.rank,
+          marketId: candidate.route.destination.id,
+          marketName: candidate.route.destination.name,
+          pricePaisePerQtl: candidate.route.price.paisePerQtl,
+          sellerCostPaise: candidate.route.totalSellerBorneCostPaise,
+          netRealizationPaise: candidate.route.netRealizationPaise,
+          distanceMetres: candidate.route.distance.metres,
+        })),
         authority: "deterministic comparison engine",
       },
       output: JSON.stringify(result),

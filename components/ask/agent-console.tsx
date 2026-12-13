@@ -70,6 +70,11 @@ function PerKgValue({ paise }: { paise: number | null }) {
 
 export function AgentConsole() {
   const [prompt, setPrompt] = useState("");
+  const [followUp, setFollowUp] = useState("");
+  // The question currently being answered. A ref is used because the completion
+  // handler runs from a stream callback where `prompt` state may already have
+  // been replaced by a follow-up question.
+  const activePrompt = useRef("");
   const [state, setState] = useState<ConsoleState>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
@@ -190,7 +195,7 @@ export function AgentConsole() {
       runCounter.current += 1;
       const run: RunSummary = {
         id: runCounter.current,
-        prompt: prompt.trim(),
+        prompt: activePrompt.current,
         text: event.text ?? "",
         decisionArtifactId: event.decisionArtifactId ?? null,
         decisionLink: event.decisionLink ?? null,
@@ -223,6 +228,22 @@ export function AgentConsole() {
       return;
     }
 
+    await submitPrompt(trimmed);
+  }
+
+  async function handleFollowUp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = followUp.trim();
+    if (trimmed.length === 0) {
+      return;
+    }
+
+    setFollowUp("");
+    await submitPrompt(trimmed);
+  }
+
+  async function submitPrompt(trimmed: string) {
+    activePrompt.current = trimmed;
     resetRun();
 
     let response: Response;
@@ -300,6 +321,13 @@ export function AgentConsole() {
   const snapshotCapturedAt = stringOrNull(
     comparisonDisplay?.snapshotCapturedAt,
   );
+  // The full ranked candidate set from the same deterministic comparison the
+  // artifact was built from. Used only for display; no value is recomputed.
+  const candidates: Array<Record<string, unknown>> = Array.isArray(
+    comparisonDisplay?.candidates,
+  )
+    ? (comparisonDisplay.candidates as Array<Record<string, unknown>>)
+    : [];
 
   return (
     <div className="grid gap-4 min-[1200px]:grid-cols-12">
@@ -388,6 +416,42 @@ export function AgentConsole() {
             </div>
           )}
         </Panel>
+
+        {state === "complete" ? (
+          <Panel
+            title="Ask a follow-up"
+            description="Continues this conversation with the same verified Decision Artifact in context. No page refresh needed."
+          >
+            <form onSubmit={handleFollowUp}>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                <textarea
+                  value={followUp}
+                  maxLength={MAX_PROMPT_LENGTH}
+                  onChange={(event) => setFollowUp(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (
+                      (event.metaKey || event.ctrlKey) &&
+                      event.key === "Enter"
+                    ) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  aria-label="Ask a follow-up question"
+                  placeholder="What if freight rises by 10 percent?"
+                  className="min-h-[44px] w-full resize-y rounded-control border border-border bg-surface px-3 py-2 text-[13px] leading-[18px] text-ink placeholder:text-muted focus:border-action"
+                />
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={followUp.trim().length === 0}
+                >
+                  + Ask
+                </Button>
+              </div>
+            </form>
+          </Panel>
+        ) : null}
 
         {comparisonDisplay === null ? null : (
           <Panel
@@ -488,6 +552,104 @@ export function AgentConsole() {
                 <span className="break-all font-mono text-ink">{decisionId}</span>
               </p>
             )}
+          </Panel>
+        )}
+
+        {candidates.length < 2 ? null : (
+          <Panel
+            title="Why this market won"
+            description="Every candidate the deterministic engine evaluated, ranked by seller net realization. No value here is written by the model."
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[620px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th scope="col" className="type-meta py-2 pr-3 text-muted">
+                      Rank
+                    </th>
+                    <th scope="col" className="type-meta py-2 pr-3 text-muted">
+                      Market
+                    </th>
+                    <th
+                      scope="col"
+                      className="type-meta py-2 pr-3 text-right text-muted"
+                    >
+                      Price / qtl
+                    </th>
+                    <th
+                      scope="col"
+                      className="type-meta py-2 pr-3 text-right text-muted"
+                    >
+                      Seller costs
+                    </th>
+                    <th
+                      scope="col"
+                      className="type-meta py-2 pr-3 text-right text-muted"
+                    >
+                      Net realization
+                    </th>
+                    <th scope="col" className="type-meta py-2 text-right text-muted">
+                      Distance
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {candidates.map((candidate, index) => {
+                    const rank = numberOrNull(candidate.rank) ?? index + 1;
+                    const isWinner = rank === 1;
+                    const candidateDistance = numberOrNull(
+                      candidate.distanceMetres,
+                    );
+                    return (
+                      <tr
+                        key={stringOrNull(candidate.marketId) ?? String(index)}
+                        className={
+                          isWinner
+                            ? "border-b border-border bg-action-tint"
+                            : "border-b border-border"
+                        }
+                      >
+                        <td className="tnum py-2 pr-3 text-[13px] text-ink">
+                          {rank}
+                        </td>
+                        <td className="py-2 pr-3 text-[13px] text-ink">
+                          {stringOrNull(candidate.marketName) ?? "Unavailable"}
+                          {isWinner ? (
+                            <span className="ml-2 text-[11px] font-medium text-action-strong">
+                              Winner
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="tnum py-2 pr-3 text-right text-[13px] text-ink">
+                          <PaiseValue
+                            paise={numberOrNull(candidate.pricePaisePerQtl)}
+                          />
+                        </td>
+                        <td className="tnum py-2 pr-3 text-right text-[13px] text-ink">
+                          <PaiseValue
+                            paise={numberOrNull(candidate.sellerCostPaise)}
+                          />
+                        </td>
+                        <td className="tnum py-2 pr-3 text-right text-[13px] font-medium text-ink">
+                          <PaiseValue
+                            paise={numberOrNull(candidate.netRealizationPaise)}
+                          />
+                        </td>
+                        <td className="tnum py-2 text-right text-[13px] text-ink">
+                          {candidateDistance === null
+                            ? "Unavailable"
+                            : `${formatKilometres(candidateDistance)} km`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-[12px] leading-4 text-muted">
+              Distance is a straight-line Haversine estimate between validated
+              coordinates, not road distance.
+            </p>
           </Panel>
         )}
 

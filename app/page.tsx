@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { ExampleCommands } from "@/components/overview/example-commands";
+import marketLocationsJson from "../data/market-locations.json" with {
+  type: "json",
+};
+import { OverviewNarrative } from "@/components/overview/overview-narrative";
 import { BasisBar } from "@/components/overview/basis-bar";
 import { KpiStrip } from "@/components/overview/kpi-strip";
 import { OpportunityTable } from "@/components/overview/opportunity-table";
 import {
-  OVERVIEW_DEFAULT_COMMODITY_ID,
   loadOverviewKpis,
   loadOverviewOpportunities,
-  loadOverviewPriceSpread,
 } from "@/components/overview/overview-data";
-import { PriceSpreadPanel } from "@/components/overview/price-spread-panel";
-import { SnapshotContext } from "@/components/overview/snapshot-context";
 import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 import { marketRepository } from "@/lib/market/repository.ts";
@@ -32,15 +31,22 @@ export default async function OverviewPage() {
   // serialisable validated objects are passed to the presentational
   // components. No client component touches the snapshot file.
   const kpiResult = loadOverviewKpis();
-  const priceData = loadOverviewPriceSpread(OVERVIEW_DEFAULT_COMMODITY_ID);
   const opportunities = loadOverviewOpportunities();
-  const commodity = marketRepository.getCommodityById(
-    OVERVIEW_DEFAULT_COMMODITY_ID,
-  );
   const metadata = marketRepository.getSnapshotMetadata();
-  const commodityLabel = `${commodity.name}${
-    commodity.variety ? ` · ${commodity.variety}` : ""
-  }`;
+  const source = marketRepository.getSourceMetadata();
+  const markets = marketRepository.listMarkets();
+
+  // Geographic coverage is computed from the validated location registry, so the
+  // overview reports the real numbers instead of a hand-written claim.
+  const resolvedMarketIds = new Set(
+    (marketLocationsJson.locations ?? []).map((entry) => entry.marketId),
+  );
+  const maharashtraMarkets = markets.filter(
+    (market) => market.state === "Maharashtra",
+  );
+  const maharashtraResolved = maharashtraMarkets.filter((market) =>
+    resolvedMarketIds.has(market.id),
+  ).length;
 
   const kpiItems =
     kpiResult.status === "available"
@@ -88,6 +94,33 @@ export default async function OverviewPage() {
         badge={<SnapshotStatusBadge className="lg:hidden" />}
       />
 
+      <OverviewNarrative
+        snapshot={{
+          capturedAt: metadata.capturedAt,
+          sourceUpdatedAt: metadata.sourceUpdatedAt,
+          rowCount: metadata.rowCount,
+          marketCount: metadata.marketCount,
+          commodityCount: metadata.commodityCount,
+          sha256: metadata.sha256,
+          sourceTitle: source.dataset,
+          publisher: source.publisher,
+          sourceUrl: source.url,
+          latestObservationDate:
+            kpiResult.status === "available"
+              ? kpiResult.kpis.latestObservationDate
+              : null,
+        }}
+        coordinateCoverage={{
+          resolved: resolvedMarketIds.size,
+          maharashtraResolved,
+          maharashtraTotal: maharashtraMarkets.length,
+        }}
+      />
+
+      <div className="mt-4">
+        <KpiStrip items={kpiItems} />
+      </div>
+
       <BasisBar
         data={opportunities}
         snapshotDate={
@@ -96,31 +129,10 @@ export default async function OverviewPage() {
             : null
         }
       />
-      <KpiStrip items={kpiItems} />
-
-      <div className="grid gap-4 min-[1200px]:grid-cols-12">
-        <div className="min-[1200px]:col-span-8">
-          <PriceSpreadPanel data={priceData} commodityLabel={commodityLabel} />
-        </div>
-        <div className="min-[1200px]:col-span-4">
-          <SnapshotContext
-            data={opportunities}
-            capturedAt={metadata.capturedAt}
-            sourceUpdatedAt={metadata.sourceUpdatedAt}
-            snapshotDate={
-              kpiResult.status === "available"
-                ? kpiResult.kpis.latestObservationDate
-                : null
-            }
-          />
-        </div>
-      </div>
 
       <div className="mt-6">
         <OpportunityTable data={opportunities} />
       </div>
-
-      <ExampleCommands />
     </>
   );
 }

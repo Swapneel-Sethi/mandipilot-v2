@@ -310,12 +310,13 @@ test("no direct filesystem access", () => {
   assert.equal(BASIS_SOURCE.includes("compareRouteDestinations"), false);
   assert.equal(/readFileSync|node:fs/.test(BASIS_SOURCE), false);
 
-  // The page is the only place the repository is read: one import plus two
-  // accessor calls, and no other module reads it for Overview data.
+  // The page is the only place the repository is read: one import plus three
+  // accessor calls (snapshot metadata, source metadata and the market list the
+  // provenance block needs), and no other module reads it for Overview data.
   assert.equal(
     (PAGE_SOURCE.match(/marketRepository/g) ?? []).length,
-    3,
-    "one import and two accessor calls",
+    4,
+    "one import and three accessor calls",
   );
   assert.equal(
     (PAGE_SOURCE.match(/marketRepository\.get\w+\(/g) ?? []).length,
@@ -324,7 +325,7 @@ test("no direct filesystem access", () => {
   assert.equal(
     (PAGE_SOURCE.match(/loadOverviewOpportunities|loadOverviewKpis|loadOverviewPriceSpread/g) ?? [])
       .length,
-    6,
+    4,
     "one import and one call site per loader",
   );
 });
@@ -361,12 +362,13 @@ test("no external API calls", async () => {
 // ---------------------------------------------------------------------------
 
 test("overview section order is correct", () => {
+  // The overview leads with the problem/solution/data narrative, then the
+  // verified snapshot KPIs, the opportunity basis and the opportunity table.
   const order = [
     "PageHeader",
-    "BasisBar",
+    "OverviewNarrative",
     "KpiStrip",
-    "PriceSpreadPanel",
-    "SnapshotContext",
+    "BasisBar",
     "OpportunityTable",
   ];
 
@@ -377,12 +379,12 @@ test("overview section order is correct", () => {
     cursor = index;
   }
 
-  assert.ok(PAGE_SOURCE.indexOf("<PageHeader") < PAGE_SOURCE.indexOf("<BasisBar"));
-  assert.ok(PAGE_SOURCE.indexOf("<BasisBar") < PAGE_SOURCE.indexOf("<KpiStrip"));
-  assert.ok(PAGE_SOURCE.indexOf("<KpiStrip") < PAGE_SOURCE.indexOf("<PriceSpreadPanel"));
+  assert.ok(PAGE_SOURCE.indexOf("<PageHeader") < PAGE_SOURCE.indexOf("<OverviewNarrative"));
   assert.ok(
-    PAGE_SOURCE.indexOf("<PriceSpreadPanel") < PAGE_SOURCE.indexOf("<OpportunityTable"),
+    PAGE_SOURCE.indexOf("<OverviewNarrative") < PAGE_SOURCE.indexOf("<KpiStrip"),
   );
+  assert.ok(PAGE_SOURCE.indexOf("<KpiStrip") < PAGE_SOURCE.indexOf("<BasisBar"));
+  assert.ok(PAGE_SOURCE.indexOf("<BasisBar") < PAGE_SOURCE.indexOf("<OpportunityTable"));
 });
 
 test("no duplicate provenance or freshness components", () => {
@@ -398,8 +400,9 @@ test("no duplicate provenance or freshness components", () => {
   );
   assert.ok(navSource.includes("SnapshotStatusBadge"));
 
-  // Exactly one provenance panel: the snapshot context.
-  const provenancePanels = PAGE_SOURCE.match(/<SnapshotContext/g) ?? [];
+  // Exactly one provenance block: the overview narrative carries the source,
+  // snapshot hash and coordinate attribution. There is no second panel.
+  const provenancePanels = PAGE_SOURCE.match(/<OverviewNarrative/g) ?? [];
   assert.equal(provenancePanels.length, 1);
 
   // The basis bar and the opportunity table each carry their own assumption
