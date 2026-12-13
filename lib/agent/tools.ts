@@ -723,7 +723,7 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
         })),
         authority: "deterministic comparison engine",
       },
-      output: JSON.stringify(modelResult),
+      output: JSON.stringify(result),
       authoritative: {
         decisionArtifact,
         comparisonRequest: comparison.request,
