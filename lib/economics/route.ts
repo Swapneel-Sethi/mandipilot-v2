@@ -24,6 +24,10 @@ import {
   assumptionRegistry,
   getAssumption,
 } from "./assumptions.ts";
+import {
+  getMarketChargeOverrides,
+  type MarketCharge,
+} from "../market/market-charges.ts";
 
 export const ROUTE_ENGINE_VERSION = "1.0.0" as const;
 export const ROUTE_ROUNDING = "half_up" as const;
@@ -646,6 +650,30 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
   const requestedKg = request.quantityKg;
   const grossSaleValuePaise = mulDivRound(pricePaise, requestedKg, 100);
 
+  const marketChargeOverrides = getMarketChargeOverrides(
+    request.destinationMarketId,
+    request.commodityId,
+  );
+
+  function getMarketAssumption(assumptionId: string): EconomicAssumption {
+    const override = marketChargeOverrides.get(assumptionId);
+    if (override !== undefined) {
+      const global = getAssumption(assumptionId);
+      return {
+        ...global,
+        value: override.value,
+        unit: override.unit,
+        basis: override.basis ?? global.basis,
+        evidenceKind: override.evidenceKind,
+        sourceUrl: override.sourceUrl,
+        sourceTitle: override.sourceTitle,
+        sourceNote: override.appliesTo,
+        appliesTo: override.appliesTo,
+      };
+    }
+    return getAssumption(assumptionId);
+  }
+
   const costLines: RouteCostLine[] = [];
   const usedAssumptions: Array<{
     id: string;
@@ -672,7 +700,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
     }
   };
 
-  const freight = getAssumption("road-freight-national-benchmark");
+  const freight = getMarketAssumption("road-freight-national-benchmark");
   if (assumptionApplies(freight, destinationMarket.state)) {
     const freightValue =
       request.freightPaisePerTonneKmOverride ?? freight.value;
@@ -688,7 +716,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
     );
   }
 
-  const commission = getAssumption("commission-adati-maharashtra");
+  const commission = getMarketAssumption("commission-adati-maharashtra");
   if (assumptionApplies(commission, destinationMarket.state)) {
     const amount = mulDivRound(
       grossSaleValuePaise,
@@ -702,7 +730,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
     );
   }
 
-  const marketFee = getAssumption("market-fee-maharashtra-apmc");
+  const marketFee = getMarketAssumption("market-fee-maharashtra-apmc");
   if (assumptionApplies(marketFee, destinationMarket.state)) {
     const amount = mulDivRound(grossSaleValuePaise, marketFee.value, 10_000);
     pushLine(
@@ -712,7 +740,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
     );
   }
 
-  const supervision = getAssumption(
+  const supervision = getMarketAssumption(
     "supervision-cost-maharashtra-apmc",
   );
   if (assumptionApplies(supervision, destinationMarket.state)) {
@@ -732,7 +760,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
   ] as const;
 
   for (const assumptionId of sellerLabourAssumptionIds) {
-    const assumption = getAssumption(assumptionId);
+    const assumption = getMarketAssumption(assumptionId);
     if (!assumptionApplies(assumption, destinationMarket.state)) {
       continue;
     }
@@ -745,7 +773,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
   }
 
   if (request.storageDays !== undefined && request.storageDays > 0) {
-    const storage = getAssumption("storage-cost-configurable");
+    const storage = getMarketAssumption("storage-cost-configurable");
     const months = Math.ceil(request.storageDays / 30);
     const amount = mulDivRound(
       requestedKg * months,
@@ -796,7 +824,7 @@ export function calculateRouteEconomics(input: RouteRequest): RouteResult {
       );
     }
 
-    const shrinkageAssumption = getAssumption(shrinkageAssumptionId);
+    const shrinkageAssumption = getMarketAssumption(shrinkageAssumptionId);
     shrinkageKg = mulDivRound(
       requestedKg,
       shrinkageAssumption.value * request.storageDays,
