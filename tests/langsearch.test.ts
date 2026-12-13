@@ -318,6 +318,38 @@ test("the response body carries sources and no monetary field", async () => {
   }
 });
 
+test("a market with a published registry schedule answers without searching", async () => {
+  const original = process.env.LANGSEARCH_API_KEY;
+  delete process.env.LANGSEARCH_API_KEY;
+  try {
+    const response = await postMarketCharges(
+      new Request("http://localhost/api/market-charges", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          marketId: "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+        }),
+      }),
+    );
+    const body = (await response.json()) as {
+      status?: string;
+      source?: string;
+      sources?: Array<{ url: string }>;
+    };
+
+    assert.equal(response.status, 200);
+    assert.equal(body.status, "ok");
+    assert.equal(body.source, "registry");
+    assert.equal(body.sources?.length, 1);
+    assert.equal(
+      body.sources?.[0]?.url,
+      "https://apmclasalgaon.com/eng/market-size.php",
+    );
+  } finally {
+    if (original !== undefined) process.env.LANGSEARCH_API_KEY = original;
+  }
+});
+
 test("an unknown market is rejected instead of searched", async () => {
   const response = await postMarketCharges(
     new Request("http://localhost/api/market-charges", {
@@ -331,6 +363,7 @@ test("an unknown market is rejected instead of searched", async () => {
   assert.equal(response.status, 404);
   assert.equal(body.code, "UNKNOWN_MARKET");
 });
+
 
 test("an empty body is rejected as an invalid request", async () => {
   const response = await postMarketCharges(

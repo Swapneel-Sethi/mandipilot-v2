@@ -2,6 +2,7 @@ import { z } from "zod";
 import { marketRepository } from "../../../lib/market/repository.ts";
 import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
 import { searchMarketChargeSources } from "../../../lib/search/langsearch.ts";
+import { knownChargeSchedule } from "../../../lib/economics/known-charge-schedules.ts";
 
 /**
  * Source discovery for a market's published charge schedule.
@@ -70,11 +71,27 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  // A market whose own published schedule already backs the rates in use needs
+  // no search: the registry source is the answer, and it is authoritative.
+  const known = knownChargeSchedule(marketId);
+  if (known !== undefined) {
+    return json(
+      {
+        status: "ok",
+        source: "registry",
+        market: { id: market.id, name: market.name, district: market.district },
+        sources: [{ title: known.title, url: known.url, snippet: "" }],
+        message:
+          "This market's published schedule is the source for the charges in use. Open it to verify every rate.",
+      },
+      200,
+    );
+  }
+
   const result = await searchMarketChargeSources({
     marketName: market.name,
     district: market.district,
   });
-
   if (result.status === "unconfigured") {
     return json(
       {
