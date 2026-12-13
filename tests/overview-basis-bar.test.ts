@@ -496,7 +496,7 @@ test("integration: full Overview renders the deterministic loader result", async
   assert.equal(displayed.candidatePoolSize, 11);
   assert.equal(displayed.compared, 4);
   assert.equal(displayed.rankOne, "APMC Sinner");
-  assert.equal(displayed.rankOneNet, 21_413_265);
+  assert.equal(displayed.rankOneNet, 22_313_265);
   assert.equal(displayed.snapshotDate, "2026-12-11");
   assert.equal(displayed.commodity, "Onion · Red");
   assert.equal(displayed.quantity, 10_000);

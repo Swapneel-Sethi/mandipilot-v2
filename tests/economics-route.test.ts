@@ -59,22 +59,22 @@ test("computes deterministic onion route with exact conservation", async () => {
   assert.equal(first.price.paisePerQtl, 210_000);
 
   assert.equal(first.grossSaleValuePaise, 21_000_000);
-  assert.equal(first.totalSellerBorneCostPaise, 1_103_503);
-  assert.equal(first.netRealizationPaise, 19_896_497);
+  assert.equal(first.totalSellerBorneCostPaise, 263_503);
+  assert.equal(first.netRealizationPaise, 20_736_497);
   assert.deepEqual(first.netPerKg, {
-    roundedPaise: 1_990,
+    roundedPaise: 2_074,
     unit: "paise_per_kg",
-    exactRupees: "19.896497",
+    exactRupees: "20.736497",
   });
   assert.deepEqual(first.netPerQuintal, {
-    roundedPaise: 198_965,
+    roundedPaise: 207_365,
     unit: "paise_per_quintal",
-    exactRupees: "1989.6497",
+    exactRupees: "2073.6497",
   });
   assert.deepEqual(first.netPerTonne, {
-    roundedPaise: 1_989_650,
+    roundedPaise: 2_073_650,
     unit: "paise_per_tonne",
-    exactRupees: "19896.497",
+    exactRupees: "20736.497",
   });
 
   assert.equal(
@@ -222,8 +222,8 @@ test("golden demo derives cost lines and net rates from registry units", async (
   );
   assert.equal(result.netPerKg.unit, "paise_per_kg");
   assert.equal(result.netPerTonne.unit, "paise_per_tonne");
-  assert.equal(result.netPerKg.exactRupees, "19.896497");
-  assert.equal(result.netPerTonne.exactRupees, "19896.497");
+  assert.equal(result.netPerKg.exactRupees, "20.736497");
+  assert.equal(result.netPerTonne.exactRupees, "20736.497");
 });
 
 test("keeps buyer-borne market fees out of seller net realization", async () => {
@@ -248,7 +248,7 @@ test("keeps buyer-borne market fees out of seller net realization", async () => 
   assert.equal(supervision.deductedFromSellerNet, false);
   assert.equal(supervision.amountPaise, 10_500);
 
-  assert.equal(result.totalBuyerBorneCostPaise, 220_500);
+  assert.equal(result.totalBuyerBorneCostPaise, 1_060_500);
   assert.ok(
     result.costLines.every(
       (line) =>

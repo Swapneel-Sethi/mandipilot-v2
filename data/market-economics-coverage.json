@@ -1,0 +1,2943 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "state": "Maharashtra",
+  "marketCount": 183,
+  "marketsAudited": 183,
+  "exactMarketCoverage": 1,
+  "commoditySpecificCoverage": 1,
+  "statewideStatutoryCoverage": 182,
+  "benchmarkOnlyCoverage": 0,
+  "unresolvedCoverage": 0,
+  "materialSellerChargeUnresolved": 182,
+  "officialSources": 365,
+  "totalSources": 365,
+  "fruitCommodityRecords": 22,
+  "vegetableCommodityRecords": 38,
+  "unresolvedFruitRecords": 0,
+  "unresolvedVegetableRecords": 0,
+  "markets": [
+    {
+      "market": "APMC Lasalgaon",
+      "district": "Nashik",
+      "coverageStatus": "EXACT_MARKET_COMMODITY",
+      "chargeCoverage": "complete",
+      "majorUnresolvedItems": [],
+      "sourceCount": 1,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "high"
+    },
+    {
+      "market": "APMC Jamkhed",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Karjat",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kopargaon",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Rahata",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Sangamner",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Shevgaon",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Shrirampur",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Karjat(Rashin)",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Omchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Shevgaon(Bodhegaon)",
+      "district": "Ahilyanagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Akola(Borgaon Manju)",
+      "district": "Akola",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Akola",
+      "district": "Akola",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Murtizapur",
+      "district": "Akola",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Late Vasantraoji Dandale Khajgi Krushi Bazar, Tal Balapur, Dist Akola",
+      "district": "Akola",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Amrawati(Frui & Veg. Market)",
+      "district": "Amarawati",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Daryapur",
+      "district": "Amarawati",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Dhamngaon-Railway",
+      "district": "Amarawati",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Dharni",
+      "district": "Amarawati",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Varud(Rajura Bazar)",
+      "district": "Amarawati",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Gevrai",
+      "district": "Beed",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kille Dharur",
+      "district": "Beed",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Majalgaon",
+      "district": "Beed",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Bhandara",
+      "district": "Bhandara",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Buldhana",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chikali",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Deoulgaon Raja",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Khamgaon",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Lonar",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Malkapur",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Mehekar",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Nandura",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Shegaon",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Maharaja Agresen Pvt Krushi Utappan Bazar Samati, Dist Buldhana",
+      "district": "Buldhana",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Brahmpuri",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chandrapur",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chimur",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Gondpimpri",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Mul",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Nagbhid",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Pombhurna",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Rajura",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Savali",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Chandrapur(Ganjwad)",
+      "district": "Chandrapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chattrapati Sambhajinagar",
+      "district": "Chattrapati Sambhajinagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Vaijpur",
+      "district": "Chattrapati Sambhajinagar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Murum",
+      "district": "Dharashiv",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Paranda",
+      "district": "Dharashiv",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Tuljapur",
+      "district": "Dharashiv",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Umarga",
+      "district": "Dharashiv",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chamorshi",
+      "district": "Gadchiroli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Gadchiroli",
+      "district": "Gadchiroli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Amgaon",
+      "district": "Gondiya",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Gondiya",
+      "district": "Gondiya",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Bhusaval",
+      "district": "Jalgaon",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chopda",
+      "district": "Jalgaon",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Jalgaon",
+      "district": "Jalgaon",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Pachora",
+      "district": "Jalgaon",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Parola",
+      "district": "Jalgaon",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ambad (Vadigodri)",
+      "district": "Jalna",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Jalana",
+      "district": "Jalna",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Mantha",
+      "district": "Jalna",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kolhapur",
+      "district": "Kolhapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Vadgaonpeth",
+      "district": "Kolhapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Kolhapur(Laxmipuri)",
+      "district": "Kolhapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ahmedpur",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Aurad Shahajani",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ausa",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chakur",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Devani",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Latur",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Udgir",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Latur(Murud)",
+      "district": "Latur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Mumbai",
+      "district": "Mumbai",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Mumbai- Fruit Market",
+      "district": "Mumbai",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Mumbai-Onion & Potato Market",
+      "district": "Mumbai",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Hingna",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kalmeshwar",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kamthi",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Katol",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Mandhal",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Nagpur",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Parshiwani",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Savner",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Umared",
+      "district": "Nagpur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Bhokar",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Dharmabad",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Hadgaon",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Himayatnagar",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kinwat",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Loha",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Naigaon",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Hadgaon(Tamsa)",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Naigaon(Kuntur)",
+      "district": "Nanded",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Dhadgaon",
+      "district": "Nandurbar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Nandurbar",
+      "district": "Nandurbar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Taloda",
+      "district": "Nandurbar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Chandwad",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Devala",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ghoti",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Manmad",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Nampur",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Nandgaon",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Nasik",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Pimpalgaon Baswant",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Satana",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Sinner",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Umrane",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Yeola",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Lasalgaon(Niphad)",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Lasalgaon(Vinchur)",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Perfect Krishi Market Yard Pvt Ltd, Dist Nashik",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Pimpalgaon Baswant(Saykheda)",
+      "district": "Nashik",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Palghar",
+      "district": "Palghar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC VASAI",
+      "district": "Palghar",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Manwat",
+      "district": "Parbhani",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Parbhani",
+      "district": "Parbhani",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Tadkalas",
+      "district": "Parbhani",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Baramati",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Indapur",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Khed",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Manchar",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Pune",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Junnar(Narayangaon)",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Junnar(Otur)",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Khed(Chakan)",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Pune(Khadiki)",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Pune(Manjri)",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Pune(Moshi)",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Pune(Pimpri)",
+      "district": "Pune",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Alibagh",
+      "district": "Raigad",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Karjat(Raigad)",
+      "district": "Raigad",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Murud",
+      "district": "Raigad",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Panvel",
+      "district": "Raigad",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ratnagiri (Nachane)",
+      "district": "Ratnagiri",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Islampur",
+      "district": "Sangli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Palus",
+      "district": "Sangli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Sangli",
+      "district": "Sangli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Tasgaon",
+      "district": "Sangli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Vita",
+      "district": "Sangli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Sangli(Phale, Bhajipala Market)",
+      "district": "Sangli",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Patan",
+      "district": "Satara",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Vai",
+      "district": "Satara",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Akluj",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Barshi",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Dudhani",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Karmala",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kurdwadi",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Mangal Wedha",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Mohol",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Sangola",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Solapur",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Barshi(Vairag)",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Laxmi-Sopan Agriculture Produce Marketing Co Ltd, Barshi, Dist Solapur",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Perfect Krushi Market Yard, Tal Madha, Dist Solapur",
+      "district": "Solapur",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Kalyan",
+      "district": "Thane",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Murbad",
+      "district": "Thane",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ulhasnagar",
+      "district": "Thane",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Arvi",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ashti",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Hinganghat",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Pulgaon",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Samudrapur",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Sindi",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Ashti(Karanja)",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Sindi (Selu)",
+      "district": "Wardha",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "AGRICALTUR PRODUCE MARKET COMMITEE SUB YARD ANSING",
+      "district": "Washim",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Agriculture Produce Market Committee Washim",
+      "district": "Washim",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Karanja",
+      "district": "Washim",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Manora",
+      "district": "Washim",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Babhulgaon",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ghatanji",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Pandhakawada",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Pusad",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Ralegaon",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Umarkhed",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Vani",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC Yavatmal",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "APMC ZariZamini",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Mahavira Agricare Pvt Ltd, Lalguda, Wani, Dist Yevatmal",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Mahesh Krushi Utpanna Bazar, Digras, Dist Yeotmal",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Shekari Krushi Khajgi Bazar, Arni, Dist Yavatmal",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    },
+    {
+      "market": "Umarked(Danki)",
+      "district": "Yavatmal",
+      "coverageStatus": "STATEWIDE_STATUTORY",
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
+      "sourceCount": 2,
+      "lastVerificationDate": "2026-12-14T00:00:00Z",
+      "confidence": "medium"
+    }
+  ]
+}

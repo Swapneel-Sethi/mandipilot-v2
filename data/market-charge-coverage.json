@@ -1,0 +1,1476 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-13T00:00:00Z",
+  "sourceMetadata": {
+    "id": "market-charge-coverage",
+    "publisher": "MandiPilot v2",
+    "method": "manual_classification_from_verified_sources",
+    "note": "Coverage status for all Maharashtra markets in the validated snapshot. Statuses: exact_market_schedule, market_commodity_schedule, general_market_schedule, statewide_rule, official_benchmark_only, unresolved."
+  },
+  "marketCoverage": [
+    {
+      "marketId": "mkt-maharashtra-washim-agricaltur-produce-market-commitee-sub-yard-ansing-9e098cbb73",
+      "marketName": "AGRICALTUR PRODUCE MARKET COMMITEE SUB YARD ANSING",
+      "district": "Washim",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-washim-agriculture-produce-market-committee-washim-af8e87fb10",
+      "marketName": "Agriculture Produce Market Committee Washim",
+      "district": "Washim",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-akola-akola-borgaon-manju-a6133283aa",
+      "marketName": "Akola(Borgaon Manju)",
+      "district": "Akola",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-amarawati-amrawati-frui-veg-market-7a6840251b",
+      "marketName": "Amrawati(Frui & Veg. Market)",
+      "district": "Amarawati",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-ahmedpur-857d7d34fa",
+      "marketName": "APMC Ahmedpur",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-akluj-5ce0b5c769",
+      "marketName": "APMC Akluj",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-akola-apmc-akola-4e0cd0ddbc",
+      "marketName": "APMC Akola",
+      "district": "Akola",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-raigad-apmc-alibagh-494e8a5d97",
+      "marketName": "APMC Alibagh",
+      "district": "Raigad",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalna-apmc-ambad-vadigodri-a1922fa6e0",
+      "marketName": "APMC Ambad (Vadigodri)",
+      "district": "Jalna",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-gondiya-apmc-amgaon-931c9b9238",
+      "marketName": "APMC Amgaon",
+      "district": "Gondiya",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-apmc-arvi-67f503f064",
+      "marketName": "APMC Arvi",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-apmc-ashti-f433daa6bc",
+      "marketName": "APMC Ashti",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-aurad-shahajani-be6c817479",
+      "marketName": "APMC Aurad Shahajani",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-ausa-4fe41c2f61",
+      "marketName": "APMC Ausa",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-babhulgaon-04e956eb06",
+      "marketName": "APMC Babhulgaon",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-apmc-baramati-a99c47a27b",
+      "marketName": "APMC Baramati",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-barshi-65543614e2",
+      "marketName": "APMC Barshi",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-bhandara-apmc-bhandara-dca2640d2b",
+      "marketName": "APMC Bhandara",
+      "district": "Bhandara",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-apmc-bhokar-ab338c854d",
+      "marketName": "APMC Bhokar",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalgaon-apmc-bhusaval-dcdfd822dd",
+      "marketName": "APMC Bhusaval",
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-brahmpuri-68f6446f0c",
+      "marketName": "APMC Brahmpuri",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-buldhana-2b65b33d71",
+      "marketName": "APMC Buldhana",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-chakur-8a73baed96",
+      "marketName": "APMC Chakur",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-gadchiroli-apmc-chamorshi-6e7de15d62",
+      "marketName": "APMC Chamorshi",
+      "district": "Gadchiroli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-chandrapur-9f5f7df971",
+      "marketName": "APMC Chandrapur",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-chandwad-a3947252bc",
+      "marketName": "APMC Chandwad",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-chattrapati-sambhajinagar-117fefd487",
+      "marketName": "APMC Chattrapati Sambhajinagar",
+      "district": "Chattrapati Sambhajinagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-chikali-d91761554c",
+      "marketName": "APMC Chikali",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-chimur-125f8e22b9",
+      "marketName": "APMC Chimur",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalgaon-apmc-chopda-2eae72a3c4",
+      "marketName": "APMC Chopda",
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-amarawati-apmc-daryapur-e982b16952",
+      "marketName": "APMC Daryapur",
+      "district": "Amarawati",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-deoulgaon-raja-ae2163fce9",
+      "marketName": "APMC Deoulgaon Raja",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-devala-4cc3f231de",
+      "marketName": "APMC Devala",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-devani-dd51b7950c",
+      "marketName": "APMC Devani",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nandurbar-apmc-dhadgaon-160e0f9a1d",
+      "marketName": "APMC Dhadgaon",
+      "district": "Nandurbar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-amarawati-apmc-dhamngaon-railway-92d2cf692d",
+      "marketName": "APMC Dhamngaon-Railway",
+      "district": "Amarawati",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-apmc-dharmabad-530def5c78",
+      "marketName": "APMC Dharmabad",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-amarawati-apmc-dharni-2c5617d84a",
+      "marketName": "APMC Dharni",
+      "district": "Amarawati",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-dudhani-4229fa9265",
+      "marketName": "APMC Dudhani",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-gadchiroli-apmc-gadchiroli-5f3d653b7a",
+      "marketName": "APMC Gadchiroli",
+      "district": "Gadchiroli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-beed-apmc-gevrai-728438c200",
+      "marketName": "APMC Gevrai",
+      "district": "Beed",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-ghatanji-fcefdd7039",
+      "marketName": "APMC Ghatanji",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-ghoti-d60a485735",
+      "marketName": "APMC Ghoti",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-gondiya-apmc-gondiya-d6fd10df1f",
+      "marketName": "APMC Gondiya",
+      "district": "Gondiya",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-gondpimpri-4c78f702fb",
+      "marketName": "APMC Gondpimpri",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-apmc-hadgaon-d2b197263c",
+      "marketName": "APMC Hadgaon",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-apmc-himayatnagar-7340a98651",
+      "marketName": "APMC Himayatnagar",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-apmc-hinganghat-dd619c588c",
+      "marketName": "APMC Hinganghat",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-hingna-9cb35b079d",
+      "marketName": "APMC Hingna",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-apmc-indapur-a0451458bc",
+      "marketName": "APMC Indapur",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-sangli-apmc-islampur-b76d002e24",
+      "marketName": "APMC Islampur",
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalna-apmc-jalana-189a2eab9d",
+      "marketName": "APMC Jalana",
+      "district": "Jalna",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalgaon-apmc-jalgaon-9cce863fd9",
+      "marketName": "APMC Jalgaon",
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2",
+      "marketName": "APMC Jamkhed",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-kalmeshwar-e4a451ffaa",
+      "marketName": "APMC Kalmeshwar",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-thane-apmc-kalyan-fca85e98e8",
+      "marketName": "APMC Kalyan",
+      "district": "Thane",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-kamthi-d1cd5f2bf1",
+      "marketName": "APMC Kamthi",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-washim-apmc-karanja-38c2c1a178",
+      "marketName": "APMC Karanja",
+      "district": "Washim",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-apmc-karjat-52e1a62ec0",
+      "marketName": "APMC Karjat",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-raigad-apmc-karjat-raigad-614caf0ef1",
+      "marketName": "APMC Karjat(Raigad)",
+      "district": "Raigad",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-karmala-e61acc0a4e",
+      "marketName": "APMC Karmala",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-katol-c5af71df3b",
+      "marketName": "APMC Katol",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-khamgaon-a9f205c1c3",
+      "marketName": "APMC Khamgaon",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-apmc-khed-c0ae8081df",
+      "marketName": "APMC Khed",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-beed-apmc-kille-dharur-074e216949",
+      "marketName": "APMC Kille Dharur",
+      "district": "Beed",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-apmc-kinwat-e14b0368e6",
+      "marketName": "APMC Kinwat",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-kolhapur-apmc-kolhapur-fa913a16f8",
+      "marketName": "APMC Kolhapur",
+      "district": "Kolhapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-apmc-kopargaon-efed29684b",
+      "marketName": "APMC Kopargaon",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-kurdwadi-cedbd5e988",
+      "marketName": "APMC Kurdwadi",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+      "marketName": "APMC Lasalgaon",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "exact_market_schedule",
+      "commodityCoverage": "all"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-latur-9c9b07ced0",
+      "marketName": "APMC Latur",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-apmc-loha-1849fe1a0a",
+      "marketName": "APMC Loha",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-lonar-da2b36bcab",
+      "marketName": "APMC Lonar",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-beed-apmc-majalgaon-cacbbe3c69",
+      "marketName": "APMC Majalgaon",
+      "district": "Beed",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-malkapur-21eeabf6e9",
+      "marketName": "APMC Malkapur",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-apmc-manchar-0bceaf81cb",
+      "marketName": "APMC Manchar",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-mandhal-8e0618c677",
+      "marketName": "APMC Mandhal",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-mangal-wedha-aa7f52fcf4",
+      "marketName": "APMC Mangal Wedha",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-manmad-98cb8669b5",
+      "marketName": "APMC Manmad",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-washim-apmc-manora-8f61b4f6f7",
+      "marketName": "APMC Manora",
+      "district": "Washim",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalna-apmc-mantha-b9c70ee40d",
+      "marketName": "APMC Mantha",
+      "district": "Jalna",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-parbhani-apmc-manwat-7743d89fbd",
+      "marketName": "APMC Manwat",
+      "district": "Parbhani",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-mehekar-aad35f0b53",
+      "marketName": "APMC Mehekar",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-mohol-7644927fb5",
+      "marketName": "APMC Mohol",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-mul-f94c776355",
+      "marketName": "APMC Mul",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-mumbai-apmc-mumbai-a0a62b3187",
+      "marketName": "APMC Mumbai",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-thane-apmc-murbad-3460b64c07",
+      "marketName": "APMC Murbad",
+      "district": "Thane",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-akola-apmc-murtizapur-706980328c",
+      "marketName": "APMC Murtizapur",
+      "district": "Akola",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-raigad-apmc-murud-2219bfa378",
+      "marketName": "APMC Murud",
+      "district": "Raigad",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-dharashiv-apmc-murum-99cc7afe39",
+      "marketName": "APMC Murum",
+      "district": "Dharashiv",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-nagbhid-e09fcf59e3",
+      "marketName": "APMC Nagbhid",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-nagpur-80dacd78b6",
+      "marketName": "APMC Nagpur",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-apmc-naigaon-849ebeddee",
+      "marketName": "APMC Naigaon",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-nampur-b6e715cfba",
+      "marketName": "APMC Nampur",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-nandgaon-fa1072c3a8",
+      "marketName": "APMC Nandgaon",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-nandura-285b37ecfc",
+      "marketName": "APMC Nandura",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nandurbar-apmc-nandurbar-bdffacf448",
+      "marketName": "APMC Nandurbar",
+      "district": "Nandurbar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-nasik-210c732adc",
+      "marketName": "APMC Nasik",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalgaon-apmc-pachora-bce37f7c8b",
+      "marketName": "APMC Pachora",
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-palghar-apmc-palghar-b38497cae8",
+      "marketName": "APMC Palghar",
+      "district": "Palghar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-sangli-apmc-palus-4b33cf2428",
+      "marketName": "APMC Palus",
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-pandhakawada-98bfc07abd",
+      "marketName": "APMC Pandhakawada",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-raigad-apmc-panvel-91ffde1644",
+      "marketName": "APMC Panvel",
+      "district": "Raigad",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-dharashiv-apmc-paranda-67aac704a4",
+      "marketName": "APMC Paranda",
+      "district": "Dharashiv",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-parbhani-apmc-parbhani-0f53edaa9b",
+      "marketName": "APMC Parbhani",
+      "district": "Parbhani",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-jalgaon-apmc-parola-a728eb0c2d",
+      "marketName": "APMC Parola",
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-parshiwani-f7c97b9a43",
+      "marketName": "APMC Parshiwani",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-satara-apmc-patan-f909791f62",
+      "marketName": "APMC Patan",
+      "district": "Satara",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-pimpalgaon-baswant-9bb032bde4",
+      "marketName": "APMC Pimpalgaon Baswant",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-pombhurna-e009db61b6",
+      "marketName": "APMC Pombhurna",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-apmc-pulgaon-6cecaacffc",
+      "marketName": "APMC Pulgaon",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-apmc-pune-7a29569517",
+      "marketName": "APMC Pune",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-pusad-7f16d533d1",
+      "marketName": "APMC Pusad",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-apmc-rahata-374ffc2a92",
+      "marketName": "APMC Rahata",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-rajura-920dcf5834",
+      "marketName": "APMC Rajura",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-ralegaon-2fb8891ed6",
+      "marketName": "APMC Ralegaon",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ratnagiri-apmc-ratnagiri-nachane-f9367a4f8a",
+      "marketName": "APMC Ratnagiri (Nachane)",
+      "district": "Ratnagiri",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-apmc-samudrapur-cab66acc30",
+      "marketName": "APMC Samudrapur",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-apmc-sangamner-ba03fc48d9",
+      "marketName": "APMC Sangamner",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-sangli-apmc-sangli-fbc7a18a94",
+      "marketName": "APMC Sangli",
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-sangola-f259935fc2",
+      "marketName": "APMC Sangola",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-satana-fd44b36367",
+      "marketName": "APMC Satana",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-apmc-savali-46783c3c48",
+      "marketName": "APMC Savali",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-savner-a5233e6f6f",
+      "marketName": "APMC Savner",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-apmc-shegaon-6e57732a6e",
+      "marketName": "APMC Shegaon",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-apmc-shevgaon-1dea8fe337",
+      "marketName": "APMC Shevgaon",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-apmc-shrirampur-489f52eda6",
+      "marketName": "APMC Shrirampur",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-apmc-sindi-0a754a4531",
+      "marketName": "APMC Sindi",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-sinner-baea073944",
+      "marketName": "APMC Sinner",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-solapur-8d4dd1e726",
+      "marketName": "APMC Solapur",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-parbhani-apmc-tadkalas-3cfbb8b7ee",
+      "marketName": "APMC Tadkalas",
+      "district": "Parbhani",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nandurbar-apmc-taloda-9021bd6151",
+      "marketName": "APMC Taloda",
+      "district": "Nandurbar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-sangli-apmc-tasgaon-c2543617ea",
+      "marketName": "APMC Tasgaon",
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-dharashiv-apmc-tuljapur-3e82594763",
+      "marketName": "APMC Tuljapur",
+      "district": "Dharashiv",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-udgir-94c537c06d",
+      "marketName": "APMC Udgir",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-thane-apmc-ulhasnagar-7188392029",
+      "marketName": "APMC Ulhasnagar",
+      "district": "Thane",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-umared-e2332f2f03",
+      "marketName": "APMC Umared",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-dharashiv-apmc-umarga-bc4704fa6c",
+      "marketName": "APMC Umarga",
+      "district": "Dharashiv",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-umarkhed-c475b61781",
+      "marketName": "APMC Umarkhed",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0",
+      "marketName": "APMC Umrane",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-kolhapur-apmc-vadgaonpeth-d48bba5979",
+      "marketName": "APMC Vadgaonpeth",
+      "district": "Kolhapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-satara-apmc-vai-c2d26506eb",
+      "marketName": "APMC Vai",
+      "district": "Satara",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-vaijpur-0142e923c3",
+      "marketName": "APMC Vaijpur",
+      "district": "Chattrapati Sambhajinagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-vani-d0c0d87372",
+      "marketName": "APMC Vani",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-palghar-apmc-vasai-7077d05164",
+      "marketName": "APMC VASAI",
+      "district": "Palghar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-sangli-apmc-vita-b5b8c00172",
+      "marketName": "APMC Vita",
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-yavatmal-3e3ae48804",
+      "marketName": "APMC Yavatmal",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-yeola-2aa55a40f2",
+      "marketName": "APMC Yeola",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-apmc-zarizamini-e402b13581",
+      "marketName": "APMC ZariZamini",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-ashti-karanja-5c2b8909c2",
+      "marketName": "Ashti(Karanja)",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-barshi-vairag-12c456945b",
+      "marketName": "Barshi(Vairag)",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-chandrapur-chandrapur-ganjwad-6b55bceb47",
+      "marketName": "Chandrapur(Ganjwad)",
+      "district": "Chandrapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-hadgaon-tamsa-7d88b5a016",
+      "marketName": "Hadgaon(Tamsa)",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-junnar-narayangaon-701bc08168",
+      "marketName": "Junnar(Narayangaon)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-junnar-otur-464b5d1c09",
+      "marketName": "Junnar(Otur)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-karjat-rashin-bf6c69b939",
+      "marketName": "Karjat(Rashin)",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-khed-chakan-46104a7ef4",
+      "marketName": "Khed(Chakan)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-kolhapur-kolhapur-laxmipuri-28ac41e8d3",
+      "marketName": "Kolhapur(Laxmipuri)",
+      "district": "Kolhapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-lasalgaon-niphad-4191a95e3d",
+      "marketName": "Lasalgaon(Niphad)",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-lasalgaon-vinchur-96d8a1f996",
+      "marketName": "Lasalgaon(Vinchur)",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-akola-late-vasantraoji-dandale-khajgi-krushi-bazar-tal-balapur-dist--b973872942",
+      "marketName": "Late Vasantraoji Dandale Khajgi Krushi Bazar, Tal Balapur, Dist Akola",
+      "district": "Akola",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-latur-murud-7cd657d530",
+      "marketName": "Latur(Murud)",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-laxmi-sopan-agriculture-produce-marketing-co-ltd-barshi-dist-2bd5cc4089",
+      "marketName": "Laxmi-Sopan Agriculture Produce Marketing Co Ltd, Barshi, Dist Solapur",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-buldhana-maharaja-agresen-pvt-krushi-utappan-bazar-samati-dist-buldh-614f0c8732",
+      "marketName": "Maharaja Agresen Pvt Krushi Utappan Bazar Samati, Dist Buldhana",
+      "district": "Buldhana",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-mahavira-agricare-pvt-ltd-lalguda-wani-dist-yevatmal-3bcb5ca21e",
+      "marketName": "Mahavira Agricare Pvt Ltd, Lalguda, Wani, Dist Yevatmal",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-mahesh-krushi-utpanna-bazar-digras-dist-yeotmal-ce4e673705",
+      "marketName": "Mahesh Krushi Utpanna Bazar, Digras, Dist Yeotmal",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-mumbai-mumbai-fruit-market-e4ec22df24",
+      "marketName": "Mumbai- Fruit Market",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-mumbai-mumbai-onion-potato-market-b93b408de0",
+      "marketName": "Mumbai-Onion & Potato Market",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nanded-naigaon-kuntur-58ab35c274",
+      "marketName": "Naigaon(Kuntur)",
+      "district": "Nanded",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-omchatinya-multi-state-agro-purpose-co-op-society-dist-a-5b0cb29bf3",
+      "marketName": "Omchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-perfect-krishi-market-yard-pvt-ltd-dist-nashik-0f9119183f",
+      "marketName": "Perfect Krishi Market Yard Pvt Ltd, Dist Nashik",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-perfect-krushi-market-yard-tal-madha-dist-solapur-371d374fab",
+      "marketName": "Perfect Krushi Market Yard, Tal Madha, Dist Solapur",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-pimpalgaon-baswant-saykheda-cc01a0c8a0",
+      "marketName": "Pimpalgaon Baswant(Saykheda)",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-pune-khadiki-fec401cd8c",
+      "marketName": "Pune(Khadiki)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-pune-manjri-fcf97ce58a",
+      "marketName": "Pune(Manjri)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-pune-moshi-eb1091f347",
+      "marketName": "Pune(Moshi)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-pune-pune-pimpri-83e7426b08",
+      "marketName": "Pune(Pimpri)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-sangli-sangli-phale-bhajipala-market-f147ec0a2a",
+      "marketName": "Sangli(Phale, Bhajipala Market)",
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-shekari-krushi-khajgi-bazar-arni-dist-yavatmal-b341565ad0",
+      "marketName": "Shekari Krushi Khajgi Bazar, Arni, Dist Yavatmal",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-ahilyanagar-shevgaon-bodhegaon-cf0e753e93",
+      "marketName": "Shevgaon(Bodhegaon)",
+      "district": "Ahilyanagar",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-wardha-sindi-selu-adcdcaaf44",
+      "marketName": "Sindi (Selu)",
+      "district": "Wardha",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-yavatmal-umarked-danki-99dc05920d",
+      "marketName": "Umarked(Danki)",
+      "district": "Yavatmal",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    },
+    {
+      "marketId": "mkt-maharashtra-amarawati-varud-rajura-bazar-5b1939b604",
+      "marketName": "Varud(Rajura Bazar)",
+      "district": "Amarawati",
+      "state": "Maharashtra",
+      "status": "unresolved",
+      "commodityCoverage": "none"
+    }
+  ]
+}

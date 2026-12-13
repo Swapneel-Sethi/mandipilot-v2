@@ -7,7 +7,7 @@
     "note": "Per-mandi charge schedules scraped from APMC websites and market gazettes. Each entry overrides the global economic assumption for the specified market and commodity. Rates vary by state APMC Act, market committee notification, and commodity.",
     "license": "Varies by source APMC",
     "method": "manual_scrape",
-    "coverage": "Lasalgaon APMC (Nashik, Maharashtra) - onions; expandable to other markets"
+    "coverage": "Lasalgaon APMC (Nashik, Maharashtra) - onions; expandable to other markets. Commission is buyer-borne per current Maharashtra Directorate guidance."
   },
   "charges": [
     {
@@ -25,13 +25,13 @@
           "value": 400,
           "unit": "basis_points",
           "basis": "sale_value",
-          "costBearer": "farmer_seller",
-          "farmerNetEffect": "deduct",
+          "costBearer": "buyer_trader",
+          "farmerNetEffect": "no_deduction",
           "evidenceKind": "official_market_schedule",
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - onions and betel leaves: 4 percent commission on sale value"
+          "appliesTo": "Lasalgaon APMC - onions and betel leaves: 4 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance"
         },
         {
           "assumptionId": "loading-hamali-lasalgaon",
