@@ -88,6 +88,25 @@ export function buildMarketChargeQuery(input: {
 }
 
 /**
+ * A search result is only worth showing when it plausibly IS a market committee
+ * page or a charges table. Without this, a general web index answers a charges
+ * query with price aggregators and news, and offering those to a reader as
+ * evidence would be worse than offering nothing.
+ */
+export function isLikelyMarketChargeSource(source: LangSearchSource): boolean {
+  let host = "";
+  try {
+    host = new URL(source.url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (host.includes("apmc") || host.endsWith(".gov.in")) return true;
+  return /market\s*committee|market\s*charges|market\s*fee|hamali|tolai|adat/i.test(
+    `${source.title} ${source.snippet}`,
+  );
+}
+
+/**
  * Searches for published charge schedules for one market. Returns source links
  * only. No rate is parsed, inferred or returned from this function, so no number
  * here can reach the deterministic economics.
@@ -139,7 +158,19 @@ export async function searchMarketChargeSources(
     } catch {
       return { status: "unavailable" };
     }
-    return parseLangSearchPayload(payload, query);
+
+    const parsed = parseLangSearchPayload(payload, query);
+    if (parsed.status !== "ok") {
+      return parsed;
+    }
+
+    // Keep only sources that could actually be a market committee page or a
+    // published charges table. A charges query against a general web index
+    // otherwise returns price aggregators and news, which are not evidence.
+    const credible = parsed.sources.filter(isLikelyMarketChargeSource);
+    return credible.length === 0
+      ? { status: "empty", query }
+      : { status: "ok", query, sources: credible };
   } catch {
     return { status: "unavailable" };
   } finally {

@@ -6,6 +6,7 @@ import {
   LANGSEARCH_ENDPOINT,
   LANGSEARCH_MAX_RESULTS,
   buildMarketChargeQuery,
+  isLikelyMarketChargeSource,
   parseLangSearchPayload,
   searchMarketChargeSources,
 } from "../lib/search/langsearch.ts";
@@ -168,7 +169,16 @@ test("the provider request carries the key in a header and a market query", asyn
     return new Response(
       JSON.stringify({
         code: 200,
-        data: { webPages: { value: [page("Src", "https://example.com/x")] } },
+        data: {
+          webPages: {
+            value: [
+              page(
+                "APMC Lasalgaon: Market charges",
+                "https://apmclasalgaon.com/eng/market-size.php",
+              ),
+            ],
+          },
+        },
       }),
       { headers: { "content-type": "application/json" } },
     );
@@ -178,7 +188,6 @@ test("the provider request carries the key in a header and a market query", asyn
     { marketName: "APMC Nasik", district: "Nashik" },
     { env: { LANGSEARCH_API_KEY: "test-key" }, fetchImpl: fake },
   );
-
   assert.equal(seenUrl, LANGSEARCH_ENDPOINT);
   assert.equal(seenAuth, "Bearer test-key");
   assert.equal((seenBody as { count: number }).count, LANGSEARCH_MAX_RESULTS);
@@ -194,6 +203,71 @@ test("the market query names the market and its district", () => {
     buildMarketChargeQuery({ marketName: "APMC Lasalgaon", district: "Nashik" }),
     "APMC APMC Lasalgaon Nashik market charges commission adat hamali tolai official",
   );
+});
+
+test("only plausible market committee pages survive the credibility filter", () => {
+  assert.equal(
+    isLikelyMarketChargeSource({
+      title: "APMC Lasalgaon: Market charges",
+      url: "https://apmclasalgaon.com/eng/market-size.php",
+      snippet: "",
+    }),
+    true,
+  );
+  assert.equal(
+    isLikelyMarketChargeSource({
+      title: "Market committee notification",
+      url: "https://krishi.maharashtra.gov.in/gr.pdf",
+      snippet: "",
+    }),
+    true,
+    "a government domain is credible",
+  );
+  assert.equal(
+    isLikelyMarketChargeSource({
+      title: "Mangalorean Recipes",
+      url: "https://www.mangaloreanrecipes.com/x",
+      snippet: "",
+    }),
+    false,
+    "a recipe site is not evidence",
+  );
+  assert.equal(
+    isLikelyMarketChargeSource({
+      title: "Onion prices surge in Nashik",
+      url: "https://timesofindia.indiatimes.com/x",
+      snippet: "",
+    }),
+    false,
+  );
+});
+
+test("a search returning only aggregators reports empty, not junk", async () => {
+  const fake = (async () =>
+    new Response(
+      JSON.stringify({
+        code: 200,
+        data: {
+          webPages: {
+            value: [
+              page("Mangalorean Recipes", "https://www.mangaloreanrecipes.com/x"),
+              page("Onion prices surge", "https://timesofindia.indiatimes.com/y"),
+            ],
+          },
+        },
+      }),
+      { headers: { "content-type": "application/json" } },
+    )) as unknown as typeof fetch;
+
+  const result = await searchMarketChargeSources(
+    { marketName: "APMC Lasalgaon", district: "Nashik" },
+    { env: { LANGSEARCH_API_KEY: "test-key" }, fetchImpl: fake },
+  );
+
+  assert.deepEqual(result, {
+    status: "empty",
+    query: "APMC APMC Lasalgaon Nashik market charges commission adat hamali tolai official",
+  });
 });
 
 // ---------------------------------------------------------------------------
