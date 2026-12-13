@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Panel } from "@/components/ui/panel";
+import { saveDecisionArtifact } from "@/components/decision/artifact-storage";
 import {
   formatKilometres,
   formatPaiseAsRupees,
@@ -205,6 +206,17 @@ export function AgentConsole() {
       setPreviousResponseId(event.previousResponseId ?? null);
       if (isRecord(event.decisionArtifact)) {
         setPreviousDecisionArtifact(event.decisionArtifact);
+        // The Decision Artifact page reads browser storage, so a completed run
+        // must persist its own artifact. Without this the "Open decision
+        // artifact" link resolves to "artifact not found".
+        try {
+          if (typeof window !== "undefined" && window.localStorage) {
+            saveDecisionArtifact(event.decisionArtifact, window.localStorage);
+          }
+        } catch {
+          // Storage can be unavailable or full. The link still renders and the
+          // artifact remains verifiable from the run itself.
+        }
       }
       setTrace((current) =>
         current.map((item) =>
