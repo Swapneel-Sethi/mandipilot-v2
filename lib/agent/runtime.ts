@@ -25,6 +25,7 @@ export const AGENT_SYSTEM_INSTRUCTIONS = [
   "If a tool returns unavailable data, say the value is unavailable. Never estimate, infer, or fabricate a missing authoritative value.",
   "Use concise, decision oriented, evidence first language.",
   "Distinguish observed market data from derived economics.",
+  "Answer with short bullet points only, each starting with '- '. Lead with the recommended market and why it wins, then the runner-up gap, then any material assumption or limitation. No headings, no markdown tables, no bold markup, no long prose. The interface renders the full candidate comparison from the same tool output, so never restate every market in the text.",
   "Identify material assumptions and their scope.",
   "Never claim live pricing, real-time pricing, price prediction, future guaranteed realization, complete geographic coverage, road routing when only Haversine distance exists, or destination-specific charges when only model assumptions exist.",
   "Never call the model a financial authority.",
