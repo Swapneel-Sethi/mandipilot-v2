@@ -13,12 +13,15 @@ import { Panel } from "@/components/ui/panel";
 import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 import { marketRepository } from "@/lib/market/repository.ts";
+import { ensureRuntimeRepository } from "@/lib/market/runtime-repository.ts";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Markets",
 };
 
 type MarketsPageProps = {
+
   searchParams: Promise<{
     [key: string]: string | string[] | undefined;
   }>;
@@ -42,6 +45,11 @@ function FiltersFallback() {
 }
 
 export default async function MarketsPage({ searchParams }: MarketsPageProps) {
+  // Markets renders the active verified snapshot, which a refresh can change,
+  // so it is resolved per request rather than baked at build time.
+  await connection();
+  await ensureRuntimeRepository();
+
   const raw = await searchParams;
   const parsed = parseMarketFilterSearchParams(raw);
   const state = { ...DEFAULT_MARKET_FILTER_STATE, ...parsed.state };

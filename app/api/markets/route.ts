@@ -6,6 +6,7 @@ import {
   type RepositoryPriceObservation,
   marketRepository,
 } from "../../../lib/market/repository.ts";
+import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
 
 export const MARKET_API_ERROR_CODES = [
   "INVALID_QUERY",
@@ -329,6 +330,10 @@ function uniqueSorted(values: readonly string[]): string[] {
 
 export async function GET(request: Request): Promise<Response> {
   try {
+    // Resolve the active snapshot before reading, so a refreshed snapshot is
+    // served by this instance instead of the build-time bundle.
+    await ensureRuntimeRepository();
+
     const raw = readSearchParams(request);
     const parsedQuery = MarketQuerySchema.safeParse(raw);
     if (!parsedQuery.success) {

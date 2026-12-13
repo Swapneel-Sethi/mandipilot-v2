@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { runAgentTurn } from "../../../lib/agent/runtime.ts";
+import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
 
 const AgentRequestBodySchema = z.strictObject({
   prompt: z.string().trim().min(1).max(1000),
@@ -63,6 +64,10 @@ export async function POST(request: Request): Promise<Response> {
 
       void (async () => {
         try {
+          // The agent's deterministic tools read the live repository, so the
+          // active snapshot must be resolved before the tool loop starts.
+          await ensureRuntimeRepository();
+
           await runAgentTurn({
             prompt,
             ...(previousResponseId === undefined

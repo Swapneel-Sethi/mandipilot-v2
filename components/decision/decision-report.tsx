@@ -7,6 +7,8 @@ import { Badge } from "../ui/badge";
 import { Callout } from "../ui/callout";
 import { Panel } from "../ui/panel";
 import { EmptyState } from "../ui/empty-state";
+import { Button } from "../ui/button";
+import { CopyDecisionArtifactButton } from "./copy-artifact-action";
 import { cn } from "../../lib/cn";
 import {
   formatCount,
@@ -79,9 +81,38 @@ type ResolutionState =
 function findCandidate(
   artifact: DecisionArtifact,
   destinationMarketId: string,
-): { rank: number; route: any; evidence: any } | undefined {
+): DecisionArtifact["rankedCandidates"][number] | undefined {
   return artifact.rankedCandidates.find(
     (candidate) => candidate.route.destination.id === destinationMarketId,
+  );
+}
+
+function CopyDecisionIdButton({ id }: { id: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(id);
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  }
+
+  return (
+    <span className="flex items-center gap-2">
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={copy}
+        aria-label={`Copy decision artifact id ${id}`}
+      >
+        Copy ID
+      </Button>
+      <span role="status" aria-live="polite" className="text-[12px] leading-4">
+        {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : ""}
+      </span>
+    </span>
   );
 }
 
@@ -233,7 +264,16 @@ function VerifiedReport({
             <span className="break-all font-mono text-[12px] leading-4 text-ink-soft">
               {artifact.decisionId}
             </span>
+            <CopyDecisionIdButton id={artifact.decisionId} />
           </span>
+        }
+        actions={
+          <>
+            <Badge variant="success" aria-label="Verification passed">
+              Verified
+            </Badge>
+            <CopyDecisionArtifactButton artifact={artifact} />
+          </>
         }
       />
 

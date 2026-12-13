@@ -1,10 +1,11 @@
 import { put, head, list, del } from "@vercel/blob";
-import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { MarketSnapshot } from "../market/snapshot-schema.ts";
 import { MarketSnapshotSchema } from "../market/snapshot-schema.ts";
+import type { MarketSnapshot } from "../market/snapshot-schema.ts";
+import { computeSnapshotSha256 } from "../market/snapshot-hash.ts";
 
 export const SNAPSHOTS_PREFIX = "snapshots/";
+export const SNAPSHOT_REFS_PREFIX = "refs/";
 export const ACTIVE_MANIFEST_KEY = "active-manifest.json";
 export const REFRESH_HISTORY_KEY = "refresh-history.json";
 
@@ -69,36 +70,25 @@ const SNAPSHOT_TTL_SECONDS = 60; // Short cache TTL for active manifest
 const MANIFEST_CACHE_KEY = "active-manifest-cache";
 
 let _manifestCache: { manifest: ActiveManifest; expiresAt: number } | null = null;
-let _snapshotCache: Map<string, { snapshot: unknown; expiresAt: number }> = new Map();
+const _snapshotCache: Map<string, { snapshot: unknown; expiresAt: number }> = new Map();
 const SNAPSHOT_CACHE_TTL_MS = 60_000; // 1 minute
 
 function snapshotKey(observationDate: string, sha256: string): string {
   return `${SNAPSHOTS_PREFIX}${observationDate}-${sha256.slice(0, 32)}.json`;
 }
 
-function computeSha256(data: string): string {
-  return createHash("sha256").update(data, "utf8").digest("hex");
+function snapshotIdFor(observationDate: string, sha256: string): string {
+  return `${observationDate}-${sha256.slice(0, 32)}`;
 }
 
-function canonicalize(value: unknown): string {
-  if (value === null) return "null";
-  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    const entries: string[] = [];
-    for (const key of Object.keys(record).sort()) {
-      const child = record[key];
-      if (child === undefined) continue;
-      entries.push(`${JSON.stringify(key)}:${canonicalize(child)}`);
-    }
-    return `{${entries.join(",")}}`;
-  }
-  if (typeof value === "string") return JSON.stringify(value);
-  if (typeof value === "number") return JSON.stringify(value);
-  if (typeof value === "boolean") return value ? "true" : "false";
-  throw new Error(`Cannot canonicalize value of type ${typeof value}`);
+function snapshotRefPath(snapshotId: string): string {
+  return `${SNAPSHOT_REFS_PREFIX}${snapshotId}.json`;
 }
 
+/** The one place a snapshot id becomes a Blob path. */
+function snapshotKeyFromId(snapshotId: string): string {
+  return `${SNAPSHOTS_PREFIX}${snapshotId}.json`;
+}
 export async function getActiveManifest(): Promise<ActiveManifest | null> {
   // Check cache first
   const now = Date.now();
@@ -136,27 +126,24 @@ export async function setActiveManifest(manifest: ActiveManifest): Promise<void>
   _manifestCache = { manifest, expiresAt: Date.now() + SNAPSHOT_TTL_SECONDS * 1000 };
 }
 
-export async function getSnapshotRef(snapshotId: string): Promise<SnapshotRef | null> {
-  const manifest = await getActiveManifest();
-  if (!manifest) return null;
+export async function getSnapshotRef(
+  snapshotId: string,
+): Promise<SnapshotRef | null> {
+  try {
+    const blob = await head(snapshotRefPath(snapshotId));
+    if (!blob) return null;
 
-  // Search in refresh history for the snapshot
-  const history = await getRefreshHistory();
-  const entry = history.entries.find((e) => e.snapshotId === manifest.activeSnapshot.id);
-  if (!entry) return null;
+    const response = await fetch(blob.url);
+    if (!response.ok) return null;
 
-  return {
-    id: manifest.activeSnapshot.id,
-    observationDate: manifest.activeSnapshot.observationDate,
-    capturedAt: manifest.activeSnapshot.capturedAt,
-    sourceUpdatedAt: manifest.activeSnapshot.sourceUpdatedAt,
-    sha256: manifest.activeSnapshot.sha256,
-    rowCount: manifest.activeSnapshot.rowCount,
-    marketCount: manifest.activeSnapshot.marketCount,
-    commodityCount: manifest.activeSnapshot.commodityCount,
-    sizeBytes: 0, // Would need HEAD request to get actual size
-    blobPath: `snapshots/${manifest.activeSnapshot.id}.json`,
-  };
+    const parsed = SnapshotRefSchema.safeParse(await response.json());
+    if (!parsed.success) return null;
+    if (parsed.data.id !== snapshotId) return null;
+
+    return parsed.data;
+  } catch {
+    return null;
+  }
 }
 
 export async function getSnapshotBlob(snapshotId: string): Promise<unknown | null> {
@@ -168,7 +155,7 @@ export async function getSnapshotBlob(snapshotId: string): Promise<unknown | nul
   }
 
   try {
-    const blob = await head(`snapshots/${snapshotId}.json`);
+    const blob = await head(snapshotKeyFromId(snapshotId));
     if (!blob) return null;
 
     const response = await fetch(blob.url);
@@ -182,7 +169,9 @@ export async function getSnapshotBlob(snapshotId: string): Promise<unknown | nul
   }
 }
 
-export async function validateSnapshot(snapshot: unknown): Promise<{ success: boolean; error?: string; snapshot?: unknown }> {
+export async function validateSnapshot(
+  snapshot: unknown,
+): Promise<{ success: boolean; error?: string; snapshot?: MarketSnapshot }> {
   const parsed = MarketSnapshotSchema.safeParse(snapshot);
   if (!parsed.success) {
     return { success: false, error: "Snapshot validation failed: " + JSON.stringify(parsed.error.issues) };
@@ -207,6 +196,84 @@ export async function writeSnapshot(
   return { blobPath: blob.pathname, url: blob.url };
 }
 
+/**
+ * The pure activation record for an already-validated snapshot.
+ *
+ * Extracted so the identity and manifest rules can be tested without Blob
+ * storage: the snapshot id, the Blob path, the ref and the manifest are all
+ * derived here from one canonical hash.
+ */
+export function buildSnapshotActivation(input: {
+  snapshot: MarketSnapshot;
+  observationDate: string;
+  capturedAt: string;
+  sourceUpdatedAt?: string;
+  sizeBytes: number;
+  triggeredBy: "manual" | "scheduled";
+  previousSnapshotId?: string;
+}): { manifest: ActiveManifest; ref: SnapshotRef; snapshotId: string } {
+  const { snapshot, observationDate, capturedAt } = input;
+
+  const sha256 = computeSnapshotSha256(snapshot);
+  if (snapshot.metadata.sha256 !== sha256) {
+    throw new Error(
+      `SHA256 mismatch: snapshot metadata declares ${snapshot.metadata.sha256}, canonical identity is ${sha256}`
+    );
+  }
+
+  const snapshotId = snapshotIdFor(observationDate, sha256);
+  const blobPath = snapshotKey(observationDate, sha256);
+  const resolvedSourceUpdatedAt =
+    input.sourceUpdatedAt ?? snapshot.metadata.sourceUpdatedAt;
+
+  const ref = SnapshotRefSchema.parse({
+    id: snapshotId,
+    observationDate,
+    capturedAt,
+    sha256,
+    rowCount: snapshot.metadata.rowCount,
+    marketCount: snapshot.metadata.marketCount,
+    commodityCount: snapshot.metadata.commodityCount,
+    sizeBytes: input.sizeBytes,
+    blobPath,
+    ...(resolvedSourceUpdatedAt === undefined
+      ? {}
+      : { sourceUpdatedAt: resolvedSourceUpdatedAt }),
+  });
+
+  const manifest = ActiveManifestSchema.parse({
+    schemaVersion: "1.0.0",
+    activeSnapshot: {
+      id: snapshotId,
+      observationDate,
+      capturedAt,
+      sha256,
+      rowCount: snapshot.metadata.rowCount,
+      marketCount: snapshot.metadata.marketCount,
+      commodityCount: snapshot.metadata.commodityCount,
+      ...(resolvedSourceUpdatedAt === undefined
+        ? {}
+        : { sourceUpdatedAt: resolvedSourceUpdatedAt }),
+    },
+    updatedAt: new Date().toISOString(),
+    updatedBy: input.triggeredBy === "manual" ? "manual-refresh" : "scheduled-job",
+    ...(input.previousSnapshotId === undefined
+      ? {}
+      : { previousSnapshotId: input.previousSnapshotId }),
+  });
+
+  return { manifest, ref, snapshotId };
+}
+
+/**
+ * Validates a candidate snapshot, writes it as an immutable Blob object,
+ * records its reference, then activates it through the manifest.
+ *
+ * The Blob path, the snapshot ref, the manifest and the runtime verifier all
+ * take their identity from `computeSnapshotSha256`, so they cannot disagree.
+ * Every manifest field is populated from the validated snapshot rather than
+ * defaulted.
+ */
 export async function createAndActivateSnapshot(
   snapshotData: unknown,
   observationDate: string,
@@ -214,79 +281,58 @@ export async function createAndActivateSnapshot(
   capturedAt: string,
   triggeredBy: "manual" | "scheduled",
   previousSnapshotIdParam?: string
-): Promise<{ manifest: ActiveManifest; snapshotId: string }> {
-  // Validate
+): Promise<{ manifest: ActiveManifest; snapshotId: string; ref: SnapshotRef }> {
   const validation = await validateSnapshot(snapshotData);
-  if (!validation.success) {
+  if (!validation.success || validation.snapshot === undefined) {
     throw new Error(`Snapshot validation failed: ${validation.error}`);
   }
 
-  const snapshot = validation.snapshot!;
-  const json = JSON.stringify(snapshotData, null, 2);
-  const sha256 = computeSha256(JSON.stringify(snapshotData));
+  const snapshot = validation.snapshot;
+  const blobPath = snapshotKey(observationDate, computeSnapshotSha256(snapshot));
 
-  // Verify hash matches
-  const expectedSha256 = (snapshot as { metadata?: { sha256?: string } }).metadata?.sha256;
-  if (expectedSha256 && expectedSha256 !== sha256) {
-    throw new Error(`SHA256 mismatch: expected ${expectedSha256}, got ${sha256}`);
-  }
-
-  // Write snapshot to blob
-  const key = snapshotKey(observationDate, sha256);
-  await put(`snapshots/${observationDate}-${sha256.slice(0, 32)}.json`, JSON.stringify(snapshot, null, 2), {
+  await put(blobPath, JSON.stringify(snapshot, null, 2), {
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
   });
 
-  // Verify the blob exists
-  const blob = await head(`snapshots/${observationDate}-${sha256.slice(0, 32)}.json`);
-  if (!blob) {
+  const written = await head(blobPath);
+  if (!written) {
     throw new Error("Snapshot write verification failed: blob not found after write");
   }
 
-  // Get previous active manifest
   const previousManifest = await getActiveManifest();
-  const previousSnapshotId = previousManifest?.activeSnapshot.id ?? previousSnapshotIdParam;
+  const previousSnapshotId =
+    previousManifest?.activeSnapshot.id ?? previousSnapshotIdParam;
 
-  // Create new manifest
-  const activeSnapshot = {
-    id: `${observationDate}-${sha256.slice(0, 32)}`,
+  const { manifest, ref, snapshotId } = buildSnapshotActivation({
+    snapshot,
     observationDate,
     capturedAt,
-    sourceUpdatedAt: undefined, // Would need to pass this
-    sha256: sha256,
-    rowCount: 0, // Would need to compute from snapshot
-    marketCount: 0,
-    commodityCount: 0,
-  };
+    sizeBytes: written.size,
+    triggeredBy,
+    ...(sourceUpdatedAt === undefined ? {} : { sourceUpdatedAt }),
+    ...(previousSnapshotId === undefined ? {} : { previousSnapshotId }),
+  });
 
-  const manifest: ActiveManifest = {
-    schemaVersion: "1.0.0",
-    activeSnapshot,
-    updatedAt: new Date().toISOString(),
-    updatedBy: "manual-refresh",
-    previousSnapshotId,
-  };
+  await put(snapshotRefPath(snapshotId), JSON.stringify(ref, null, 2), {
+    access: "public",
+    contentType: "application/json",
+    addRandomSuffix: false,
+  });
 
-  // Validate manifest
-  const manifestParsed = ActiveManifestSchema.safeParse(manifest);
-  if (!manifestParsed.success) {
-    throw new Error(`Manifest validation failed: ${JSON.stringify(manifestParsed.error.issues)}`);
-  }
-
-  // Write manifest (atomic activation)
   await put(ACTIVE_MANIFEST_KEY, JSON.stringify(manifest, null, 2), {
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
   });
 
-  // Invalidate cache
   _manifestCache = null;
 
-  return { manifest: manifestParsed.data, snapshotId: manifest.activeSnapshot.id };
+  return { manifest, snapshotId, ref };
 }
+
+
 
 export async function getRefreshHistory(): Promise<{ entries: RefreshHistoryEntry[] }> {
   try {
@@ -322,36 +368,34 @@ export async function appendRefreshHistory(entry: RefreshHistoryEntry): Promise<
 
 export async function listSnapshots(): Promise<SnapshotRef[]> {
   try {
-    const { blobs } = await list({ prefix: SNAPSHOTS_PREFIX });
-    return blobs
-      .map((blob) => {
-        const filename = blob.pathname.replace(SNAPSHOTS_PREFIX, "").replace(".json", "");
-        const parts = filename.split("-");
-        if (parts.length < 2) return null;
-
-        const datePart = parts[0];
-        const hashPart = parts.slice(1).join("-");
-        const sha256 = hashPart + ".json"; // The rest is truncated
-
-        // We'd need to fetch the blob to get full metadata
-        return {
-          id: `${blob.pathname.replace(".json", "")}`,
-          observationDate: datePart,
-          sha256: sha256,
-          blobPath: blob.pathname,
-          capturedAt: blob.uploadedAt,
-          sizeBytes: blob.size,
-        } as unknown as SnapshotRef;
+    const { blobs } = await list({ prefix: SNAPSHOT_REFS_PREFIX });
+    const refs = await Promise.all(
+      blobs.map(async (blob) => {
+        try {
+          const response = await fetch(blob.url);
+          if (!response.ok) return null;
+          const parsed = SnapshotRefSchema.safeParse(await response.json());
+          if (!parsed.success) return null;
+          if (parsed.data.blobPath !== blob.pathname.replace(SNAPSHOT_REFS_PREFIX, SNAPSHOTS_PREFIX)) {
+            return null;
+          }
+          return parsed.data;
+        } catch {
+          return null;
+        }
       })
-      .filter((s): s is SnapshotRef => s !== null)
-      .sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
+    );
+
+    return refs
+      .filter((ref): ref is SnapshotRef => ref !== null)
+      .sort((left, right) => right.capturedAt.localeCompare(left.capturedAt));
   } catch {
     return [];
   }
 }
 
 export async function deleteSnapshot(snapshotId: string): Promise<void> {
-  await del(`snapshots/${snapshotId}.json`);
+  await del([snapshotKeyFromId(snapshotId), snapshotRefPath(snapshotId)]);
   _snapshotCache.delete(snapshotId);
 }
 

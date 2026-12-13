@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
+import { RefreshMarketData } from "@/components/sources/refresh-market-data";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Panel } from "@/components/ui/panel";
 import {
@@ -30,6 +31,7 @@ import {
   SCENARIO_ROUNDING,
 } from "../../lib/economics/scenario.ts";
 import { marketRepository } from "../../lib/market/repository.ts";
+import { ensureRuntimeRepository } from "../../lib/market/runtime-repository.ts";
 import { parseMarketLocationRegistry } from "../../lib/geo/market-locations.ts";
 import {
   DECISION_ARTIFACT_VERSION,
@@ -37,12 +39,14 @@ import {
 } from "../../lib/decision/artifact.ts";
 import { formatPaiseAsRupees } from "../../lib/format-money";
 import { formatCount } from "@/lib/format-money";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Sources",
 };
 
 const NOT_RECORDED = "Not recorded in validated snapshot";
+
 
 function evidenceKindLabel(kind: EconomicAssumption["evidenceKind"]): string {
   if (kind === "official_market_schedule") {
@@ -230,7 +234,12 @@ function compareText(left: string, right: string): number {
   return 0;
 }
 
-export default function SourcesPage() {
+export default async function SourcesPage() {
+  // Sources renders the active verified snapshot and its observation date, so
+  // it is resolved per request rather than baked at build time.
+  await connection();
+  await ensureRuntimeRepository();
+
   const snapshot = marketRepository.getSnapshotMetadata();
   const source = marketRepository.getSourceMetadata();
   const markets = marketRepository.listMarkets();
@@ -400,6 +409,25 @@ export default function SourcesPage() {
       />
 
       <Panel
+        title="Latest available official data"
+        description="Fetch the newest published observation date from the official source, validate it, and activate it for the whole application."
+        action={<Badge variant="outline">On demand refresh</Badge>}
+        className="mb-4"
+      >
+        <RefreshMarketData
+          currentObservationDate={observedDates.at(-1) ?? null}
+        />
+        <p className="mt-3 text-[12px] leading-4 text-muted">
+          A refresh only replaces the active snapshot when the official source
+          publishes a different observation date. Every refreshed snapshot is
+          validated, content addressed with the same canonical SHA-256 the
+          verifier uses, and only served after that verification passes. If the
+          official source or storage is unavailable, the application keeps
+          serving the last verified snapshot.
+        </p>
+      </Panel>
+
+      <Panel
         title="Snapshot source"
         description="Validated official market snapshot used by the current application."
         action={<Badge variant="outline">Captured official snapshot</Badge>}
@@ -469,16 +497,18 @@ export default function SourcesPage() {
           </dd>
         </dl>
 
-        <Callout tone="neutral" className="mt-4" title="Not live">
-          This is a captured official snapshot. It is not live, not real time,
-          not streaming, and not continuously updated. The application does not
-          perform runtime market-price fetching.
+        <Callout tone="neutral" className="mt-4" title="Captured snapshot, not a live feed">
+          This is a captured official snapshot. It is not a live feed, not real
+          time, and not streaming. An operator can refresh it on demand from the
+          official source; the observation date shown above is the date the
+          official source published, and it is never described as today&apos;s
+          data.
         </Callout>
       </Panel>
 
       <Panel
         title="Data methodology"
-        description="The current application consumes the already-validated snapshot written by ingestion."
+        description="The current application consumes the already-validated snapshot written by ingestion or by an on-demand refresh."
         className="mb-4"
       >
         <p className="text-[13px] leading-[18px] text-ink-soft">

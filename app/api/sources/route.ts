@@ -4,6 +4,8 @@ import {
   marketRepository,
 } from "../../../lib/market/repository.ts";
 
+import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
+
 export const SOURCES_API_ERROR_CODES = [
   "SNAPSHOT_INVALID",
   "INTERNAL_ERROR",
@@ -160,6 +162,10 @@ function deriveCounts() {
 
 export async function GET(): Promise<Response> {
   try {
+    // Resolve the active snapshot before reading, so a refreshed snapshot is
+    // served by this instance instead of the build-time bundle.
+    await ensureRuntimeRepository();
+
     const metadata = marketRepository.getSnapshotMetadata();
     const source = marketRepository.getSourceMetadata();
     const { counts, coverage } = deriveCounts();

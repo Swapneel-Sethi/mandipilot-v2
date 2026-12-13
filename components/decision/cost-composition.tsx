@@ -6,6 +6,7 @@ import {
   formatPaisePerKgAsRupees,
 } from "../../lib/format-money";
 import type { RouteResult } from "../../lib/economics/route.ts";
+import { assumptionRegistry } from "../../lib/economics/assumptions.ts";
 
 const _SOURCE_ANCHORS = [
   "Conservation invariant verified by the Decision Artifact verifier",
@@ -148,6 +149,30 @@ export function CostComposition({
             </tbody>
           </table>
         </div>
+
+        <div className="space-y-4">
+          <h3 className="type-meta text-muted">Supervision basis</h3>
+          {route.assumptions.used
+            .filter((used) => used.id === "supervision-cost-maharashtra-apmc")
+            .map((used) => {
+              const assumption = assumptionRegistry.assumptions.find(
+                (candidate) => candidate.id === used.id,
+              );
+              if (assumption === undefined) {
+                return null;
+              }
+              return (
+                <p
+                  key={used.id}
+                  className="text-[12px] leading-[18px] text-muted"
+                >
+                  Supervision is applied at {formatCount(assumption.value)} bps model rate,
+                  below the {formatCount(assumption.range === undefined ? 0 : assumption.range.max)} bps statutory ceiling.
+                </p>
+              );
+            })}
+        </div>
+
 
         <div className="space-y-4">
           <h3 className="type-meta text-muted">Buyer borne costs</h3>

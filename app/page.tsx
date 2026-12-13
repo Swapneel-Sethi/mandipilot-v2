@@ -14,12 +14,20 @@ import { SnapshotContext } from "@/components/overview/snapshot-context";
 import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 import { marketRepository } from "@/lib/market/repository.ts";
+import { ensureRuntimeRepository } from "@/lib/market/runtime-repository.ts";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: { absolute: "Overview · MandiPilot v2" },
 };
 
-export default function OverviewPage() {
+export default async function OverviewPage() {
+  // The overview renders the active verified snapshot, which a refresh can
+  // change, so it is resolved per request rather than baked at build time.
+  await connection();
+  await ensureRuntimeRepository();
+
+
   // Server-side data boundary: the repository is read here and only
   // serialisable validated objects are passed to the presentational
   // components. No client component touches the snapshot file.

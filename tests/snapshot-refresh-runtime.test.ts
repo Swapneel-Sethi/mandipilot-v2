@@ -1,0 +1,301 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createMarketRepository } from "../lib/market/repository.ts";
+import { computeSnapshotSha256 } from "../lib/market/snapshot-hash.ts";
+import {
+  MarketSnapshotSchema,
+  type MarketSnapshot,
+} from "../lib/market/snapshot-schema.ts";
+import {
+  ActiveManifestSchema,
+  SnapshotRefSchema,
+  buildSnapshotActivation,
+} from "../lib/storage/snapshots.ts";
+import {
+  ensureRuntimeRepository,
+  getRuntimeSnapshotState,
+} from "../lib/market/runtime-repository.ts";
+import bundledSnapshot from "../data/market-snapshot.json" with {
+  type: "json",
+};
+
+const CAPTURED_AT = "2026-12-13T06:00:00.000Z";
+const SOURCE_UPDATED_AT = "2026-12-12T18:00:00Z";
+const OBSERVATION_DATE = "2026-12-12";
+
+/**
+ * Builds a snapshot exactly the way the refresh route does: validate the shape,
+ * fill the counts from the arrays, then set the identity with the one canonical
+ * hash.
+ */
+function buildSnapshot(
+  observationDate = OBSERVATION_DATE,
+): MarketSnapshot {
+  const markets = [
+    {
+      id: "mkt-test-alpha",
+      name: "Alpha APMC",
+      district: "Nashik",
+      state: "Maharashtra",
+    },
+    {
+      id: "mkt-test-beta",
+      name: "Beta APMC",
+      district: "Pune",
+      state: "Maharashtra",
+    },
+  ];
+  const commodities = [
+    { id: "cmd-test-onion", name: "Onion", unit: "quintal" as const },
+  ];
+  const sources = [
+    {
+      id: "src-test-official",
+      publisher: "Test Publisher",
+      dataset: "Test Dataset",
+      url: "https://example.gov.in/resource/test",
+      capturedAt: CAPTURED_AT,
+      publishedOrUpdatedAt: SOURCE_UPDATED_AT,
+      method: "official_api" as const,
+      hash: "a".repeat(64),
+    },
+  ];
+  const priceObservations = [
+    {
+      id: "obs-test-alpha-onion",
+      marketId: "mkt-test-alpha",
+      commodityId: "cmd-test-onion",
+      date: observationDate,
+      grade: "Local",
+      minPaisePerQtl: 100_000,
+      modalPaisePerQtl: 120_000,
+      maxPaisePerQtl: 140_000,
+      sourceId: "src-test-official",
+    },
+    {
+      id: "obs-test-beta-onion",
+      marketId: "mkt-test-beta",
+      commodityId: "cmd-test-onion",
+      date: observationDate,
+      grade: "Local",
+      minPaisePerQtl: 110_000,
+      modalPaisePerQtl: 130_000,
+      maxPaisePerQtl: 150_000,
+      sourceId: "src-test-official",
+    },
+  ];
+
+  const snapshot = {
+    schemaVersion: "1.0.0" as const,
+    metadata: {
+      schemaVersion: "1.0.0" as const,
+      capturedAt: CAPTURED_AT,
+      sourceUpdatedAt: SOURCE_UPDATED_AT,
+      sha256: "",
+      rowCount: priceObservations.length,
+      marketCount: markets.length,
+      commodityCount: commodities.length,
+    },
+    markets,
+    commodities,
+    priceObservations,
+    sources,
+  } as unknown as MarketSnapshot;
+
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
+  return snapshot;
+}
+
+// ---------------------------------------------------------------------------
+// One canonical hash
+// ---------------------------------------------------------------------------
+
+test("the canonical hash reproduces the bundled snapshot identity", () => {
+  const bundled = MarketSnapshotSchema.parse(bundledSnapshot);
+  assert.equal(
+    computeSnapshotSha256(bundled),
+    bundled.metadata.sha256,
+    "the shared hash must reproduce the identity the project already ships",
+  );
+});
+
+test("a newly built snapshot survives the complete hash verification path", () => {
+  const snapshot = buildSnapshot();
+
+  // The refresh path: schema validation, then the canonical identity.
+  const parsed = MarketSnapshotSchema.safeParse(snapshot);
+  assert.equal(parsed.success, true);
+  assert.equal(
+    computeSnapshotSha256(snapshot),
+    snapshot.metadata.sha256,
+    "the stored hash must equal the recomputed canonical hash",
+  );
+
+  // The runtime path: full validated repository load, which enforces the
+  // canonical hash and every identity reference.
+  const repository = createMarketRepository(snapshot);
+  assert.equal(repository.getSnapshotMetadata().sha256, snapshot.metadata.sha256);
+  assert.equal(repository.getSnapshotMetadata().rowCount, 2);
+  assert.equal(repository.listMarkets().length, 2);
+  assert.equal(
+    repository.getLatestPriceObservation("mkt-test-alpha", "cmd-test-onion")
+      .modalPaisePerQtl,
+    120_000,
+  );
+});
+
+test("hashing ignores object key order but is content sensitive", () => {
+  const snapshot = buildSnapshot();
+
+  // Canonical JSON sorts object keys, so key insertion order must not matter.
+  const reordered = {
+    metadata: Object.fromEntries(
+      Object.entries(snapshot.metadata).reverse(),
+    ),
+    sources: snapshot.sources,
+    priceObservations: snapshot.priceObservations,
+    commodities: snapshot.commodities,
+    markets: snapshot.markets,
+    schemaVersion: snapshot.schemaVersion,
+  } as MarketSnapshot;
+  assert.equal(
+    computeSnapshotSha256(reordered),
+    computeSnapshotSha256(snapshot),
+    "object key order must not change identity",
+  );
+
+  const changed = {
+    ...snapshot,
+    priceObservations: snapshot.priceObservations.map((observation, index) =>
+      index === 0
+        ? { ...observation, modalPaisePerQtl: 120_001 }
+        : observation,
+    ),
+  } as MarketSnapshot;
+  assert.notEqual(
+    computeSnapshotSha256(changed),
+    computeSnapshotSha256(snapshot),
+    "a changed price must change identity",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Manifest metadata is populated from the snapshot
+// ---------------------------------------------------------------------------
+
+test("activation populates every manifest field from the snapshot", () => {
+  const snapshot = buildSnapshot();
+  const { manifest, ref, snapshotId } = buildSnapshotActivation({
+    snapshot,
+    observationDate: OBSERVATION_DATE,
+    capturedAt: CAPTURED_AT,
+    sizeBytes: 4096,
+    triggeredBy: "manual",
+    previousSnapshotId: "2026-12-11-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  });
+
+  assert.equal(manifest.activeSnapshot.rowCount, 2);
+  assert.equal(manifest.activeSnapshot.marketCount, 2);
+  assert.equal(manifest.activeSnapshot.commodityCount, 1);
+  assert.equal(manifest.activeSnapshot.sourceUpdatedAt, SOURCE_UPDATED_AT);
+  assert.equal(manifest.activeSnapshot.observationDate, OBSERVATION_DATE);
+  assert.equal(manifest.updatedBy, "manual-refresh");
+  assert.equal(
+    manifest.previousSnapshotId,
+    "2026-12-11-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  );
+
+  assert.notEqual(manifest.activeSnapshot.rowCount, 0);
+  assert.notEqual(manifest.activeSnapshot.marketCount, 0);
+  assert.notEqual(manifest.activeSnapshot.commodityCount, 0);
+  assert.notEqual(manifest.activeSnapshot.sourceUpdatedAt, undefined);
+
+  assert.equal(ActiveManifestSchema.safeParse(manifest).success, true);
+  assert.equal(SnapshotRefSchema.safeParse(ref).success, true);
+  assert.equal(ref.sizeBytes, 4096);
+  assert.equal(ref.id, snapshotId);
+});
+
+// ---------------------------------------------------------------------------
+// Snapshot id, Blob path, manifest reference and SHA stay consistent
+// ---------------------------------------------------------------------------
+
+test("snapshot id, blob path and manifest reference agree", () => {
+  const snapshot = buildSnapshot();
+  const { manifest, ref, snapshotId } = buildSnapshotActivation({
+    snapshot,
+    observationDate: OBSERVATION_DATE,
+    capturedAt: CAPTURED_AT,
+    sizeBytes: 1024,
+    triggeredBy: "scheduled",
+  });
+
+  assert.equal(snapshotId, `${OBSERVATION_DATE}-${snapshot.metadata.sha256.slice(0, 32)}`);
+  assert.equal(ref.id, snapshotId);
+  assert.equal(ref.blobPath, `snapshots/${snapshotId}.json`);
+  assert.equal(ref.sha256, snapshot.metadata.sha256);
+  assert.equal(manifest.activeSnapshot.id, snapshotId);
+  assert.equal(manifest.activeSnapshot.sha256, snapshot.metadata.sha256);
+  assert.equal(manifest.updatedBy, "scheduled-job");
+});
+
+test("a snapshot whose declared hash is wrong is refused", () => {
+  const snapshot = buildSnapshot();
+  const tampered = {
+    ...snapshot,
+    metadata: { ...snapshot.metadata, sha256: "b".repeat(64) },
+  } as MarketSnapshot;
+
+  assert.throws(
+    () =>
+      buildSnapshotActivation({
+        snapshot: tampered,
+        observationDate: OBSERVATION_DATE,
+        capturedAt: CAPTURED_AT,
+        sizeBytes: 1024,
+        triggeredBy: "manual",
+      }),
+    /SHA256 mismatch/,
+  );
+});
+
+test("two materially different snapshots do not share an identity", () => {
+  const first = buildSnapshot("2026-12-12");
+  const second = buildSnapshot("2026-12-13");
+
+  assert.notEqual(first.metadata.sha256, second.metadata.sha256);
+  assert.notEqual(
+    buildSnapshotActivation({
+      snapshot: first,
+      observationDate: "2026-12-12",
+      capturedAt: CAPTURED_AT,
+      sizeBytes: 1,
+      triggeredBy: "manual",
+    }).snapshotId,
+    buildSnapshotActivation({
+      snapshot: second,
+      observationDate: "2026-12-13",
+      capturedAt: CAPTURED_AT,
+      sizeBytes: 1,
+      triggeredBy: "manual",
+    }).snapshotId,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Runtime repository falls back to the bundled verified snapshot
+// ---------------------------------------------------------------------------
+
+test("without an active snapshot the runtime serves the bundled one", async () => {
+  const repository = await ensureRuntimeRepository({ force: true });
+  const state = getRuntimeSnapshotState();
+
+  assert.equal(state.source, "bundled");
+  assert.equal(state.snapshotId, null);
+  assert.equal(
+    repository.getSnapshotMetadata().sha256,
+    "758eadea6852dc7de55dd0a9e136ed0958c0e952c83d224d2a5c12763b7cac15",
+    "the fallback must be the bundled verified snapshot, never an empty one",
+  );
+  assert.equal(repository.listMarkets().length > 0, true);
+});

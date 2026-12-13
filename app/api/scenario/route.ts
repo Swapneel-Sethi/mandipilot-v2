@@ -28,6 +28,7 @@ import {
   MarketRepositoryError,
   marketRepository,
 } from "../../../lib/market/repository.ts";
+import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
 
 export const SCENARIO_API_ERROR_CODES = [
   "INVALID_JSON",
@@ -564,6 +565,10 @@ async function readJsonBody(request: Request): Promise<unknown> {
 
 export async function POST(request: Request): Promise<Response> {
   try {
+    // Resolve the active snapshot before reading, so a refreshed snapshot is
+    // served by this instance instead of the build-time bundle.
+    await ensureRuntimeRepository();
+
     const body = await readJsonBody(request);
 
     if (typeof body !== "object" || body === null || Array.isArray(body)) {

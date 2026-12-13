@@ -404,12 +404,25 @@ test("storage sentinel limitation is disclosed", () => {
 });
 
 test("sources page makes no live or prediction claim", () => {
+  // The page now documents an on-demand refresh, so the honest claim is that
+  // the snapshot is captured rather than a live feed. It must still refuse to
+  // present itself as live, real time, or streaming.
   assert.match(
     SOURCES_SOURCE,
-    /not live, not real time,\s+not streaming, and not continuously updated\./,
+    /It is not a live feed, not real\s+time, and not streaming\./,
   );
   assert.match(SOURCES_SOURCE, /It is not\s+a\s+prediction\./);
   assert.match(SOURCES_SOURCE, /There is no predictive price forecasting\./);
+  assert.equal(
+    SOURCES_SOURCE.includes("does not\n          perform runtime market-price fetching"),
+    false,
+    "the page must not claim runtime refresh is impossible",
+  );
+  assert.match(
+    SOURCES_SOURCE,
+    /never described as today(?:'|&apos;)s\s+data/,
+    "the page must state that data is never described as today's data",
+  );
 });
 
 test("sources page does not hardcode provenance facts", () => {

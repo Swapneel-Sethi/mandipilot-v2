@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { createMarketRepository } from "@/lib/market/repository.ts";
+import { computeSnapshotSha256 } from "@/lib/market/snapshot-hash.ts";
+import { ensureRuntimeRepository } from "@/lib/market/runtime-repository.ts";
 import {
   MarketSnapshotSchema,
   type MarketSnapshot,
@@ -10,13 +12,10 @@ import {
   type SourceRef,
 } from "@/lib/market/snapshot-schema.ts";
 import {
-  ActiveManifestSchema,
   appendRefreshHistory,
   createAndActivateSnapshot,
   getActiveManifest,
-  type ActiveManifest,
 } from "@/lib/storage/snapshots.ts";
-
 export const REFRESH_API_ERROR_CODES = [
   "UPSTREAM_UNAVAILABLE",
   "VALIDATION_FAILED",
@@ -200,25 +199,6 @@ function sha256hex(value: string): string {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
 
-function canonicalize(value: unknown): string {
-  if (value === null) return "null";
-  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    const entries: string[] = [];
-    for (const key of Object.keys(record).sort()) {
-      const child = record[key];
-      if (child === undefined) continue;
-      entries.push(`${JSON.stringify(key)}:${canonicalize(child)}`);
-    }
-    return `{${entries.join(",")}}`;
-  }
-  if (typeof value === "string") return JSON.stringify(value);
-  if (typeof value === "number") return JSON.stringify(value);
-  if (typeof value === "boolean") return value ? "true" : "false";
-  throw new Error(`Cannot canonicalize value of type ${typeof value}`);
-}
-
 async function fetchLatestOfficialData(): Promise<{ records: unknown[]; sourceUpdatedAt: string | undefined } | null> {
   const apiKey = process.env.DATA_GOV_IN_API_KEY?.trim();
   if (!apiKey) return null;
@@ -359,11 +339,7 @@ function buildSnapshotFromRows(
     sources: [sourceRef],
   };
 
-  const hashInput = {
-    ...snapshot,
-    metadata: { ...snapshot.metadata, sha256: undefined },
-  };
-  snapshot.metadata.sha256 = sha256hex(canonicalize(hashInput));
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
 
   return { snapshot, observationDate };
 }
@@ -488,6 +464,10 @@ export async function POST(request: Request): Promise<Response> {
       "manual",
       currentSnapshotId,
     );
+
+    // Serve the newly activated snapshot on this instance immediately. Other
+    // instances pick it up from the active manifest when their cache expires.
+    await ensureRuntimeRepository({ force: true });
 
     await appendRefreshHistory({
       timestamp: new Date().toISOString(),

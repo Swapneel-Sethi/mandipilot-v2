@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { z, ZodError } from "zod";
 import marketSnapshotJson from "../../data/market-snapshot.json" with {
   type: "json",
@@ -7,13 +6,13 @@ import {
   type Commodity,
   type Market,
   MarketSchema,
-  type MarketSnapshot,
   MarketSnapshotSchema,
   type PriceObservation,
   type SnapshotMetadata,
   type SourceRef,
   SourceRefSchema,
 } from "./snapshot-schema.ts";
+import { computeSnapshotSha256 } from "./snapshot-hash.ts";
 
 export const MARKET_REPOSITORY_ERROR_CODES = [
   "MARKET_NOT_FOUND",
@@ -199,46 +198,6 @@ function parseLabel(value: unknown, field: string): string {
     invalidFilter(field, parsed.error);
   }
   return parsed.data;
-}
-
-function canonicalize(value: unknown): string {
-  if (value === null) {
-    return "null";
-  }
-  if (Array.isArray(value)) {
-    return `[${value.map(canonicalize).join(",")}]`;
-  }
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    const entries: string[] = [];
-    for (const key of Object.keys(record).sort()) {
-      const child = record[key];
-      if (child === undefined) {
-        continue;
-      }
-      entries.push(`${JSON.stringify(key)}:${canonicalize(child)}`);
-    }
-    return `{${entries.join(",")}}`;
-  }
-  if (
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  ) {
-    return JSON.stringify(value);
-  }
-  throw new Error(`Cannot canonicalize value of type ${typeof value}`);
-}
-
-function computeSnapshotSha256(snapshot: MarketSnapshot): string {
-  const hashInput = {
-    ...snapshot,
-    metadata: { ...snapshot.metadata, sha256: undefined },
-  };
-
-  return createHash("sha256")
-    .update(canonicalize(hashInput), "utf8")
-    .digest("hex");
 }
 
 function pairKey(marketId: string, commodityId: string): string {
@@ -712,9 +671,59 @@ export function createMarketRepository(input: unknown): MarketRepository {
   };
 }
 
-export const marketRepository: MarketRepository = createMarketRepository(
+/**
+ * The bundled, build-time verified snapshot. It is the always-available
+ * fallback and the deterministic baseline every test asserts against.
+ */
+export const bundledMarketRepository: MarketRepository = createMarketRepository(
   marketSnapshotJson,
 );
+
+/**
+ * The repository instance every runtime consumer reads.
+ *
+ * It starts as the bundled snapshot so a cold instance is never empty, and the
+ * server-side runtime loader swaps it for the active Blob snapshot once that
+ * snapshot has been verified. Swapping the instance (rather than mutating data
+ * in place) keeps every deterministic repository guarantee intact.
+ */
+let activeMarketRepository: MarketRepository = bundledMarketRepository;
+
+export function getActiveMarketRepository(): MarketRepository {
+  return activeMarketRepository;
+}
+
+export function setActiveMarketRepository(
+  repository: MarketRepository,
+): void {
+  activeMarketRepository = repository;
+}
+
+/**
+ * Live view over the active repository. Call sites keep using the same
+ * deterministic synchronous API; the binding simply follows whichever verified
+ * snapshot is active on this server instance.
+ */
+export const marketRepository: MarketRepository = {
+  getSnapshotMetadata: () => activeMarketRepository.getSnapshotMetadata(),
+  listMarkets: () => activeMarketRepository.listMarkets(),
+  getMarketById: (marketId) => activeMarketRepository.getMarketById(marketId),
+  searchMarkets: (filter) => activeMarketRepository.searchMarkets(filter),
+  listCommodities: () => activeMarketRepository.listCommodities(),
+  getCommodityById: (commodityId) =>
+    activeMarketRepository.getCommodityById(commodityId),
+  getPriceObservations: (filter) =>
+    activeMarketRepository.getPriceObservations(filter),
+  getLatestPriceObservation: (marketId, commodityId, grade) =>
+    activeMarketRepository.getLatestPriceObservation(
+      marketId,
+      commodityId,
+      grade,
+    ),
+  getGradesForMarketCommodity: (marketId, commodityId) =>
+    activeMarketRepository.getGradesForMarketCommodity(marketId, commodityId),
+  getSourceMetadata: () => activeMarketRepository.getSourceMetadata(),
+};
 
 export function getSnapshotMetadata(): SnapshotMetadata {
   return marketRepository.getSnapshotMetadata();
