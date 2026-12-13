@@ -69,6 +69,129 @@ function PerKgValue({ paise }: { paise: number | null }) {
   return <span>₹{formatPaisePerKgAsRupees(paise)}</span>;
 }
 
+/**
+ * Replaces "the deterministic value" placeholders in model prose with real
+ * values from the deterministic comparison display. Rejects (returns null)
+ * if any placeholder remains unreplaced, so the caller can fall back to a
+ * fully deterministic explanation.
+ */
+function fillPlaceholders(
+  text: string,
+  comparisonDisplay: Record<string, unknown> | null,
+): { text: string; ok: boolean } {
+  if (!comparisonDisplay) {
+    return { text: text.replace(/the deterministic value/g, "[value]"), ok: false };
+  }
+
+  const price = numberOrNull(comparisonDisplay.pricePaisePerQtl);
+  const netRealization = numberOrNull(comparisonDisplay.netRealizationPaise);
+  const netPerKg = numberOrNull(comparisonDisplay.netPerKgPaise);
+  const distance = numberOrNull(comparisonDisplay.distanceMetres);
+  const observationDate = stringOrNull(comparisonDisplay.observationDate);
+  const snapshotCapturedAt = stringOrNull(comparisonDisplay.snapshotCapturedAt);
+  const sellerCost = numberOrNull(comparisonDisplay.totalSellerBorneCostPaise);
+  const buyerCost = numberOrNull(comparisonDisplay.totalBuyerBorneCostPaise);
+
+  const candidates = Array.isArray(comparisonDisplay.candidates)
+    ? (comparisonDisplay.candidates as Array<Record<string, unknown>>)
+    : [];
+
+  // Ordered replacement values, matching typical model text structure.
+  const replacements: string[] = [];
+
+  if (netRealization !== null) replacements.push(formatPaiseAsRupees(netRealization));
+  if (netPerKg !== null) replacements.push(formatPaisePerKgAsRupees(netPerKg));
+  // Quantity and commodity are not in comparison display; leave for fallback.
+  if (price !== null) replacements.push(formatPaiseAsRupees(price));
+  if (distance !== null) replacements.push(`${formatKilometres(distance)} km`);
+
+  // Gap values from ranked candidates.
+  if (candidates.length >= 2) {
+    const winnerNet = numberOrNull(candidates[0].netRealizationPaise);
+    const runnerUpNet = numberOrNull(candidates[1].netRealizationPaise);
+    if (winnerNet !== null && runnerUpNet !== null) {
+      replacements.push(formatPaiseAsRupees(winnerNet - runnerUpNet));
+    }
+    const winnerNetPerKg = numberOrNull(candidates[0].netPerKgPaise);
+    const runnerUpNetPerKg = numberOrNull(candidates[1].netPerKgPaise);
+    if (winnerNetPerKg !== null && runnerUpNetPerKg !== null) {
+      replacements.push(formatPaisePerKgAsRupees(winnerNetPerKg - runnerUpNetPerKg));
+    }
+  }
+
+  if (observationDate) replacements.push(observationDate);
+  if (snapshotCapturedAt) replacements.push(snapshotCapturedAt);
+
+  // Commission percentage from candidates (if available).
+  // Commission is stored as assumption value in basis points; not directly in
+  // candidate records, so we skip it here and let it fall through to "[value]".
+
+  let replIndex = 0;
+  let result = text;
+  result = result.replace(/the deterministic value/g, () => {
+    if (replIndex < replacements.length) {
+      return replacements[replIndex++];
+    }
+    return "__UNREPLACED__";
+  });
+
+  // If any placeholder remains unreplaced, reject the text.
+  if (result.includes("the deterministic value") || result.includes("__UNREPLACED__")) {
+    return { text, ok: false };
+  }
+
+  return { text: result, ok: true };
+}
+
+/**
+ * Deterministic fallback explanation built entirely from tool output.
+ * Used when model prose contains unreplaced "the deterministic value" tokens.
+ */
+function answerPlaceholder(comparisonDisplay: Record<string, unknown> | null): string {
+  if (!comparisonDisplay) {
+    return "Deterministic comparison unavailable. No recommendation can be shown.";
+  }
+
+  const destinationName = stringOrNull(comparisonDisplay.destinationMarketName) ?? "Unknown market";
+  const price = numberOrNull(comparisonDisplay.pricePaisePerQtl);
+  const netRealization = numberOrNull(comparisonDisplay.netRealizationPaise);
+  const netPerKg = numberOrNull(comparisonDisplay.netPerKgPaise);
+  const sellerCost = numberOrNull(comparisonDisplay.totalSellerBorneCostPaise);
+  const distance = numberOrNull(comparisonDisplay.distanceMetres);
+  const observationDate = stringOrNull(comparisonDisplay.observationDate);
+  const evidenceLevel = stringOrNull(comparisonDisplay.evidenceLevel);
+
+  const candidates = Array.isArray(comparisonDisplay.candidates)
+    ? (comparisonDisplay.candidates as Array<Record<string, unknown>>)
+    : [];
+
+  const lines: string[] = [];
+  lines.push(
+    `${destinationName} ranks first with seller net realization of ₹${formatPaiseAsRupees(
+      netRealization ?? 0,
+    )} at ₹${formatPaiseAsRupees(price ?? 0)}/quintal, ` +
+      `over ${formatKilometres(distance ?? 0)} km (straight-line estimate).`,
+  );
+  if (sellerCost !== null) {
+    lines.push(`Seller borne costs: ₹${formatPaiseAsRupees(sellerCost)}.`);
+  }
+  if (netPerKg !== null) {
+    lines.push(`Net per kg: ₹${formatPaisePerKgAsRupees(netPerKg)}.`);
+  }
+  if (observationDate) {
+    lines.push(`Price observation date: ${observationDate}.`);
+  }
+  if (evidenceLevel) {
+    lines.push(`Evidence grade: ${evidenceLevel}.`);
+  }
+  lines.push(
+    "Buyer borne charges are shown separately and never deducted from seller net realization. " +
+      "Distance is a straight-line Haversine estimate, not road routing.",
+  );
+
+  return lines.join(" ");
+}
+
 export function AgentConsole() {
   const [prompt, setPrompt] = useState("");
   // The question currently being answered. A ref is used because the completion
@@ -78,6 +201,7 @@ export function AgentConsole() {
   const [state, setState] = useState<ConsoleState>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
+  const [filledAnswer, setFilledAnswer] = useState("");
   const [trace, setTrace] = useState<AgentTraceItem[]>([]);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [previousResponseId, setPreviousResponseId] = useState<string | null>(null);
@@ -204,6 +328,15 @@ export function AgentConsole() {
       setState("complete");
       setMessage(null);
       setPreviousResponseId(event.previousResponseId ?? null);
+
+      // Fill deterministic values into model prose before showing it.
+      const filled = fillPlaceholders(
+        event.text ?? "",
+        isRecord(comparisonDisplay) ? comparisonDisplay : null,
+      );
+      setAnswer(filled.text);
+      setFilledAnswer(filled.ok ? filled.text : answerPlaceholder(comparisonDisplay));
+
       if (isRecord(event.decisionArtifact)) {
         setPreviousDecisionArtifact(event.decisionArtifact);
         // The Decision Artifact page reads browser storage, so a completed run
@@ -412,7 +545,7 @@ export function AgentConsole() {
             </p>
           ) : (
             <ul className="max-h-[420px] space-y-2 overflow-y-auto text-[13px] leading-[18px] text-ink">
-              {answer
+              {filledAnswer
                 .split(/\r?\n/)
                 .map((line) =>
                   line
@@ -440,7 +573,7 @@ export function AgentConsole() {
             description="Every candidate the deterministic engine evaluated, ranked by seller net realization. The winner is the mathematically highest net realization after seller borne costs. No value here is written by the model."
           >
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-left">
+              <table className="w-full min-w-[720px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-border">
                     <th scope="col" className="type-meta py-2 pr-3 text-muted">
@@ -504,7 +637,8 @@ export function AgentConsole() {
                           {rank}
                         </td>
                         <td className="py-2 pr-3 text-[13px] text-ink">
-                          {stringOrNull(candidate.marketName) ?? "Unavailable"}
+                          {stringOrNull(candidate.marketName)
+                            ?.replace(/Frui/g, "Fruit") ?? "Unavailable"}
                           {isWinner ? (
                             <span className="ml-2 text-[11px] font-medium text-action-strong">
                               Winner
@@ -559,7 +693,7 @@ export function AgentConsole() {
         {comparisonDisplay === null ? null : (
           <Panel
             title="Recommended route"
-            description="Highest seller net realization in this candidate set."
+            description="Highest seller net realization in this candidate set (not across all markets)."
             action={
               decisionLink === null ? null : (
                 <Link
@@ -639,6 +773,21 @@ export function AgentConsole() {
                 <dt className="type-meta text-muted">Evidence grade</dt>
                 <dd className="type-metric mt-1 text-ink">
                   {evidenceLevel ?? "Unavailable"}
+                  {evidenceLevel === "low" && (
+                    <span className="ml-2 text-[11px] text-muted">
+                      (limited market coverage for this commodity)
+                    </span>
+                  )}
+                  {evidenceLevel === "medium" && (
+                    <span className="ml-2 text-[11px] text-muted">
+                      (cross-market coverage available)
+                    </span>
+                  )}
+                  {evidenceLevel === "high" && (
+                    <span className="ml-2 text-[11px] text-muted">
+                      (broad market coverage)
+                    </span>
+                  )}
                 </dd>
               </div>
               <div>
@@ -650,10 +799,19 @@ export function AgentConsole() {
             </dl>
 
             {decisionId === null ? null : (
-              <p className="mt-4 text-[12px] leading-4 text-muted">
+              <div className="mt-4 text-[12px] leading-4 text-muted flex items-center gap-2">
                 Decision Artifact ID:{" "}
                 <span className="break-all font-mono text-ink">{decisionId}</span>
-              </p>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(decisionId ?? "");
+                  }}
+                  className="text-[11px] text-action-strong hover:underline"
+                  title="Copy artifact ID"
+                >
+                  Copy
+                </button>
+              </div>
             )}
           </Panel>
         )}
