@@ -414,12 +414,13 @@ test("a repeat refresh reports no newer data instead of claiming an update", () 
   );
 });
 
-test("a refresh never replaces a richer snapshot with a thinner feed", () => {
-  // The official source publishes through the day, so an early refresh can
-  // cover far fewer markets. Activating that feed would drop destinations the
-  // product already answers for, so the guard keeps the active snapshot.
+test("official refreshes keep the 90% baseline coverage guard", () => {
   assert.match(REFRESH_SERVICE_SOURCE, /const MIN_COVERAGE_RATIO = 0\.9;/);
   assert.match(REFRESH_SERVICE_SOURCE, /"COVERAGE_REGRESSION"/);
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /const shouldApplyBaselineCoverageGuard = source\.method === "official_api";/,
+  );
   assert.match(
     REFRESH_SERVICE_SOURCE,
     /snapshot\.metadata\.marketCount <\s*baseline\.marketCount \* MIN_COVERAGE_RATIO/,
@@ -431,13 +432,23 @@ test("a refresh never replaces a richer snapshot with a thinner feed", () => {
   assert.match(
     REFRESH_SERVICE_SOURCE,
     /The served snapshot was kept\./,
-    "the operator must be told the served snapshot was not replaced",
   );
-  // With no active manifest the runtime serves the bundled snapshot, so the
-  // guard must fall back to it rather than skipping the comparison.
   assert.match(
     REFRESH_SERVICE_SOURCE,
     /currentManifest\?\.activeSnapshot \?\? marketRepository\.getSnapshotMetadata\(\)/,
+  );
+});
+
+test("the fallback refresh path verifies complete source coverage before activation", () => {
+  assert.match(REFRESH_SERVICE_SOURCE, /FALLBACK_SOURCE_ID/);
+  assert.match(REFRESH_SERVICE_SOURCE, /method: "official_fallback"/);
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /Mirror partition coverage mismatch/,
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /Mirror deduplication changed the row count/,
   );
 });
 
@@ -472,11 +483,15 @@ test("no public caller can bypass the refresh safety guards", () => {
     false,
     "the request schema must not declare a force field",
   );
-  // The coverage guard is unconditional.
+  // Official refreshes retain the baseline coverage guard; the fallback
+  // path has an independent exact partition completeness check.
   assert.match(
     REFRESH_SERVICE_SOURCE,
-    /if \(\n\s+snapshot\.metadata\.marketCount </,
-    "the coverage comparison must run for every refresh",
+    /shouldApplyBaselineCoverageGuard = source\.method === "official_api"/,
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /Mirror partition coverage mismatch/,
   );
   // The browser client sends no options either.
   assert.equal(
