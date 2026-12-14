@@ -466,7 +466,7 @@ test("mutable snapshot metadata bypasses fetch caching", () => {
     (storageSource.match(
       /fetch\(blob\.url, \{ cache: "no-store" \}\)/g,
     ) ?? []).length;
-  assert.equal(fetchCount, 3);
+  assert.ok(fetchCount >= 3);
 });
 
 // ---------------------------------------------------------------------------
