@@ -226,11 +226,22 @@ async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
         headers: { accept: "application/json" },
         signal: AbortSignal.timeout(OFFICIAL_PAGE_TIMEOUT_MS),
       });
-    } catch {
+    } catch (error) {
+      console.error("[refresh] official API request failed before response", {
+        name: error instanceof Error ? error.name : typeof error,
+        message: error instanceof Error ? error.message : String(error),
+      });
       return null;
     }
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error("[refresh] official API returned non-success response", {
+        status: response.status,
+        statusText: response.statusText,
+        contentType: response.headers.get("content-type"),
+      });
+      return null;
+    }
 
     let rawBody: string;
     try {
