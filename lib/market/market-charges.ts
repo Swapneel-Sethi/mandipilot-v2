@@ -186,7 +186,6 @@ const LASALGAON_VEG_GRAPES_TOMATO_IDS = [
   "cmd-sweet-pumpkin-other-0d9b5f39c6",
   "cmd-tomato-local-50055a263b",
   "cmd-tomato-other-516c89d7d5",
-  "cmd-water-melon-other-a0e3608681",
   "cmd-grapes-other-ec169a043c",
 ];
 

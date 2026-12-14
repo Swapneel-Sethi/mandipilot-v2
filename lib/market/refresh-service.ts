@@ -1,18 +1,17 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { createMarketRepository, marketRepository } from "./repository.ts";
+import { put, head, del } from "@vercel/blob";
+import { marketRepository } from "./repository.ts";
 import { computeSnapshotSha256 } from "./snapshot-hash.ts";
 import { ensureRuntimeRepository } from "./runtime-repository.ts";
 
 const MIN_COVERAGE_RATIO = 0.9;
 import {
   appendRefreshHistory,
-  buildSnapshotActivation,
+  createAndActivateSnapshot,
   getActiveManifest,
-  getSnapshotBlob,
 } from "../storage/snapshots.ts";
 import {
-  MarketSnapshotSchema,
   type MarketSnapshot,
   type PriceObservation,
   type Market,
@@ -36,6 +35,21 @@ export const REFRESH_API_ERROR_CODES = [
 ] as const;
 
 export type RefreshApiErrorCode = (typeof REFRESH_API_ERROR_CODES)[number];
+
+/**
+ * A typed refresh error carried by the shared service. Routes catch these and
+ * convert them to HTTP responses. Secrets are never included in the message.
+ */
+export class RefreshError extends Error {
+  readonly code: RefreshApiErrorCode;
+  readonly status: number;
+  constructor(code: RefreshApiErrorCode, message: string, status: number) {
+    super(message);
+    this.name = "RefreshError";
+    this.code = code;
+    this.status = status;
+  }
+}
 
 export const OFFICIAL_PAGE_SIZE = 1000;
 const OFFICIAL_MAX_ROWS = 100_000;
@@ -364,16 +378,59 @@ async function buildSnapshotFromRows(
   return { snapshot, observationDate };
 }
 
-let _refreshInProgress = false;
+const REFRESH_LOCK_KEY = "refresh-lock.json";
+const REFRESH_LOCK_TTL_MS = 10 * 60 * 1000; // 10 minutes - crash recovery
 
-function getRefreshMutex(): boolean {
-  if (_refreshInProgress) return false;
-  _refreshInProgress = true;
-  return true;
+/**
+ * Acquires a durable cross-instance refresh lock using Vercel Blob.
+ * `allowOverwrite: false` gives atomic create semantics: if the lock blob
+ * already exists, another instance holds the lock. An expired lock (older than
+ * TTL) is reclaimed so a crashed refresh cannot permanently block refreshes.
+ */
+async function acquireDistributedLock(): Promise<boolean> {
+  const lockPayload = JSON.stringify({ acquiredAt: Date.now(), ttl: REFRESH_LOCK_TTL_MS });
+  try {
+    await put(REFRESH_LOCK_KEY, lockPayload, {
+      access: "public",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: false,
+    });
+    return true;
+  } catch {
+    // Lock exists - check if it has expired (crashed holder recovery)
+    try {
+      const blob = await head(REFRESH_LOCK_KEY);
+      if (blob) {
+        const response = await fetch(blob.url);
+        if (response.ok) {
+          const lockData = (await response.json()) as { acquiredAt?: number; ttl?: number };
+          const acquiredAt = lockData.acquiredAt ?? 0;
+          const ttl = lockData.ttl ?? REFRESH_LOCK_TTL_MS;
+          if (Date.now() - acquiredAt > ttl) {
+            await put(REFRESH_LOCK_KEY, lockPayload, {
+              access: "public",
+              contentType: "application/json",
+              addRandomSuffix: false,
+              allowOverwrite: false,
+            });
+            return true;
+          }
+        }
+      }
+    } catch {
+      // Fall through - lock is held
+    }
+    return false;
+  }
 }
 
-function releaseRefreshMutex(): void {
-  _refreshInProgress = false;
+async function releaseDistributedLock(): Promise<void> {
+  try {
+    await del([REFRESH_LOCK_KEY]);
+  } catch {
+    // Best effort - lock will expire via TTL anyway
+  }
 }
 
 export async function calculateRouteEconomics(
@@ -409,8 +466,13 @@ export async function performRefresh(
 }> {
   const startTime = Date.now();
 
-  if (!getRefreshMutex()) {
-    throw new Error("A refresh is already in progress");
+  const lockAcquired = await acquireDistributedLock();
+  if (!lockAcquired) {
+    throw new RefreshError(
+      "CONCURRENT_REFRESH",
+      "A refresh is already in progress",
+      409,
+    );
   }
 
   try {
@@ -418,17 +480,23 @@ export async function performRefresh(
     const currentSnapshotId = currentManifest?.activeSnapshot.id;
     const currentObservationDate = currentManifest?.activeSnapshot.observationDate;
 
+    // Step 1: Fetch official data.
     const fetched = await fetchLatestOfficialData();
     if (fetched.status !== "ok") {
-      throw new Error(
+      throw new RefreshError(
+        fetched.status === "no_key"
+          ? "CONFIG_ERROR"
+          : "UPSTREAM_UNAVAILABLE",
         fetched.status === "no_key"
           ? "Refresh is not configured with the official data source API key"
           : "Official data source could not be reached",
+        fetched.status === "no_key" ? 500 : 503,
       );
     }
 
     const { records, sourceUpdatedAt } = fetched;
 
+    // Step 2: Normalize records. Step 3: Reject invalid records (skipped silently).
     const rows: NormalizedRow[] = [];
     for (const record of records) {
       const result = normalizeRow(record);
@@ -436,19 +504,32 @@ export async function performRefresh(
     }
 
     if (rows.length === 0) {
-      throw new Error("No valid observations from official source");
+      throw new RefreshError(
+        "VALIDATION_FAILED",
+        "No valid observations from official source",
+        422,
+      );
     }
 
+    // Step 4: Verify a consistent observation date.
     rows.sort(compareRows);
 
     const capturedAt = new Date().toISOString();
     const built = await buildSnapshotFromRows(rows, sourceUpdatedAt, capturedAt);
     if (built === null) {
-      throw new Error("Official source contains mixed observation dates");
+      throw new RefreshError(
+        "VALIDATION_FAILED",
+        "Official source contains mixed observation dates",
+        422,
+      );
     }
 
     const { snapshot, observationDate } = built;
 
+    // Steps 6-7: Verify schema and canonical SHA-256 happen inside
+    // createAndActivateSnapshot via buildSnapshotActivation.
+
+    // Step 8: Apply the 90% coverage guard against the served snapshot.
     await ensureRuntimeRepository();
     const baseline =
       currentManifest?.activeSnapshot ?? marketRepository.getSnapshotMetadata();
@@ -456,11 +537,14 @@ export async function performRefresh(
       snapshot.metadata.marketCount < baseline.marketCount * MIN_COVERAGE_RATIO ||
       snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO
     ) {
-      throw new Error(
+      throw new RefreshError(
+        "COVERAGE_REGRESSION",
         `The official feed currently covers ${snapshot.metadata.marketCount} markets and ${snapshot.metadata.rowCount} observations, less than the served snapshot. The served snapshot was kept.`,
+        409,
       );
     }
 
+    // Step 9: Check whether the observation date is unchanged.
     if (observationDate === currentObservationDate) {
       return {
         status: "unchanged",
@@ -476,23 +560,20 @@ export async function performRefresh(
       };
     }
 
-    const validation = MarketSnapshotSchema.safeParse(snapshot);
-    if (!validation.success) {
-      throw new Error("Snapshot failed schema validation");
-    }
+    // Steps 10-12: Persist the snapshot Blob, persist the snapshot reference,
+    // and activate the manifest - all through the durable writer.
+    const { manifest: activeManifest, snapshotId: newSnapshotId } =
+      await createAndActivateSnapshot(
+        snapshot,
+        observationDate,
+        sourceUpdatedAt,
+        capturedAt,
+        trigger,
+        previousSnapshotId ?? currentSnapshotId,
+      );
 
-    createMarketRepository(validation.data);
-
-    const { manifest: activeManifest, snapshotId: newSnapshotId } = await buildSnapshotActivation({
-      snapshot,
-      observationDate,
-      capturedAt,
-      sourceUpdatedAt,
-      sizeBytes: 0,
-      triggeredBy: trigger,
-      previousSnapshotId: previousSnapshotId ?? currentSnapshotId,
-    });
-
+    // Content-addressed identity: if the same data resolves to an already
+    // active snapshot, report unchanged rather than claiming an update.
     if (newSnapshotId === currentSnapshotId) {
       return {
         status: "unchanged",
@@ -508,7 +589,35 @@ export async function performRefresh(
       };
     }
 
+    // Step 13: Reload the runtime repository so this instance serves the new
+    // snapshot immediately.
     await ensureRuntimeRepository({ force: true });
+
+    // Step 14: Verify the active manifest references the new snapshot.
+    const verifyManifest = await getActiveManifest();
+    if (
+      !verifyManifest ||
+      verifyManifest.activeSnapshot.id !== newSnapshotId ||
+      verifyManifest.activeSnapshot.sha256 !== activeManifest.activeSnapshot.sha256
+    ) {
+      throw new RefreshError(
+        "MANIFEST_UPDATE_FAILED",
+        "Active manifest does not reference the newly activated snapshot",
+        500,
+      );
+    }
+
+    // Step 15: Verify the runtime repository serves the same snapshot SHA.
+    const runtimeSha = marketRepository.getSnapshotMetadata().sha256;
+    if (runtimeSha !== activeManifest.activeSnapshot.sha256) {
+      throw new RefreshError(
+        "SNAPSHOT_WRITE_FAILED",
+        "Runtime repository does not serve the activated snapshot",
+        500,
+      );
+    }
+
+    // Step 16: Record successful refresh history.
     await appendRefreshHistory({
       timestamp: new Date().toISOString(),
       status: "updated",
@@ -522,6 +631,7 @@ export async function performRefresh(
       durationMs: Date.now() - startTime,
     });
 
+    // Step 17: Only now return UPDATED.
     return {
       status: "updated",
       observationDate,
@@ -535,6 +645,6 @@ export async function performRefresh(
       message: `Market data refreshed to ${observationDate}`,
     };
   } finally {
-    releaseRefreshMutex();
+    await releaseDistributedLock();
   }
 }

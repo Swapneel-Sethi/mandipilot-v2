@@ -310,6 +310,11 @@ const REFRESH_ROUTE_SOURCE = readFileSync(
   "utf8",
 );
 
+const REFRESH_SERVICE_SOURCE = readFileSync(
+  new URL("../lib/market/refresh-service.ts", import.meta.url),
+  "utf8",
+);
+
 test("the official refresh pages the dataset instead of requesting limit=all", () => {
   // The official endpoint resets the connection on limit=all, so a refresh that
   // asks for everything at once fails at the transport layer before validation.
@@ -318,22 +323,22 @@ test("the official refresh pages the dataset instead of requesting limit=all", (
     false,
     "limit=all is reset by the upstream and must not be used",
   );
+  assert.match(REFRESH_ROUTE_SOURCE, /export const maxDuration = 60;/);
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /requestUrl\.searchParams\.set\("limit", String\(OFFICIAL_PAGE_SIZE\)\)/,
   );
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /requestUrl\.searchParams\.set\("offset", String\(offset\)\)/,
     "paging requires an explicit offset parameter",
   );
-  assert.match(REFRESH_ROUTE_SOURCE, /const OFFICIAL_PAGE_SIZE = 1000;/);
-  assert.match(REFRESH_ROUTE_SOURCE, /export const maxDuration = 60;/);
+  assert.match(REFRESH_SERVICE_SOURCE, /const OFFICIAL_PAGE_SIZE = 1000;/);
 });
 
 test("every fetched page is validated by the same envelope schema", () => {
   const pageFunction = /async function fetchPage\(offset: number\)[\s\S]*?\n  }/.exec(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
   );
   assert.ok(pageFunction, "fetchPage must exist");
   assert.match(
@@ -346,20 +351,20 @@ test("every fetched page is validated by the same envelope schema", () => {
 
 test("a missing key still short circuits before any network call", () => {
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /const apiKey = process\.env\.DATA_GOV_IN_API_KEY\?\.trim\(\);\n  if \(!apiKey\) return \{ status: "no_key" \};/,
   );
   // A missing key and an unreachable upstream are different failures and must
   // not collapse into one message the operator cannot act on.
-  assert.match(REFRESH_ROUTE_SOURCE, /"Refresh is not configured with the official data source API key"/);
-  assert.match(REFRESH_ROUTE_SOURCE, /"Official data source could not be reached"/);
+  assert.match(REFRESH_SERVICE_SOURCE, /"Refresh is not configured with the official data source API key"/);
+  assert.match(REFRESH_SERVICE_SOURCE, /"Official data source could not be reached"/);
 });
 
 test("sourceUpdatedAt is scanned across the payload, not assumed on row zero", () => {
-  assert.match(REFRESH_ROUTE_SOURCE, /for \(const record of records\) \{/);
-  assert.match(REFRESH_ROUTE_SOURCE, /updated_date/);
+  assert.match(REFRESH_SERVICE_SOURCE, /for \(const record of records\) \{/);
+  assert.match(REFRESH_SERVICE_SOURCE, /updated_date/);
   assert.equal(
-    /const rawRecord0 = envelope\.data\.records\[0\]/.test(REFRESH_ROUTE_SOURCE),
+    /const rawRecord0 = envelope\.data\.records\[0\]/.test(REFRESH_SERVICE_SOURCE),
     false,
     "the dataset no longer carries updated_date on the first record",
   );
@@ -391,12 +396,12 @@ test("content addressed snapshot writes allow an identical overwrite", () => {
 
 test("a repeat refresh reports no newer data instead of claiming an update", () => {
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /if \(newSnapshotId === currentSnapshotId\) \{/,
     "the activated id must be compared with the previously active id",
   );
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /"No newer official market data available"/,
   );
 });
@@ -405,25 +410,25 @@ test("a refresh never replaces a richer snapshot with a thinner feed", () => {
   // The official source publishes through the day, so an early refresh can
   // cover far fewer markets. Activating that feed would drop destinations the
   // product already answers for, so the guard keeps the active snapshot.
-  assert.match(REFRESH_ROUTE_SOURCE, /const MIN_COVERAGE_RATIO = 0\.9;/);
-  assert.match(REFRESH_ROUTE_SOURCE, /"COVERAGE_REGRESSION"/);
+  assert.match(REFRESH_SERVICE_SOURCE, /const MIN_COVERAGE_RATIO = 0\.9;/);
+  assert.match(REFRESH_SERVICE_SOURCE, /"COVERAGE_REGRESSION"/);
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /snapshot\.metadata\.marketCount <\s*baseline\.marketCount \* MIN_COVERAGE_RATIO/,
   );
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /snapshot\.metadata\.rowCount < baseline\.rowCount \* MIN_COVERAGE_RATIO/,
   );
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /The served snapshot was kept\./,
     "the operator must be told the served snapshot was not replaced",
   );
   // With no active manifest the runtime serves the bundled snapshot, so the
   // guard must fall back to it rather than skipping the comparison.
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /currentManifest\?\.activeSnapshot \?\? marketRepository\.getSnapshotMetadata\(\)/,
   );
 });
@@ -461,7 +466,7 @@ test("no public caller can bypass the refresh safety guards", () => {
   );
   // The coverage guard is unconditional.
   assert.match(
-    REFRESH_ROUTE_SOURCE,
+    REFRESH_SERVICE_SOURCE,
     /if \(\n\s+snapshot\.metadata\.marketCount </,
     "the coverage comparison must run for every refresh",
   );
@@ -519,5 +524,320 @@ test("the refresh control reports the server reason rather than a generic failur
     /new Date\(\)/.test(REFRESH_UI_SOURCE),
     false,
     "the UI must never substitute the browser's date for the observation date",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Public check-refresh route tests
+// ---------------------------------------------------------------------------
+
+const PUBLIC_ROUTE_SOURCE = readFileSync(
+  new URL("../app/api/market-data/check-refresh/route.ts", import.meta.url),
+  "utf8",
+);
+
+test("public route exists and accepts POST only", () => {
+  assert.match(PUBLIC_ROUTE_SOURCE, /export async function POST/);
+  assert.equal(/export async function GET/.test(PUBLIC_ROUTE_SOURCE), false);
+  assert.equal(/export async function PUT/.test(PUBLIC_ROUTE_SOURCE), false);
+  assert.equal(/export async function PATCH/.test(PUBLIC_ROUTE_SOURCE), false);
+  assert.equal(/export async function DELETE/.test(PUBLIC_ROUTE_SOURCE), false);
+});
+
+test("public route rejects invalid request bodies", () => {
+  assert.match(
+    PUBLIC_ROUTE_SOURCE,
+    /const CheckRefreshRequestSchema = z\.strictObject\(\{\}\);/,
+  );
+  assert.equal(
+    /body\.force/.test(PUBLIC_ROUTE_SOURCE),
+    false,
+    "public route must not read a force flag",
+  );
+  assert.match(PUBLIC_ROUTE_SOURCE, /rawBody\.trim\(\) === \s*"" \? \{\} :/);
+});
+
+test("public route uses durable cooldown via Blob storage", () => {
+  assert.match(PUBLIC_ROUTE_SOURCE, /refresh-cooldown\.json/);
+  assert.match(PUBLIC_ROUTE_SOURCE, /COOLDOWN_MINUTES/);
+  assert.match(PUBLIC_ROUTE_SOURCE, /allowOverwrite: true/);
+  assert.match(
+    PUBLIC_ROUTE_SOURCE,
+    /remainingMs/,
+    "cooldown response must report remaining time",
+  );
+});
+
+test("public route uses distributed concurrency lock", () => {
+  // The lock lives in the shared service, which all routes call.
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /refresh-lock\.json/,
+    "shared service must use a durable lock",
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /allowOverwrite: false/,
+    "lock acquisition must use create-only semantics",
+  );
+});
+
+test("public route calls the shared performRefresh service", () => {
+  assert.match(
+    PUBLIC_ROUTE_SOURCE,
+    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+  );
+  assert.match(PUBLIC_ROUTE_SOURCE, /await performRefresh\("manual"\)/);
+});
+
+// ---------------------------------------------------------------------------
+// Cron route tests
+// ---------------------------------------------------------------------------
+
+const CRON_ROUTE_SOURCE = readFileSync(
+  new URL("../app/api/market-data/refresh-cron/route.ts", import.meta.url),
+  "utf8",
+);
+
+test("cron route accepts GET only", () => {
+  assert.match(CRON_ROUTE_SOURCE, /export async function GET/);
+  assert.equal(/export async function POST/.test(CRON_ROUTE_SOURCE), false);
+});
+
+test("cron route rejects missing CRON_SECRET", () => {
+  assert.match(
+    CRON_ROUTE_SOURCE,
+    /CRON_SECRET is not configured/,
+    "missing secret must fail closed",
+  );
+  assert.match(
+    CRON_ROUTE_SOURCE,
+    /if \(!cronSecret\) \{/,
+    "configuration check must run before auth",
+  );
+});
+
+test("cron route rejects invalid CRON_SECRET", () => {
+  assert.match(
+    CRON_ROUTE_SOURCE,
+    /providedToken !== cronSecret/,
+    "invalid secret must be rejected",
+  );
+  assert.match(CRON_ROUTE_SOURCE, /"Invalid cron secret"/);
+});
+
+test("cron route accepts the correct secret", () => {
+  assert.match(CRON_ROUTE_SOURCE, /Authorization: Bearer/);
+  assert.match(
+    CRON_ROUTE_SOURCE,
+    /provided\.startsWith\("Bearer "\)/,
+  );
+});
+
+test("cron route never exposes secrets", () => {
+  // The secret is read from env and compared, never interpolated into messages.
+  assert.match(CRON_ROUTE_SOURCE, /process\.env\.CRON_SECRET/);
+  // cronSecret is only used in the comparison, never in error messages.
+  const secretUsage = CRON_ROUTE_SOURCE.match(/cronSecret/g);
+  assert.ok(secretUsage, "cronSecret must be used for comparison");
+  // Verify no template literal interpolates cronSecret into a message.
+  assert.equal(
+    /`.*cronSecret.*`/.test(CRON_ROUTE_SOURCE),
+    false,
+    "secret must not be interpolated into template literals",
+  );
+});
+
+test("cron route calls the shared performRefresh service", () => {
+  assert.match(
+    CRON_ROUTE_SOURCE,
+    /await performRefresh\("scheduled"\)/,
+  );
+  assert.match(
+    CRON_ROUTE_SOURCE,
+    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Operator route still protected
+// ---------------------------------------------------------------------------
+
+test("operator route still requires REFRESH_API_TOKEN", () => {
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /REFRESH_API_TOKEN/,
+    "operator route must check the operator token",
+  );
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /requireRefreshAuth\(request\.headers\)/,
+    "auth must be enforced on every request",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// All three routes use the same shared service
+// ---------------------------------------------------------------------------
+
+test("all three routes use the same performRefresh service", () => {
+  assert.match(
+    REFRESH_ROUTE_SOURCE,
+    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+  );
+  assert.match(
+    PUBLIC_ROUTE_SOURCE,
+    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+  );
+  assert.match(
+    CRON_ROUTE_SOURCE,
+    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+  );
+  assert.match(REFRESH_ROUTE_SOURCE, /await performRefresh\("manual"\)/);
+  assert.match(PUBLIC_ROUTE_SOURCE, /await performRefresh\("manual"\)/);
+  assert.match(CRON_ROUTE_SOURCE, /await performRefresh\("scheduled"\)/);
+});
+
+// ---------------------------------------------------------------------------
+// Snapshot persistence verification
+// ---------------------------------------------------------------------------
+
+test("refresh service uses createAndActivateSnapshot for persistence", () => {
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /await createAndActivateSnapshot\(/,
+    "service must persist via the durable writer",
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /force: true/,
+    "runtime repository must be reloaded with force after activation",
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /verifyManifest\.activeSnapshot\.id !== newSnapshotId/,
+    "manifest must be verified after activation",
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /runtimeSha !== activeManifest\.activeSnapshot\.sha256/,
+    "runtime SHA must match activated SHA",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Watermelon regression test
+// ---------------------------------------------------------------------------
+
+test("watermelon remains unresolved for Lasalgaon commission", () => {
+  const chargesSource = readFileSync(
+    new URL("../lib/market/market-charges.ts", import.meta.url),
+    "utf8",
+  );
+  // Watermelon must NOT be in the VEG_GRAPES_TOMATO commission group.
+  // It was incorrectly added and must be removed unless an official source
+  // establishes Lasalgaon schedule coverage for it.
+  assert.equal(
+    /cmd-water-melon-other-a0e3608681/.test(chargesSource),
+    false,
+    "watermelon must not be in LASALGAON_VEG_GRAPES_TOMATO_IDS",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Route provenance uses supplied snapshot metadata
+// ---------------------------------------------------------------------------
+
+test("buildRouteProvenance reports the supplied snapshot's SHA and timestamp", async () => {
+  const { buildRouteProvenance } = await import("../lib/market/market-charge-resolution.ts");
+  const { MarketSnapshotSchema } = await import("../lib/market/snapshot-schema.ts");
+
+  const testSnapshot = {
+    schemaVersion: "1.0.0",
+    metadata: {
+      schemaVersion: "1.0.0",
+      capturedAt: "2026-12-11T10:00:00.000Z",
+      sourceUpdatedAt: "2026-12-11T09:00:00Z",
+      sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      rowCount: 1,
+      marketCount: 1,
+      commodityCount: 1,
+    },
+    markets: [
+      {
+        id: "mkt-test-0001",
+        name: "Test Market",
+        district: "Test District",
+        state: "Test State",
+      },
+    ],
+    commodities: [
+      {
+        id: "cmd-test-0001",
+        name: "Test Commodity",
+        variety: "Test Variety",
+        unit: "quintal",
+      },
+    ],
+    priceObservations: [
+      {
+        id: "obs-test-0001",
+        marketId: "mkt-test-0001",
+        commodityId: "cmd-test-0001",
+        date: "2026-12-11",
+        grade: "FAQ",
+        modalPaisePerQtl: 100000,
+        minPaisePerQtl: 90000,
+        maxPaisePerQtl: 110000,
+        sourceId: "src-test",
+      },
+    ],
+    sources: [
+      {
+        id: "src-test",
+        publisher: "Test Publisher",
+        dataset: "Test Dataset",
+        url: "https://example.com/source",
+        capturedAt: "2026-12-11T10:00:00.000Z",
+        publishedOrUpdatedAt: "2026-12-11T09:00:00Z",
+        method: "official_api",
+        hash: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      },
+    ],
+  };
+
+  const parsed = MarketSnapshotSchema.safeParse(testSnapshot);
+  assert.ok(parsed.success, "test snapshot must validate: " + JSON.stringify(parsed.error?.issues));
+
+  const source = {
+    url: "https://example.com/source",
+    id: "src-test",
+    hash: "source-hash-value",
+  };
+
+  const provenance = buildRouteProvenance(
+    testSnapshot,
+    source as import("../lib/market/snapshot-schema.ts").SourceRef,
+    "haversine",
+    "src-id",
+    "https://example.com/distance",
+    1000,
+    500,
+  );
+
+  assert.equal(
+    provenance.snapshotSha256,
+    testSnapshot.metadata.sha256,
+    "provenance must report the supplied snapshot's SHA-256",
+  );
+  assert.equal(
+    provenance.snapshotCapturedAt,
+    testSnapshot.metadata.capturedAt,
+    "provenance must report the supplied snapshot's captured timestamp",
+  );
+  assert.equal(
+    provenance.observationDate,
+    testSnapshot.metadata.capturedAt,
+    "observation date must come from the supplied snapshot",
   );
 });

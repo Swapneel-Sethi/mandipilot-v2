@@ -9,15 +9,11 @@ import {
   type EconomicAssumption,
   type AssumptionScopeType,
 } from "../economics/assumptions.ts";
-import marketEconomicsJson from "../../data/market-economics.json" with {
-  type: "json",
-};
 
 const parsedSnapshot = MarketSnapshotSchema.safeParse(marketSnapshotJson);
 if (!parsedSnapshot.success) {
   throw new Error("Invalid market snapshot JSON");
 }
-const snapshot = parsedSnapshot.data as MarketSnapshot;
 
 export const MARKET_CHARGE_RESOLUTION_VERSION = "1.0.0";
 
@@ -78,29 +74,6 @@ type MarketEconomicsRecord = {
 type MarketEconomicsData = {
   markets: MarketEconomicsRecord[];
 };
-
-const marketEconomics = marketEconomicsJson as MarketEconomicsData;
-
-const marketEconomicsById = new Map(
-  marketEconomics.markets.map((r) => [r.marketId, r]),
-);
-
-function getUnresolvedChargeTypes(
-  marketId: string | undefined,
-): string[] {
-  if (marketId === undefined) return [];
-  const record = marketEconomicsById.get(marketId);
-  if (record === undefined) return [];
-  return record.unresolvedChargeTypes ?? [];
-}
-
-function isChargeUnresolved(
-  marketId: string | undefined,
-  assumptionId: string,
-): boolean {
-  const unresolved = getUnresolvedChargeTypes(marketId);
-  return unresolved.includes(assumptionId);
-}
 
 export function resolveAssumption(
   assumptionId: string,
@@ -252,10 +225,12 @@ export function buildRouteProvenance(
   freightRegistryValue?: number,
 ): RouteProvenance {
   const snapshot = parsedSnapshot.data as MarketSnapshot;
+  const snapshotForProvenance = MarketSnapshotSchema.safeParse(snapshotInput);
+  const usedSnapshot = snapshotForProvenance.success ? snapshotForProvenance.data : snapshot;
   return {
     observationSource: source.url,
     observationSourceId: source.id,
-    observationDate: snapshot.metadata.capturedAt,
+    observationDate: usedSnapshot.metadata.capturedAt,
     sourceHash: source.hash,
     freightSource: routeDistanceSource,
     freightSourceId: routeDistanceSourceId,
@@ -264,7 +239,7 @@ export function buildRouteProvenance(
     freightRegistryValue: freightRegistryValue,
     assumptionRegistryVersion: assumptionRegistry.registryVersion,
     snapshotId: undefined,
-    snapshotSha256: snapshot.metadata.sha256,
-    snapshotCapturedAt: snapshot.metadata.capturedAt,
+    snapshotSha256: usedSnapshot.metadata.sha256,
+    snapshotCapturedAt: usedSnapshot.metadata.capturedAt,
   };
 }
