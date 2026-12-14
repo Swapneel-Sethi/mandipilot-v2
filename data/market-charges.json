@@ -4,7 +4,7 @@
   "sourceMetadata": {
     "id": "apmc-market-charges",
     "publisher": "Individual APMC market committees (state APMC Acts)",
-    "note": "Per-mandi charge schedules scraped from APMC websites and market gazettes. Each entry overrides the global economic assumption for the specified market and commodity group. Rates vary by state APMC Act, market committee notification, and commodity group. Lasalgaon commission is commodity-class specific: foodgrains 3%, onion/betel leaves 4%, pomegranate 5%, vegetables/grapes/tomato 6%. Labour charges (hamali, unloading, handling, weighing) are onion-specific per the published Lasalgaon schedule. No wildcard schedules exist.",
+    "note": "Per-mandi charge schedules scraped from APMC websites and market gazettes. Each entry overrides the global economic assumption for the specified market and commodity group. Rates vary by state APMC Act, market committee notification, and commodity group. Lasalgaon commission is commodity-class specific: foodgrains 3%, onion/betel leaves 4%, pomegranate 5%, vegetables/grapes/tomato 6%. Labour charges apply per source scope: hamali and weighing to onion & other produce, warai and unloading to onions, foodgrains, and oilseeds. No wildcard schedules exist.",
     "license": "Varies by source APMC",
     "method": "manual_scrape",
     "coverage": "Lasalgaon APMC (Nashik, Maharashtra) - onions; expandable to other markets. Commission is buyer-borne per current Maharashtra Directorate guidance. Includes commission, market fee, hamali, unloading, handling, and weighing charges."
@@ -17,7 +17,7 @@
       "state": "Maharashtra",
       "commodityId": null,
       "commodityName": null,
-      "commodityGroup": "foodgrains",
+      "commodityGroups": ["foodgrains"],
       "charges": [
         {
           "assumptionId": "commission-adati-maharashtra",
@@ -33,7 +33,7 @@
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
           "appliesTo": "Lasalgaon APMC - foodgrains: 3 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
-          "commodityGroup": "foodgrains"
+          "commodityGroups": ["foodgrains"]
         }
       ]
     },
@@ -44,7 +44,7 @@
       "state": "Maharashtra",
       "commodityId": null,
       "commodityName": null,
-      "commodityGroup": "onion_betel_leaves",
+      "commodityGroups": ["onion"],
       "charges": [
         {
           "assumptionId": "commission-adati-maharashtra",
@@ -60,11 +60,11 @@
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
           "appliesTo": "Lasalgaon APMC - onions and betel leaves: 4 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
-          "commodityGroup": "onion_betel_leaves"
+          "commodityGroups": ["onion"]
         },
         {
           "assumptionId": "loading-hamali-lasalgaon",
-          "label": "Hamali (loading) - Lasalgaon (onions)",
+          "label": "Hamali (loading) - Lasalgaon (onions & other produce)",
           "category": "labour",
           "value": 340,
           "unit": "paise_per_quintal",
@@ -74,27 +74,12 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - onions: INR 3.40 per quintal loading",
-          "commodityGroup": "onion_betel_leaves"
-        },
-        {
-          "assumptionId": "unloading-utarai-lasalgaon",
-          "label": "Unloading (utarai) - Lasalgaon (onions)",
-          "category": "labour",
-          "value": 87,
-          "unit": "paise_per_quintal",
-          "costBearer": "farmer_seller",
-          "farmerNetEffect": "deduct",
-          "evidenceKind": "official_market_schedule",
-          "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
-          "sourceTitle": "APMC Lasalgaon: Market charges",
-          "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - unloading for handling bagged or packed onions: INR 0.87 per quintal",
-          "commodityGroup": "onion_betel_leaves"
+          "appliesTo": "Lasalgaon APMC - onions & other produce: INR 3.40 per quintal loading",
+          "commodityGroups": ["onion"]
         },
         {
           "assumptionId": "weighing-tolai-lasalgaon",
-          "label": "Weighing (Tolai) - Lasalgaon (onions)",
+          "label": "Weighing (Tolai) - Lasalgaon (onion and other produce)",
           "category": "labour",
           "value": 270,
           "unit": "paise_per_quintal",
@@ -104,23 +89,8 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - weighing onion and other produce: INR 2.70 per quintal",
-          "commodityGroup": "onion_betel_leaves"
-        },
-        {
-          "assumptionId": "handling-warai-lasalgaon",
-          "label": "Handling (Warai) - Lasalgaon (onions)",
-          "category": "labour",
-          "value": 87,
-          "unit": "paise_per_quintal",
-          "costBearer": "farmer_seller",
-          "farmerNetEffect": "deduct",
-          "evidenceKind": "official_market_schedule",
-          "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
-          "sourceTitle": "APMC Lasalgaon: Market charges",
-          "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - handling of loose onions: INR 0.87 per quintal",
-          "commodityGroup": "onion_betel_leaves"
+          "appliesTo": "Lasalgaon APMC - onion and other produce: INR 2.70 per quintal",
+          "commodityGroups": ["onion"]
         }
       ]
     },
@@ -131,7 +101,7 @@
       "state": "Maharashtra",
       "commodityId": null,
       "commodityName": null,
-      "commodityGroup": "pomegranate",
+      "commodityGroups": ["pomegranate"],
       "charges": [
         {
           "assumptionId": "commission-adati-maharashtra",
@@ -147,7 +117,7 @@
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
           "appliesTo": "Lasalgaon APMC - pomegranate: 5 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
-          "commodityGroup": "pomegranate"
+          "commodityGroups": ["pomegranate"]
         }
       ]
     },
@@ -158,7 +128,7 @@
       "state": "Maharashtra",
       "commodityId": null,
       "commodityName": null,
-      "commodityGroup": "vegetables_grapes_tomato",
+      "commodityGroups": ["vegetables_grapes_tomato"],
       "charges": [
         {
           "assumptionId": "commission-adati-maharashtra",
@@ -174,7 +144,7 @@
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
           "appliesTo": "Lasalgaon APMC - vegetables, grapes and tomato: 6 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
-          "commodityGroup": "vegetables_grapes_tomato"
+          "commodityGroups": ["vegetables_grapes_tomato"]
         }
       ]
     },
@@ -185,7 +155,48 @@
       "state": "Maharashtra",
       "commodityId": null,
       "commodityName": null,
-      "commodityGroup": "market_wide",
+      "commodityGroups": ["onion", "foodgrains", "oilseed"],
+      "charges": [
+        {
+          "assumptionId": "handling-warai-lasalgaon",
+          "label": "Handling (Warai) - Lasalgaon (loose onions, foodgrains, oilseeds)",
+          "category": "labour",
+          "value": 87,
+          "unit": "paise_per_quintal",
+          "costBearer": "farmer_seller",
+          "farmerNetEffect": "deduct",
+          "evidenceKind": "official_market_schedule",
+          "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
+          "sourceTitle": "APMC Lasalgaon: Market charges",
+          "effectiveDate": "2026-12-11",
+          "appliesTo": "Lasalgaon APMC - handling of loose onions, foodgrains, oilseeds: INR 0.87 per quintal",
+          "commodityGroups": ["onion", "foodgrains", "oilseed"]
+        },
+        {
+          "assumptionId": "unloading-utarai-lasalgaon",
+          "label": "Unloading (utarai) - Lasalgaon (bagged/packed onions, foodgrains, oilseeds)",
+          "category": "labour",
+          "value": 87,
+          "unit": "paise_per_quintal",
+          "costBearer": "farmer_seller",
+          "farmerNetEffect": "deduct",
+          "evidenceKind": "official_market_schedule",
+          "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
+          "sourceTitle": "APMC Lasalgaon: Market charges",
+          "effectiveDate": "2026-12-11",
+          "appliesTo": "Lasalgaon APMC - unloading for handling bagged/packed onions, foodgrains, oilseeds: INR 0.87 per quintal",
+          "commodityGroups": ["onion", "foodgrains", "oilseed"]
+        }
+      ]
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+      "marketName": "Lasalgaon APMC",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "commodityId": null,
+      "commodityName": null,
+      "commodityGroups": ["market_wide"],
       "charges": [
         {
           "assumptionId": "market-fee-maharashtra-apmc",
@@ -201,7 +212,7 @@
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
           "appliesTo": "Lasalgaon APMC - market fee INR 1.00 per INR 100 of purchase value (buyer-borne), market-wide",
-          "commodityGroup": "market_wide"
+          "commodityGroups": ["market_wide"]
         }
       ]
     }

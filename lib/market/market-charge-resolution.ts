@@ -4,8 +4,8 @@ import marketSnapshotJson from "../../data/market-snapshot.json" with {
 import { MarketSnapshotSchema } from "./snapshot-schema.ts";
 import { marketCharges } from "./market-charges.ts";
 import {
-  commodityGroupMatches,
-  getCommodityGroup,
+  commodityGroupsMatch,
+  getCommodityGroups,
 } from "./market-charges.ts";
 import {
   assumptionRegistry,
@@ -143,15 +143,15 @@ export function resolveAssumption(
     }
 
     // Commodity group applicability: no wildcard schedules.
-    const commodityGroup = getCommodityGroup(commodityId);
-    if (!commodityGroupMatches(schedule.commodityGroup, commodityGroup)) {
+    const commodityGroups = getCommodityGroups(commodityId);
+    if (!commodityGroupsMatch(schedule.commodityGroups, commodityGroups)) {
       continue;
     }
 
     const override = schedule.charges.find((c) => c.assumptionId === assumptionId);
     if (override) {
       // Charge-level commodity group also restricts applicability
-      if (!commodityGroupMatches(override.commodityGroup, commodityGroup)) {
+      if (!commodityGroupsMatch(override.commodityGroups, commodityGroups)) {
         continue;
       }
       return {

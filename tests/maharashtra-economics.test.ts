@@ -212,7 +212,7 @@ test("Lasalgaon onion: commission 400 bps (onion_betel_leaves), labour applies",
   assert.equal(hamali.amountPaise, 340 * 100);
 });
 
-test("Lasalgaon maize: commission 300 bps (foodgrains), no onion labour", async () => {
+test("Lasalgaon maize: commission 300 bps (foodgrains), onion labour unresolved", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
@@ -232,26 +232,31 @@ test("Lasalgaon maize: commission 300 bps (foodgrains), no onion labour", async 
     "Maize commission must be 300 bps (foodgrains)",
   );
 
-  // Onion-specific labour must NOT apply for maize
+  // Hamali and weighing are onion-only - NOT for maize
   const hamali = route.costLines.find(
     (line) => line.assumptionId === "loading-hamali-lasalgaon",
   );
   assert.ok(!hamali, "Hamali must NOT apply for maize at Lasalgaon");
-  const unloading = route.costLines.find(
-    (line) => line.assumptionId === "unloading-utarai-lasalgaon",
-  );
-  assert.ok(!unloading, "Unloading must NOT apply for maize at Lasalgaon");
-  const handling = route.costLines.find(
-    (line) => line.assumptionId === "handling-warai-lasalgaon",
-  );
-  assert.ok(!handling, "Handling must NOT apply for maize at Lasalgaon");
   const weighing = route.costLines.find(
     (line) => line.assumptionId === "weighing-tolai-lasalgaon",
   );
   assert.ok(!weighing, "Weighing must NOT apply for maize at Lasalgaon");
+
+  // Warai and unloading cover foodgrains - MUST apply for maize
+  const warai = route.costLines.find(
+    (line) => line.assumptionId === "handling-warai-lasalgaon",
+  );
+  assert.ok(warai, "Warai must apply for maize (foodgrains covered)");
+  assert.equal(warai.source, "market_schedule");
+
+  const unloading = route.costLines.find(
+    (line) => line.assumptionId === "unloading-utarai-lasalgaon",
+  );
+  assert.ok(unloading, "Unloading must apply for maize (foodgrains covered)");
+  assert.equal(unloading.source, "market_schedule");
 });
 
-test("Lasalgaon wheat: commission 300 bps (foodgrains), no onion labour", async () => {
+test("Lasalgaon wheat: commission 300 bps (foodgrains), onion labour unresolved", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
@@ -269,36 +274,73 @@ test("Lasalgaon wheat: commission 300 bps (foodgrains), no onion labour", async 
     "Wheat commission must be 300 bps (foodgrains)",
   );
 
-  // Onion-specific labour must NOT apply for wheat
+  // Hamali and weighing are onion-only - NOT for wheat
   const hamali = route.costLines.find(
     (line) => line.assumptionId === "loading-hamali-lasalgaon",
   );
   assert.ok(!hamali, "Hamali must NOT apply for wheat at Lasalgaon");
+  const weighing = route.costLines.find(
+    (line) => line.assumptionId === "weighing-tolai-lasalgaon",
+  );
+  assert.ok(!weighing, "Weighing must NOT apply for wheat at Lasalgaon");
+
+  // Warai and unloading cover foodgrains - MUST apply for wheat
+  const warai = route.costLines.find(
+    (line) => line.assumptionId === "handling-warai-lasalgaon",
+  );
+  assert.ok(warai, "Warai must apply for wheat (foodgrains covered)");
+  assert.equal(warai.source, "market_schedule");
+
+  const unloading = route.costLines.find(
+    (line) => line.assumptionId === "unloading-utarai-lasalgaon",
+  );
+  assert.ok(unloading, "Unloading must apply for wheat (foodgrains covered)");
+  assert.equal(unloading.source, "market_schedule");
 });
 
-test("Lasalgaon soybean: commission 300 bps (foodgrains), no onion labour", async () => {
+test("Lasalgaon soybean: commission UNRESOLVED (not foodgrains), warai/unloading resolved", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
     commodityId: SOYABEAN_OTHER,
   });
 
+  // Soybean is oilseed, NOT foodgrains - commission must be unresolved
   const commission = route.costLines.find(
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
-  assert.ok(commission, "Commission must exist for soybean at Lasalgaon");
-  assert.equal(commission.source, "market_schedule");
-  assert.equal(
-    commission.amountPaise,
-    Math.round((route.grossSaleValuePaise * 300) / 10_000),
-    "Soybean commission must be 300 bps (foodgrains)",
+  assert.ok(
+    !commission,
+    "Commission must NOT exist for soybean (oilseed not foodgrains)",
+  );
+  assert.ok(
+    route.unresolvedBuyerChargeTypes.includes("commission"),
+    "Commission must be unresolved for soybean",
   );
 
-  // Onion-specific labour must NOT apply for soybean
+  // Soybean is oilseed - warai and unloading cover oilseeds
+  const warai = route.costLines.find(
+    (line) => line.assumptionId === "handling-warai-lasalgaon",
+  );
+  assert.ok(warai, "Warai must apply for soybean (oilseed covered)");
+  assert.equal(warai.source, "market_schedule");
+
+  const unloading = route.costLines.find(
+    (line) => line.assumptionId === "unloading-utarai-lasalgaon",
+  );
+  assert.ok(unloading, "Unloading must apply for soybean (oilseed covered)");
+  assert.equal(unloading.source, "market_schedule");
+
+  // Hamali/weighing are onion-only, not for soybean
   const hamali = route.costLines.find(
     (line) => line.assumptionId === "loading-hamali-lasalgaon",
   );
-  assert.ok(!hamali, "Hamali must NOT apply for soybean at Lasalgaon");
+  assert.ok(!hamali, "Hamali must NOT apply for soybean (onion-only)");
+
+  const weighing = route.costLines.find(
+    (line) => line.assumptionId === "weighing-tolai-lasalgaon",
+  );
+  assert.ok(!weighing, "Weighing must NOT apply for soybean (onion-only)");
 });
 
 test("Lasalgaon onion: buyer-borne commission not deducted from farmer net", async () => {
@@ -344,14 +386,15 @@ test("Lasalgaon onion: economic coverage status is COMPLETE", async () => {
   assert.equal(route.economicCoverageConfidence, "high");
 });
 
-test("Lasalgaon maize: economic coverage status is PROVISIONAL (unresolved labour)", async () => {
+test("Lasalgaon maize: economic coverage status is PROVISIONAL (hamali/weighing unresolved)", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
     commodityId: MAIZE_OTHER,
   });
 
-  // Maize commission is resolved (foodgrains 3%), but labour is unresolved
+  // Maize commission is resolved (foodgrains 3%), warai and unloading
+  // resolved (foodgrains covered), but hamali/weighing unresolved (onion only)
   assert.equal(route.economicCoverageStatus, "PROVISIONAL");
   assert.equal(route.materialSellerChargesUnresolved, true);
   assert.ok(
@@ -359,8 +402,17 @@ test("Lasalgaon maize: economic coverage status is PROVISIONAL (unresolved labou
     "Hamali must be unresolved for maize",
   );
   assert.ok(
-    route.unresolvedSellerChargeTypes.includes("unloading"),
-    "Unloading must be unresolved for maize",
+    route.unresolvedSellerChargeTypes.includes("weighing"),
+    "Weighing must be unresolved for maize",
+  );
+  // Warai and unloading cover foodgrains per official source
+  assert.ok(
+    !route.unresolvedSellerChargeTypes.includes("handling"),
+    "Warai (handling) must be resolved for maize (foodgrains covered)",
+  );
+  assert.ok(
+    !route.unresolvedSellerChargeTypes.includes("unloading"),
+    "Unloading must be resolved for maize (foodgrains covered)",
   );
 });
 
