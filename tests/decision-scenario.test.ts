@@ -36,6 +36,12 @@ const COST_SOURCE = stripComments(
     "utf8",
   ),
 );
+const COST_BREAKDOWN_SOURCE = stripComments(
+  readFileSync(
+    new URL("../components/decision/cost-breakdown.tsx", import.meta.url),
+    "utf8",
+  ),
+);
 const SCENARIO_SOURCE = stripComments(
   readFileSync(
     new URL("../components/decision/scenario-lab.tsx", import.meta.url),
@@ -269,14 +275,14 @@ test("cost composition does not calculate economics locally", () => {
 });
 
 test("cost bar has an accessible text equivalent", () => {
-  assert.match(COST_SOURCE, /<table/);
-  assert.match(COST_SOURCE, /<caption/);
-  assert.match(COST_SOURCE, /scope="col"/);
   assert.match(COST_SOURCE, /role="img"/);
   assert.match(
     COST_SOURCE,
     /Width is a visual proportion within its cost group, not an economic result\./,
   );
+  assert.match(COST_BREAKDOWN_SOURCE, /<table/);
+  assert.match(COST_BREAKDOWN_SOURCE, /<caption/);
+  assert.match(COST_BREAKDOWN_SOURCE, /scope="col"/);
 });
 
 // ---------------------------------------------------------------------------
