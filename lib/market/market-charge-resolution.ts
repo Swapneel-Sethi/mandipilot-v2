@@ -1,12 +1,8 @@
 import marketSnapshotJson from "../../data/market-snapshot.json" with {
   type: "json",
 };
-import { MarketSnapshotSchema } from "./snapshot-schema.ts";
-import { marketCharges } from "./market-charges.ts";
-import {
-  commodityGroupsMatch,
-  getCommodityGroups,
-} from "./market-charges.ts";
+import { MarketSnapshotSchema, type MarketSnapshot } from "./snapshot-schema.ts";
+import { marketCharges, getCommodityGroups, commodityGroupsMatch } from "./market-charges.ts";
 import {
   assumptionRegistry,
   getAssumption,
@@ -16,6 +12,12 @@ import {
 import marketEconomicsJson from "../../data/market-economics.json" with {
   type: "json",
 };
+
+const parsedSnapshot = MarketSnapshotSchema.safeParse(marketSnapshotJson);
+if (!parsedSnapshot.success) {
+  throw new Error("Invalid market snapshot JSON");
+}
+const snapshot = parsedSnapshot.data as MarketSnapshot;
 
 export const MARKET_CHARGE_RESOLUTION_VERSION = "1.0.0";
 
@@ -83,9 +85,6 @@ const marketEconomicsById = new Map(
   marketEconomics.markets.map((r) => [r.marketId, r]),
 );
 
-/**
- * Get the unresolved charge types for a market from the economics registry.
- */
 function getUnresolvedChargeTypes(
   marketId: string | undefined,
 ): string[] {
@@ -95,9 +94,6 @@ function getUnresolvedChargeTypes(
   return record.unresolvedChargeTypes ?? [];
 }
 
-/**
- * Check whether a charge type is unresolved for a given market.
- */
 function isChargeUnresolved(
   marketId: string | undefined,
   assumptionId: string,
@@ -106,21 +102,6 @@ function isChargeUnresolved(
   return unresolved.includes(assumptionId);
 }
 
-/**
- * Resolve an economic assumption for a given market and commodity.
- *
- * Resolution priority:
- *   1. Market-specific override (from market-charges.json)
- *   2. Statewide statutory rule (from assumption registry with scopeType statewide_statutory)
- *   3. Statewide guidance (from assumption registry with scopeType statewide_guidance)
- *   4. Official benchmark (from assumption registry with scopeType official_benchmark)
- *   5. Model assumption (from assumption registry with scopeType model_assumption)
- *   6. Unresolved - no applicable data
- *
- * Market-specific assumptions (scopeType: market_specific) are NOT applied
- * to markets other than their source market. If no market-specific override
- * exists for the given market, the assumption is unresolved.
- */
 export function resolveAssumption(
   assumptionId: string,
   marketId?: string,
@@ -178,8 +159,6 @@ export function resolveAssumption(
 
   // Step 2: Statewide statutory rule - exact rate unresolved without market override
   if (scope === "statewide_statutory") {
-    // The statutory framework applies (buyer pays, within range), but the
-    // exact rate is unknown without a market-specific override.
     return {
       assumption: global,
       source: "unresolved",
@@ -228,20 +207,6 @@ export function resolveAssumption(
   }
 
   // Step 6: market_specific assumptions without a market override are unresolved
-  // Also check if this charge is explicitly marked unresolved for the market
-  if (isChargeUnresolved(marketId, assumptionId)) {
-    return {
-      assumption: global,
-      source: "unresolved",
-      scope,
-      sourceUrl: global.sourceUrl,
-      sourceTitle: global.sourceTitle,
-      appliesTo: global.appliesTo,
-      unresolved: true,
-    };
-  }
-
-  // Any remaining market_specific assumption without a market override is unresolved
   if (scope === "market_specific") {
     return {
       assumption: global,
@@ -265,10 +230,6 @@ export function resolveAssumption(
   };
 }
 
-/**
- * Resolve all assumptions needed for a route calculation.
- * Returns a map of assumptionId -> resolved result.
- */
 export function resolveAssumptionsForRoute(
   assumptionIds: string[],
   marketId?: string,
@@ -281,18 +242,16 @@ export function resolveAssumptionsForRoute(
   return resolved;
 }
 
-/**
- * Build provenance metadata for a route result.
- */
 export function buildRouteProvenance(
-  snapshot: typeof marketSnapshotJson,
-  source: import("../market/snapshot-schema").SourceRef,
+  snapshotInput: typeof marketSnapshotJson,
+  source: import("../market/snapshot-schema.ts").SourceRef,
   routeDistanceSource: string,
   routeDistanceSourceId?: string,
   routeDistanceSourceUrl?: string,
   freightAppliedValue?: number,
   freightRegistryValue?: number,
 ): RouteProvenance {
+  const snapshot = parsedSnapshot.data as MarketSnapshot;
   return {
     observationSource: source.url,
     observationSourceId: source.id,

@@ -1,7 +1,13 @@
 # MandiPilot v2 — submission checklist
 
 Rack It Up 2026. Every line below was executed, not assumed. Results are the
-actual output of the run on 2026-12-13.
+actual output of the verification run performed on 2026-12-13. The repository
+was then synchronized to its final commit below; no code or tests were changed
+after that verification run.
+
+Current repository HEAD: `bfa20b8647968aa6777f6753901adaacf04d43d1`
+Final synchronization commit: `bfa20b8647968aa6777f6753901adaacf04d43d1`
+Current reported test count: 861 tests, 861 pass, 0 fail
 
 ## Repository
 

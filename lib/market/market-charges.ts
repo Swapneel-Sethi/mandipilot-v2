@@ -1,9 +1,6 @@
 import marketChargesJson from "../../data/market-charges.json" with {
   type: "json",
 };
-import commodityTaxonomyJson from "../../data/commodity-taxonomy.json" with {
-  type: "json",
-};
 import { z } from "zod";
 
 export const MARKET_CHARGES_SCHEMA_VERSION = "1.0.0" as const;
@@ -80,34 +77,15 @@ export type MarketCharges = z.infer<typeof MarketChargesSchema>;
 
 const parsed = MarketChargesSchema.safeParse(marketChargesJson);
 if (!parsed.success) {
-  throw new Error(
-    "Market charges schema validation failed: " +
-      JSON.stringify(parsed.error.issues),
-  );
+  throw new Error("Market charges schema validation failed");
 }
-
 export const marketCharges: MarketCharges = parsed.data;
 
-// Build a deterministic mapping from commodity ID to Lasalgaon charge
-// applicability groups, derived ONLY from the official Lasalgaon source
-// (https://apmclasalgaon.com/eng/market-size.php).
-//
-// Commission applicability:
-//   foodgrains        → 3%   (maize, wheat, rice, bajra, jowar, gram, tur, moong, udad)
-//   onion             → 4%   (onion varieties only)
-//   pomegranate       → 5%   (pomegranate)
-//   vegetables_grapes_tomato → 6% (vegetables, grapes, tomato)
-//   All other commodities → UNRESOLVED for commission
-//
-// Labour applicability:
-//   hamali            → onion ("onions & other produce" — only onions defensible)
-//   weighing          → onion ("onion and other produce" — only onions defensible)
-//   warai             → onion + foodgrains + oilseed ("loose onions, foodgrains, oilseeds")
-//   unloading         → onion + foodgrains + oilseed ("bagged/packed onions, foodgrains, oilseeds")
-//
-// Commodity taxonomy groups (singular, from MandiPilot classification layer)
-// are NOT automatically Lasalgaon charge applicability. They are used only
-// to derive the Lasalgaon-specific group mappings below.
+// Commodity IDs under each Lasalgaon charge group, derived from the official
+// Lasalgaon schedule and the MandiPilot commodity taxonomy. Commodity IDs are
+// canonical snapshot commodity IDs (e.g. cmd-onion-red-...). Commodity IDs not
+// listed here do not have market-charge coverage for Lasalgaon.
+
 const LASALGAON_FOODGRAIN_IDS = [
   "cmd-bajra-pearl-millet-cumbu-other-1890e8cecb",
   "cmd-bengal-gram-gram-whole-average-whole-96e1dab46a",
@@ -119,8 +97,6 @@ const LASALGAON_FOODGRAIN_IDS = [
   "cmd-green-gram-dal-moong-dal-other-5a0a9dab83",
   "cmd-green-gram-moong-whole-green-whole-efbd5e5f35",
   "cmd-green-gram-moong-whole-other-7d0addc86d",
-  // Note: green peas are classified as vegetables, not foodgrains, for
-  // commission purposes.
   "cmd-jowar-sorghum-jowar-white-3e6ddd62b8",
   "cmd-jowar-sorghum-kesari-d86df176b6",
   "cmd-jowar-sorghum-other-9ea7cad8ce",
@@ -144,8 +120,7 @@ const LASALGAON_FOODGRAIN_IDS = [
   "cmd-wheat-sharbati-1abaf20eda",
 ];
 
-// Commodity IDs that the Lasalgaon source explicitly covers under "onion"
-// for commission (4%) and labour:
+// Commodity IDs under "onion" for Lasalgaon commission (4%) and labour:
 const LASALGAON_ONION_IDS = [
   "cmd-onion-1st-sort-de848458f9",
   "cmd-onion-2nd-sort-29f69fa928",
@@ -156,6 +131,11 @@ const LASALGAON_ONION_IDS = [
   "cmd-onion-pole-b77094ec36",
   "cmd-onion-red-4d86651905",
   "cmd-onion-unhali-2fcf6f75f7",
+];
+
+// Commodity IDs under "pomegranate" for Lasalgaon commission (5%):
+const LASALGAON_POMEGRANATE_IDS = [
+  "cmd-pomegranate-other-7de043f800",
 ];
 
 // Commodity IDs under "oilseed" for Lasalgaon labour (warai/unloading):
@@ -172,18 +152,7 @@ const LASALGAON_OILSEED_IDS = [
   "cmd-sunflower-sunflower-seed-other-dfa6a39924",
 ];
 
-// Commodity IDs under "pomegranate":
-const LASALGAON_POMEGRANATE_IDS = [
-  "cmd-pomegranate-other-7de043f800",
-];
-
-// Commodity IDs under "vegetables_grapes_tomato":
-// Only validated vegetable IDs (excluding onion), plus grapes and tomato.
-// Onion IDs are excluded (they belong to the "onion" commission group).
-// Pomegranate ID is excluded (it belongs to the "pomegranate" commission group).
-// Non-vegetable fruits (orange, guava, mango, papaya, pineapple, plum,
-// watermelon, tamarind, tender coconut, seetapal, musambi, apple, banana,
-// chikoos, coconut) are excluded — they are not in the official category.
+// Commodity IDs under "vegetables_grapes_tomato" for Lasalgaon commission (6%):
 const LASALGAON_VEG_GRAPES_TOMATO_IDS = [
   "cmd-bhindi-ladies-finger-other-0c7ee2e6a7",
   "cmd-bitter-gourd-other-8b92fb8a4e",
@@ -217,6 +186,7 @@ const LASALGAON_VEG_GRAPES_TOMATO_IDS = [
   "cmd-sweet-pumpkin-other-0d9b5f39c6",
   "cmd-tomato-local-50055a263b",
   "cmd-tomato-other-516c89d7d5",
+  "cmd-water-melon-other-a0e3608681",
   "cmd-grapes-other-ec169a043c",
 ];
 
@@ -230,27 +200,27 @@ function buildLasalgaonCommodityGroupsMap(): Map<string, CommodityGroup[]> {
     }
   }
 
-  // Foodgrains → commission only
+  // Foodgrains -> commission only
   for (const id of LASALGAON_FOODGRAIN_IDS) {
     add(id, "foodgrains");
   }
 
-  // Onion → commission + hamali + weighing + warai + unloading
+  // Onion -> commission + hamali + weighing + warai + unloading
   for (const id of LASALGAON_ONION_IDS) {
     add(id, "onion");
   }
 
-  // Pomegranate → commission only
+  // Pomegranate -> commission only
   for (const id of LASALGAON_POMEGRANATE_IDS) {
     add(id, "pomegranate");
   }
 
-  // Vegetables, grapes, tomato → commission only
+  // Vegetables, grapes, tomato -> commission only
   for (const id of LASALGAON_VEG_GRAPES_TOMATO_IDS) {
     add(id, "vegetables_grapes_tomato");
   }
 
-  // Oilseeds → warai + unloading labour only (NOT commission)
+  // Oilseeds -> warai + unloading labour only (NOT commission)
   for (const id of LASALGAON_OILSEED_IDS) {
     add(id, "oilseed");
   }
@@ -264,15 +234,16 @@ export const COMMODITY_TO_LASALGAON_GROUPS =
 export function getCommodityGroups(
   commodityId?: string,
 ): CommodityGroup[] {
-  if (commodityId === undefined) return [];
-  return COMMODITY_TO_LASALGAON_GROUPS.get(commodityId) ?? [];
+  if (commodityId === undefined) {
+    return [];
+  }
+  const result = COMMODITY_TO_LASALGAON_GROUPS.get(commodityId);
+  if (result === undefined) {
+    return [];
+  }
+  return result;
 }
 
-/**
- * Check whether any of the commodity's groups matches any of the schedule's
- * groups. A schedule with "market_wide" matches every commodity.
- * A schedule with no commodityGroups matches nothing (no wildcard).
- */
 export function commodityGroupsMatch(
   scheduleGroups: CommodityGroup[] | null | undefined,
   commodityGroups: CommodityGroup[],
@@ -289,17 +260,6 @@ export function commodityGroupsMatch(
   return commodityGroups.some((g) => scheduleGroups.includes(g));
 }
 
-/**
- * Look up per-mandi charge overrides for a given market and commodity.
- *
- * Returns a map of assumptionId -> MarketCharge for overrides that apply.
- * A schedule with commodityGroups ["market_wide"] applies to all commodities.
- * A schedule with specific commodityGroups applies only to commodities
- * in at least one of those groups. A schedule with no commodityGroups
- * applies to nothing (no wildcard applicability).
- * Returns an empty map when no per-mandi data exists (caller falls back to
- * the global assumption registry).
- */
 export function getMarketChargeOverrides(
   marketId: string,
   commodityId?: string,
@@ -320,15 +280,11 @@ export function getMarketChargeOverrides(
     }
 
     // Commodity group applicability: no wildcard schedules.
-    // A schedule with no commodityGroups does NOT apply to any commodity.
-    if (
-      !commodityGroupsMatch(schedule.commodityGroups, commodityGroups)
-    ) {
+    if (!commodityGroupsMatch(schedule.commodityGroups, commodityGroups)) {
       continue;
     }
 
     for (const charge of schedule.charges) {
-      // Charge-level commodity group also restricts applicability
       if (
         !commodityGroupsMatch(charge.commodityGroups, commodityGroups)
       ) {
@@ -341,9 +297,6 @@ export function getMarketChargeOverrides(
   return overrides;
 }
 
-/**
- * Check whether a per-mandi override exists for a given assumption, market, and commodity.
- */
 export function hasMarketChargeOverride(
   assumptionId: string,
   marketId: string,

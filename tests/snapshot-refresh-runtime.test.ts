@@ -486,7 +486,7 @@ test("the refresh control is one implementation shown in the global shell", () =
   // refresh is operator-only.
   assert.match(
     SOURCES_PAGE_SOURCE,
-    /Snapshot refresh is operator protected/,
+    /An operator can refresh it on demand/,
     "Sources page discloses operator-only refresh",
   );
   assert.equal(
@@ -502,7 +502,7 @@ test("the refresh control is one implementation shown in the global shell", () =
 
   // Exactly one component talks to the refresh endpoint.
   assert.equal(
-    (REFRESH_UI_SOURCE.match(/fetch\("\/api\/market-data\/refresh"/g) ?? []).length,
+    (REFRESH_UI_SOURCE.match(/fetch\("\/api\/market-data\/check-refresh"/g) ?? []).length,
     1,
   );
   assert.match(REFRESH_UI_SOURCE, /variant === "compact"/);

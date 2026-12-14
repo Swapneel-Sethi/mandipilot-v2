@@ -215,8 +215,8 @@ Facts, stated plainly so that reviewers can judge them:
 - First commit `cf08ef5` is dated 2026-12-07.
 - `master` contains the full history: 8 commits before this submission's work,
   plus the OxCode Copy JSON commit and the agent fix.
-- The public remote was at `33bc3d8` before this submission and is now at the
-  current `master` head.
+- The public remote was at `33bc3d8` before this submission; that commit is
+  historical. The current `master` head is `bfa20b8647968aa6777f6753901adaacf04d43d1`.
 
 Nothing about the history has been altered to make it look different from what
 it is.

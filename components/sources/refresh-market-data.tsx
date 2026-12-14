@@ -71,9 +71,10 @@ export function RefreshMarketData({
     setState({ kind: "refreshing" });
 
     try {
-      // No request body: the endpoint accepts no options and no caller can
-      // bypass the coverage guard.
-      const response = await fetch("/api/market-data/refresh", {
+      // The public refresh endpoint is rate limited and does not require an
+      // API key. It calls the same server side refresh service and applies the
+      // same validation, coverage and activation guards.
+      const response = await fetch("/api/market-data/check-refresh", {
         method: "POST",
       });
 

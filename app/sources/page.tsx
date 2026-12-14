@@ -414,7 +414,8 @@ export default async function SourcesPage() {
         className="mb-4"
       >
         <p className="mt-3 text-[12px] leading-4 text-ink-soft">
-          Snapshot refresh is operator protected.
+          Official data is refreshed on a daily schedule. A rate limited public
+          refresh check is also available from this page.
         </p>
         <p className="mt-3 text-[12px] leading-4 text-muted">
           A refresh only replaces the active snapshot when the official source
