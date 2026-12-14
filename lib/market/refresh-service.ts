@@ -374,10 +374,6 @@ async function fetchMirrorLatestData(): Promise<{
     ...new Set(marketRepository.searchMarkets().map((market) => market.state)),
   ].sort(compareText);
 
-  const states = [
-    ...new Set(marketRepository.searchMarkets().map((market) => market.state)),
-  ].sort(compareText);
-
   if (states.length === 0) {
     throw new Error("No served states are available for mirror partitioning");
   }
@@ -415,7 +411,6 @@ async function fetchMirrorLatestData(): Promise<{
     );
     for (const { state, result } of results) {
       stateResults.set(state, result);
-      partitionRowCount += result.total;
       if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
         sourceUpdatedAt = result.retrieved;
       }
@@ -432,6 +427,7 @@ async function fetchMirrorLatestData(): Promise<{
           `Mirror returned ${stateResult.records.length} of ${stateResult.total} rows for state ${state}`,
         );
       }
+      partitionRowCount += stateResult.total;
       appendRecords(stateResult.records);
       continue;
     }
