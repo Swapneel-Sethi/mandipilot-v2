@@ -100,7 +100,7 @@ export async function getActiveManifest(): Promise<ActiveManifest | null> {
     const blob = await head(ACTIVE_MANIFEST_KEY);
     if (!blob) return null;
 
-    const response = await fetch(blob.url);
+    const response = await fetch(blob.url, { cache: "no-store" });
     if (!response.ok) return null;
 
     const data = await response.json();
@@ -134,7 +134,7 @@ export async function getSnapshotRef(
     const blob = await head(snapshotRefPath(snapshotId));
     if (!blob) return null;
 
-    const response = await fetch(blob.url);
+    const response = await fetch(blob.url, { cache: "no-store" });
     if (!response.ok) return null;
 
     const parsed = SnapshotRefSchema.safeParse(await response.json());
@@ -159,7 +159,7 @@ export async function getSnapshotBlob(snapshotId: string): Promise<unknown | nul
     const blob = await head(snapshotKeyFromId(snapshotId));
     if (!blob) return null;
 
-    const response = await fetch(blob.url);
+    const response = await fetch(blob.url, { cache: "no-store" });
     if (!response.ok) return null;
 
     const data = await response.json();
@@ -347,7 +347,7 @@ export async function getRefreshHistory(): Promise<{ entries: RefreshHistoryEntr
     const blob = await head(REFRESH_HISTORY_KEY);
     if (!blob) return { entries: [] };
 
-    const response = await fetch(blob.url);
+    const response = await fetch(blob.url, { cache: "no-store" });
     if (!response.ok) return { entries: [] };
 
     const data = await response.json();
@@ -381,7 +381,7 @@ export async function listSnapshots(): Promise<SnapshotRef[]> {
     const refs = await Promise.all(
       blobs.map(async (blob) => {
         try {
-          const response = await fetch(blob.url);
+          const response = await fetch(blob.url, { cache: "no-store" });
           if (!response.ok) return null;
           const parsed = SnapshotRefSchema.safeParse(await response.json());
           if (!parsed.success) return null;
