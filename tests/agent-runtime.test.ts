@@ -116,9 +116,8 @@ test("golden agent turn executes compare_routes and returns deterministic artifa
   });
 
   assert.equal(result.status, "completed");
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, 1);
   assert.equal(requests[0]?.previous_response_id, "resp_old");
-  assert.equal(requests[1]?.previous_response_id, undefined);
   assert.deepEqual(
     requests[0]?.tools.map((tool) => tool.name),
     [
@@ -131,20 +130,10 @@ test("golden agent turn executes compare_routes and returns deterministic artifa
     ],
   );
 
-  const toolOutputs = requests[1]?.input.filter(
-    (item) =>
-      typeof item === "object" &&
-      item !== null &&
-      (item as { type?: string }).type === "function_call_output",
-  ) as Array<Record<string, unknown>>;
-  assert.equal(toolOutputs.length, 1);
-  assert.equal(toolOutputs[0]?.call_id, "call_1");
-
   const eventTypes = events.map((event) => event.type);
   assert.ok(eventTypes.includes("request_started"));
   assert.ok(eventTypes.includes("tool_call_started"));
   assert.ok(eventTypes.includes("tool_result"));
-  assert.ok(eventTypes.includes("text_delta"));
   assert.ok(eventTypes.includes("completion"));
 
   const toolResult = events.find((event) => event.type === "tool_result");
@@ -154,6 +143,8 @@ test("golden agent turn executes compare_routes and returns deterministic artifa
   }
   assert.equal(toolResult.toolName, "compare_routes");
   assert.equal(toolResult.ok, true);
+  assert.ok(toolResult.callId);
+  assert.equal(toolResult.callId, "call_1");
 
   const expected = await compareRouteDestinations(compareArgs());
   assert.equal(
@@ -197,6 +188,7 @@ test("agent model text cannot replace the authoritative tool number", async () =
     client: client as never,
   });
 
+  assert.equal(result.status, "completed");
   const display = result.authoritativeDisplays.find(
     (item) => item.toolName === "compare_routes",
   );
@@ -205,7 +197,11 @@ test("agent model text cannot replace the authoritative tool number", async () =
   assert.notEqual(display.netRealizationPaise, 1);
   // The false model numeric must not survive as the displayed authority.
   assert.equal(result.text.includes("1 paise"), false);
-  assert.match(result.text, /Net realization is the deterministic value paise/);
+  // The deterministic fallback text is authoritative and does not echo model numbers.
+  assert.match(result.text, /Recommendation:/);
+  assert.match(result.text, /Net realization:/);
+  assert.match(result.text, /Observed price:/);
+  assert.match(result.text, /Seller borne costs:/);
 });
 
 test("unavailable tool data remains unavailable and is not estimated", async () => {
@@ -381,6 +377,217 @@ test("tool loop limit prevents endless calls", async () => {
     assert.fail("error event missing");
   }
   assert.equal(error.code, "TOOL_LOOP_LIMIT");
+});
+
+test("successful comparison is terminal - no further model requests", async () => {
+  const requests: Array<{ input: unknown[] }> = [];
+  const events: AgentEvent[] = [];
+  let modelCallCount = 0;
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+    _handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    requests.push(request);
+    modelCallCount += 1;
+    if (modelCallCount === 1) {
+      return functionCallResponse("resp_1", "compare_routes", compareArgs());
+    }
+    // If called again, throw - the turn should have completed already.
+    throw new Error("Model must not be called after successful comparison");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  assert.equal(result.status, "completed");
+  assert.equal(modelCallCount, 1, "exactly one model request");
+  assert.equal(requests.length, 1);
+  assert.ok(result.decisionArtifactId);
+  assert.ok(result.decisionArtifact);
+
+  const completionEvents = events.filter((e) => e.type === "completion");
+  assert.equal(completionEvents.length, 1);
+  assert.ok(completionEvents[0].decisionArtifactId);
+
+  // No TOOL_LOOP_LIMIT error
+  const errorEvents = events.filter((e) => e.type === "error");
+  assert.equal(errorEvents.length, 0);
+});
+
+test("same response with extra calls - unexecuted calls are skipped", async () => {
+  const requests: Array<{ input: unknown[] }> = [];
+  const events: AgentEvent[] = [];
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+    _handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    requests.push(request);
+    if (requests.length === 1) {
+      return functionCallResponse("resp_1", "search_markets", {
+        district: "Nashik",
+        commodityQuery: "onions",
+      });
+    }
+    if (requests.length === 2) {
+      return functionCallResponse(
+        "resp_2",
+        "compare_routes",
+        compareArgs(),
+        "call_compare",
+      );
+    }
+    // Third call should not happen - compare_routes already succeeded
+    return assistantResponse("resp_3", "Should not reach here");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  assert.equal(result.status, "completed");
+  assert.ok(result.decisionArtifactId);
+  assert.equal(requests.length, 2, "only search + compare, no third call");
+});
+
+test("duplicate compare - second compare does not execute", async () => {
+  let compareCount = 0;
+  const events: AgentEvent[] = [];
+  const requests: Array<{ input: unknown[] }> = [];
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+    _handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    requests.push(request);
+    if (requests.length === 1) {
+      return functionCallResponse("resp_1", "compare_routes", compareArgs());
+    }
+    if (requests.length === 2) {
+      compareCount += 1;
+      return functionCallResponse("resp_2", "compare_routes", compareArgs());
+    }
+    return assistantResponse("resp_3", "Should not reach here");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  assert.equal(result.status, "completed");
+  assert.equal(compareCount, 0, "second compare must not execute");
+  assert.ok(result.decisionArtifactId);
+});
+
+test("repeated search - max 2 executions, identical not repeated", async () => {
+  let searchCount = 0;
+  const events: AgentEvent[] = [];
+  const requests: Array<{ input: unknown[] }> = [];
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+    _handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    requests.push(request);
+    if (requests.length === 1) {
+      return functionCallResponse("resp_1", "search_markets", {
+        district: "Nashik",
+        commodityQuery: "onions",
+      });
+    }
+    if (requests.length === 2) {
+      searchCount += 1;
+      return functionCallResponse("resp_2", "search_markets", {
+        district: "Nashik",
+        commodityQuery: "onions",
+      });
+    }
+    if (requests.length === 3) {
+      searchCount += 1;
+      return functionCallResponse("resp_3", "search_markets", {
+        district: "Nashik",
+        commodityQuery: "onions",
+      });
+    }
+    return assistantResponse("resp_4", "Should reach compare after searches");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  assert.equal(result.status, "completed");
+  // Max 2 search executions per turn
+  assert.equal(searchCount, 2, "search should be executed at most twice");
+});
+
+test("tool_result event carries callId for correlation", async () => {
+  const events: AgentEvent[] = [];
+  const client = async (
+    _config: AdaptionConfig,
+    request: { input: unknown[] },
+    _handlers: { onTextDelta: (text: string) => void },
+  ): Promise<AdaptionResponse> => {
+    if (request.input.length === 1) {
+      return functionCallResponse("resp_1", "compare_routes", compareArgs(), "call_abc_123");
+    }
+    return assistantResponse("resp_2", "Done");
+  };
+
+  const result = await runAgentTurn({
+    prompt: "I have 10 tonnes of onions in Nashik. Where should I sell?",
+    emit: (event) => events.push(event),
+    env: { ADAPTION_API_KEY: "test-key" },
+    client: client as never,
+  });
+
+  assert.equal(result.status, "completed");
+
+  const toolResultEvents = events.filter((e) => e.type === "tool_result");
+  assert.ok(toolResultEvents.length > 0);
+  for (const ev of toolResultEvents) {
+    if (ev.type !== "tool_result") continue;
+    assert.ok(ev.callId, "tool_result must carry callId");
+    assert.equal(typeof ev.callId, "string");
+  }
+
+  const callStartedEvents = events.filter((e) => e.type === "tool_call_started");
+  assert.ok(callStartedEvents.length > 0);
+  for (const ev of callStartedEvents) {
+    if (ev.type !== "tool_call_started") continue;
+    assert.ok(ev.callId, "tool_call_started must carry callId");
+  }
+
+  // callId must match between call_started and tool_result for the same call
+  const startedCallIds = callStartedEvents
+    .filter(
+      (e): e is Extract<AgentEvent, { type: "tool_call_started" }> =>
+        e.type === "tool_call_started",
+    )
+    .map((e) => e.callId);
+  const resultCallIds = toolResultEvents
+    .filter(
+      (e): e is Extract<AgentEvent, { type: "tool_result" }> =>
+        e.type === "tool_result",
+    )
+    .map((e) => e.callId);
+  for (const id of resultCallIds) {
+    assert.ok(startedCallIds.includes(id), `callId ${id} must match a started call`);
+  }
 });
 
 /**

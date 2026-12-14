@@ -71,6 +71,7 @@ export type AgentEvent =
       requestId: string;
       toolName: string;
       label: string;
+      callId: string;
       ok: boolean;
       display: Record<string, unknown>;
     }
@@ -180,7 +181,7 @@ function deterministicFallbackText(
   }
 
   lines.push(
-    "This answer is a deterministic fallback generated from the verified Decision Artifact because the explanatory model stream did not complete. The artifact remains the authoritative result.",
+    "This answer is generated from the verified Decision Artifact produced by MandiPilot's deterministic comparison engine. The artifact remains the authoritative result.",
   );
 
   return lines.join(" ");
@@ -312,6 +313,21 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
 
   const history: unknown[] = [{ role: "user", content: prompt }];
 
+  // Runtime enforcement state for deterministic termination.
+  // The model must not be allowed to keep calling tools after a verified
+  // comparison has already produced an authoritative Decision Artifact.
+  let searchCallCount = 0;
+  const searchFingerprints = new Set<string>();
+  let comparisonCompleted = false;
+
+  function searchFingerprint(args: unknown): string {
+    try {
+      return typeof args === "string" ? args : JSON.stringify(args);
+    } catch {
+      return String(args);
+    }
+  }
+
   for (let step = 0; step < maxToolSteps; step += 1) {
     const usePreviousResponseId = step === 0 ? previousResponseId ?? undefined : undefined;
 
@@ -426,6 +442,106 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
         ? AGENT_TOOL_LABELS[call.name as keyof typeof AGENT_TOOL_LABELS]
         : "Rejected unknown tool request";
 
+      // Once a verified Decision Artifact exists, no further tool calls may
+      // run in this turn. Reject remaining calls deterministically.
+      if (comparisonCompleted) {
+        emit({
+          type: "tool_result",
+          requestId,
+          toolName: call.name,
+          label,
+          callId: call.callId,
+          ok: false,
+          display: {
+            kind: "error",
+            code: "COMPARISON_COMPLETED",
+            toolName: call.name,
+            message:
+              "A verified Decision Artifact already exists for this turn. No further tool calls are executed.",
+          },
+        });
+        history.push({
+          type: "function_call_output",
+          call_id: call.callId,
+          output: JSON.stringify({
+            status: "error",
+            error: {
+              code: "COMPARISON_COMPLETED",
+              message:
+                "A verified Decision Artifact already exists for this turn.",
+            },
+          }),
+        });
+        continue;
+      }
+
+      // Enforce at most two search_markets executions per turn and reject
+      // identical repeated search requests deterministically.
+      if (call.name === "search_markets") {
+        if (searchCallCount >= 2) {
+          emit({
+            type: "tool_result",
+            requestId,
+            toolName: call.name,
+            label,
+            callId: call.callId,
+            ok: false,
+            display: {
+              kind: "error",
+              code: "SEARCH_LIMIT_REACHED",
+              toolName: call.name,
+              message:
+                "Maximum search executions reached for this turn. No further search calls are executed.",
+            },
+          });
+          history.push({
+            type: "function_call_output",
+            call_id: call.callId,
+            output: JSON.stringify({
+              status: "error",
+              error: {
+                code: "SEARCH_LIMIT_REACHED",
+                message: "Maximum search executions reached for this turn.",
+              },
+            }),
+          });
+          continue;
+        }
+        const fingerprint = searchFingerprint(call.arguments);
+        if (searchFingerprints.has(fingerprint)) {
+          emit({
+            type: "tool_result",
+            requestId,
+            toolName: call.name,
+            label,
+            callId: call.callId,
+            ok: false,
+            display: {
+              kind: "error",
+              code: "SEARCH_DUPLICATE",
+              toolName: call.name,
+              message:
+                "Identical search request already executed for this turn.",
+            },
+          });
+          history.push({
+            type: "function_call_output",
+            call_id: call.callId,
+            output: JSON.stringify({
+              status: "error",
+              error: {
+                code: "SEARCH_DUPLICATE",
+                message:
+                  "Identical search request already executed for this turn.",
+              },
+            }),
+          });
+          continue;
+        }
+        searchCallCount += 1;
+        searchFingerprints.add(fingerprint);
+      }
+
       emit({
         type: "tool_call_started",
         requestId,
@@ -460,6 +576,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
         requestId,
         toolName: call.name,
         label,
+        callId: call.callId,
         ok: execution.ok,
         display,
       });
@@ -499,6 +616,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
           const request = parsedOutput.request;
           const parsedArtifact = DecisionArtifactSchema.safeParse(artifact);
           if (parsedArtifact.success) {
+            comparisonCompleted = true;
             context.lastComparison = parsedArtifact.data;
             decisionArtifact = parsedArtifact.data;
             decisionArtifactId = parsedArtifact.data.decisionId;
@@ -506,6 +624,34 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
               typeof parsedOutput.decisionLink === "string"
                 ? parsedOutput.decisionLink
                 : `/decision/${parsedArtifact.data.decisionId}`;
+
+            // Deterministic terminal barrier: once compare_routes produces a
+            // verified Decision Artifact, complete the turn immediately without
+            // another model request or any later tool call from this response.
+            const fallbackText = deterministicFallbackText(
+              parsedArtifact.data,
+            );
+            const previousIdForFallback =
+              finalResponseId ?? previousResponseId ?? null;
+            emit({
+              type: "completion",
+              text: fallbackText,
+              requestId,
+              previousResponseId: previousIdForFallback,
+              authoritativeDisplays,
+              decisionArtifactId,
+              decisionLink,
+              decisionArtifact: parsedArtifact.data,
+            });
+            return {
+              status: "completed",
+              text: fallbackText,
+              previousResponseId: previousIdForFallback,
+              authoritativeDisplays,
+              decisionArtifactId,
+              decisionLink,
+              decisionArtifact: parsedArtifact.data,
+            };
           }
           if (isRecord(request)) {
             context.lastComparisonRequest = request;

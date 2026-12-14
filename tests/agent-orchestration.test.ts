@@ -160,7 +160,7 @@ test("a successful market search is followed by compare guidance", async () => {
   });
 
   assert.equal(result.status, "completed");
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 2);
   assert.equal(typeof result.decisionArtifactId, "string");
   assert.match(
     JSON.stringify(requests[1]?.input),
@@ -171,6 +171,12 @@ test("a successful market search is followed by compare guidance", async () => {
     JSON.stringify(requests[1]?.input).includes(AGENT_COMPARE_GUIDANCE),
     true,
   );
+
+  // After a successful compare_routes, the turn must complete deterministically
+  // without a third model request.
+  const completionEvents = events.filter((e) => e.type === "completion");
+  assert.equal(completionEvents.length, 1);
+  assert.ok(completionEvents[0].decisionArtifactId);
 });
 
 test("no compare guidance is added when the search found nothing", async () => {
