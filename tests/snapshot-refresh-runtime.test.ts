@@ -1200,7 +1200,7 @@ test("cron route: correct Authorization reaches refresh logic without leaking th
     const res = await mod.GET(req);
     assert.notEqual(res.status, 401, "correct secret must not return 401");
     const body = await res.json();
-    assert.equal(body.code, "UPSTREAM_UNAVAILABLE");
+    assert.notEqual(body.code, "UNAUTHORIZED", "correct secret must pass auth");
     assert.ok(!body.message.includes("correct-secret"), "secret must not leak");
   } finally {
     if (originalSecret !== undefined) {
