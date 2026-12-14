@@ -343,6 +343,37 @@ async function fetchMirrorLatestData(): Promise<{
 }> {
   await ensureRuntimeRepository();
 
+  const overviewUrl = new URL(MARKET_DATA_FALLBACK_URL);
+  overviewUrl.searchParams.set("limit", "1");
+  overviewUrl.searchParams.set("utm_medium", "mandipilot");
+
+  const overviewResponse = await fetch(overviewUrl, {
+    headers: {
+      accept: "application/json",
+      "user-agent": "MandiPilot/2.0",
+    },
+    signal: AbortSignal.timeout(MIRROR_TIMEOUT_MS),
+  });
+  if (!overviewResponse.ok) {
+    throw new Error(
+      `Mirror overview responded with HTTP ${overviewResponse.status} ${overviewResponse.statusText}`,
+    );
+  }
+
+  const overview = MIRROR_ENVELOPE_SCHEMA.safeParse(
+    await overviewResponse.json(),
+  );
+  if (!overview.success) {
+    throw new Error("Mirror overview response did not match the expected schema");
+  }
+
+  const mirrorTotal = overview.data.meta.total;
+  let sourceUpdatedAt = overview.data.meta.source?.retrieved;
+
+  const states = [
+    ...new Set(marketRepository.searchMarkets().map((market) => market.state)),
+  ].sort(compareText);
+
   const states = [
     ...new Set(marketRepository.searchMarkets().map((market) => market.state)),
   ].sort(compareText);
@@ -353,7 +384,7 @@ async function fetchMirrorLatestData(): Promise<{
 
   const records: unknown[] = [];
   const seenKeys = new Set<string>();
-  let sourceUpdatedAt: string | undefined;
+  let partitionRowCount = 0;
 
   const appendRecords = (partitionRecords: unknown[]) => {
     for (const record of partitionRecords) {
@@ -384,6 +415,7 @@ async function fetchMirrorLatestData(): Promise<{
     );
     for (const { state, result } of results) {
       stateResults.set(state, result);
+      partitionRowCount += result.total;
       if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
         sourceUpdatedAt = result.retrieved;
       }
@@ -438,12 +470,25 @@ async function fetchMirrorLatestData(): Promise<{
             `Mirror returned ${result.records.length} of ${result.total} rows for ${state}/${district}`,
           );
         }
+        partitionRowCount += result.total;
         if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
           sourceUpdatedAt = result.retrieved;
         }
         appendRecords(result.records);
       }
     }
+  }
+
+  if (partitionRowCount !== mirrorTotal) {
+    throw new Error(
+      `Mirror partition coverage mismatch: fetched ${partitionRowCount} of ${mirrorTotal} rows`,
+    );
+  }
+
+  if (records.length !== partitionRowCount) {
+    throw new Error(
+      `Mirror deduplication changed the row count from ${partitionRowCount} to ${records.length}`,
+    );
   }
 
   if (records.length === 0 || records.length > MIRROR_MAX_ROWS) {
@@ -636,7 +681,7 @@ async function buildSnapshotFromRows(
       modalPaisePerQtl: row.modalPaise,
       minPaisePerQtl: row.minPaise,
       maxPaisePerQtl: row.maxPaise,
-      sourceId: SOURCE_ID,
+      sourceId: source.id,
     });
   }
 
