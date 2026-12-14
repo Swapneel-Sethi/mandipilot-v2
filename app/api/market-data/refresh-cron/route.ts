@@ -4,6 +4,9 @@ import { performRefresh, RefreshError } from "../../../../lib/market/refresh-ser
 // A refresh mutation needs more wall clock time than a page render.
 export const maxDuration = 60;
 
+// data.gov.in is reached from the Mumbai region; keep scheduled refreshes there too.
+export const preferredRegion = "bom1";
+
 /**
  * Scheduled Cron endpoint for the daily market data refresh.
  *
