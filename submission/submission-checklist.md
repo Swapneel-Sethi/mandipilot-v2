@@ -20,7 +20,7 @@ actual output of the run on 2026-12-13.
 
 | Check | Command | Result |
 |---|---|---|
-| Test suite | `npm run test` | 798 tests, 798 pass, 0 fail |
+| Test suite | `npm run test` | 861 tests, 861 pass, 0 fail |
 | Typecheck | `npm run typecheck` | exit 0, no output |
 | Lint | `npm run lint` | exit 0, 0 findings |
 | Production build | `npm run build` | Compiled, TypeScript finished, 14 routes |

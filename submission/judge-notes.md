@@ -176,7 +176,7 @@ The verified Decision Artifact view carries a **Copy JSON** action.
 
 | Check | Result |
 |---|---|
-| `npm run test` | 798 tests, 798 pass, 0 fail |
+| `npm run test` | 861 tests, 861 pass, 0 fail |
 | `npm run typecheck` | `tsc --noEmit` exit 0 |
 | `npm run lint` | eslint exit 0, 0 findings |
 | `npm run build` | Next.js production build succeeded, 14 routes |
