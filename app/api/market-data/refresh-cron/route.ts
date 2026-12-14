@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { performRefresh, RefreshError } from "@/lib/market/refresh-service.ts";
+import { performRefresh, RefreshError } from "../../../../lib/market/refresh-service.ts";
 
 // A refresh mutation needs more wall clock time than a page render.
 export const maxDuration = 60;

@@ -16,6 +16,14 @@ import {
   ensureRuntimeRepository,
   getRuntimeSnapshotState,
 } from "../lib/market/runtime-repository.ts";
+import {
+  acquireDistributedLock,
+  releaseDistributedLock,
+  generateOwnerToken,
+  REFRESH_LOCK_TTL_MS,
+  type RefreshLockPayload,
+} from "../lib/market/refresh-service.ts";
+import { checkAndRecordCooldown } from "../app/api/market-data/check-refresh/route.ts";
 import bundledSnapshot from "../data/market-snapshot.json" with {
   type: "json",
 };
@@ -585,7 +593,7 @@ test("public route uses distributed concurrency lock", () => {
 test("public route calls the shared performRefresh service", () => {
   assert.match(
     PUBLIC_ROUTE_SOURCE,
-    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+    /import \{ performRefresh, RefreshError \} from ".*lib\/market\/refresh-service\.ts";/,
   );
   assert.match(PUBLIC_ROUTE_SOURCE, /await performRefresh\("manual"\)/);
 });
@@ -655,7 +663,7 @@ test("cron route calls the shared performRefresh service", () => {
   );
   assert.match(
     CRON_ROUTE_SOURCE,
-    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+    /import \{ performRefresh, RefreshError \} from ".*lib\/market\/refresh-service\.ts";/,
   );
 });
 
@@ -683,15 +691,15 @@ test("operator route still requires REFRESH_API_TOKEN", () => {
 test("all three routes use the same performRefresh service", () => {
   assert.match(
     REFRESH_ROUTE_SOURCE,
-    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+    /import \{ performRefresh, RefreshError \} from ".*lib\/market\/refresh-service\.ts";/,
   );
   assert.match(
     PUBLIC_ROUTE_SOURCE,
-    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+    /import \{ performRefresh, RefreshError \} from ".*lib\/market\/refresh-service\.ts";/,
   );
   assert.match(
     CRON_ROUTE_SOURCE,
-    /import \{ performRefresh, RefreshError \} from "@\/lib\/market\/refresh-service\.ts";/,
+    /import \{ performRefresh, RefreshError \} from ".*lib\/market\/refresh-service\.ts";/,
   );
   assert.match(REFRESH_ROUTE_SOURCE, /await performRefresh\("manual"\)/);
   assert.match(PUBLIC_ROUTE_SOURCE, /await performRefresh\("manual"\)/);
@@ -840,4 +848,344 @@ test("buildRouteProvenance reports the supplied snapshot's SHA and timestamp", a
     testSnapshot.metadata.capturedAt,
     "observation date must come from the supplied snapshot",
   );
+});
+
+// ---------------------------------------------------------------------------
+// Distributed lock behavior tests
+// ---------------------------------------------------------------------------
+
+function createMockBlobStore() {
+  const store = new Map<string, { data: string; etag: string }>();
+  let etagCounter = 0;
+  return {
+    putFn: async (
+      key: string,
+      body: unknown,
+      opts?: Record<string, unknown>,
+    ): Promise<{ pathname: string; url: string }> => {
+      const allowOverwrite = (opts as { allowOverwrite?: boolean } | undefined)?.allowOverwrite;
+      if (!allowOverwrite && store.has(key)) {
+        throw new Error("Blob already exists");
+      }
+      etagCounter += 1;
+      store.set(key, { data: String(body), etag: String(etagCounter) });
+      return { pathname: key, url: `https://blob.store/${key}` };
+    },
+    headFn: async (
+      key: string,
+      opts?: Record<string, unknown>,
+    ): Promise<{ etag: string; data?: RefreshLockPayload; url?: string } | null> => {
+      const entry = store.get(key);
+      if (!entry) return null;
+      return { etag: entry.etag, data: JSON.parse(entry.data) as RefreshLockPayload };
+    },
+    delFn: async (
+      key: string,
+      opts?: Record<string, unknown>,
+    ): Promise<void> => {
+      const entry = store.get(key);
+      if (!entry) throw new Error("Not found");
+      if (opts?.ifMatch && opts.ifMatch !== entry.etag) {
+        throw new Error("Precondition failed");
+      }
+      store.delete(key);
+    },
+    store,
+  };
+}
+
+test("lock: first acquisition succeeds", async () => {
+  const { putFn, headFn, delFn } = createMockBlobStore();
+  const result = await acquireDistributedLock({ putFn, headFn, delFn });
+  assert.ok(result, "first acquisition should return an owner token");
+  assert.ok(result.ownerToken, "owner token must be non-empty");
+});
+
+test("lock: second acquisition while active fails", async () => {
+  const { putFn, headFn, delFn } = createMockBlobStore();
+  const first = await acquireDistributedLock({ putFn, headFn, delFn });
+  assert.ok(first);
+  const second = await acquireDistributedLock({ putFn, headFn, delFn });
+  assert.equal(second, null, "second acquisition while active should fail");
+});
+
+test("lock: expired lock can be reclaimed", async () => {
+  const { putFn, headFn, delFn, store } = createMockBlobStore();
+  // Write an expired lock directly into the mock store.
+  const expiredPayload = JSON.stringify({
+    ownerToken: "old-owner",
+    acquiredAt: Date.now() - 2 * REFRESH_LOCK_TTL_MS,
+    ttl: REFRESH_LOCK_TTL_MS,
+  });
+  store.set("refresh-lock.json", { data: expiredPayload, etag: "1" });
+  const result = await acquireDistributedLock({ putFn, headFn, delFn });
+  assert.ok(result, "expired lock should be reclaimable");
+  assert.notEqual(result.ownerToken, "old-owner");
+});
+
+test("lock: release only removes the owner's lock", async () => {
+  const { putFn, headFn, delFn, store } = createMockBlobStore();
+  const first = await acquireDistributedLock({ putFn, headFn, delFn });
+  assert.ok(first);
+  // A different owner token trying to release should not remove the lock.
+  await releaseDistributedLock("some-other-token", { headFn, delFn });
+  const stillThere = await headFn("refresh-lock.json");
+  assert.ok(stillThere, "lock should still exist after non-owner release attempt");
+  // The actual owner can release it.
+  await releaseDistributedLock(first.ownerToken, { headFn, delFn });
+  const gone = await headFn("refresh-lock.json");
+  assert.equal(gone, null, "lock should be gone after owner release");
+});
+
+test("lock: old owner cannot remove a newer owner's lock", async () => {
+  const { putFn, headFn, delFn, store } = createMockBlobStore();
+  // Owner A acquires.
+  const first = await acquireDistributedLock({ putFn, headFn, delFn });
+  assert.ok(first);
+  // Expire the lock manually and have owner B acquire.
+  store.set("refresh-lock.json", {
+    data: JSON.stringify({
+      ownerToken: "owner-b",
+      acquiredAt: Date.now(),
+      ttl: REFRESH_LOCK_TTL_MS,
+    }),
+    etag: "2",
+  });
+  // Owner A tries to release - should fail because ownerToken doesn't match.
+  await releaseDistributedLock(first.ownerToken, { headFn, delFn });
+  const stillThere = await headFn("refresh-lock.json");
+  assert.ok(stillThere, "lock should still exist after stale owner release attempt");
+  assert.equal(stillThere?.etag, "2", "lock etag should remain the newer owner's etag");
+});
+
+test("lock: crashed lock eventually becomes recoverable", async () => {
+  const { putFn, headFn, delFn, store } = createMockBlobStore();
+  // Write a crashed lock with old timestamp.
+  const crashedPayload = JSON.stringify({
+    ownerToken: "crashed-owner",
+    acquiredAt: Date.now() - 20 * 60 * 1000, // 20 minutes ago
+    ttl: REFRESH_LOCK_TTL_MS, // 10 minutes
+  });
+  store.set("refresh-lock.json", { data: crashedPayload, etag: "1" });
+  const result = await acquireDistributedLock({ putFn, headFn, delFn });
+  assert.ok(result, "crashed/expired lock should be recoverable");
+  assert.notEqual(result.ownerToken, "crashed-owner");
+});
+
+test("lock: generateOwnerToken returns unique tokens", () => {
+  const a = generateOwnerToken();
+  const b = generateOwnerToken();
+  assert.notEqual(a, b, "consecutive tokens must differ");
+  assert.ok(/^[0-9a-f-]{36}$/.test(a), "token must be UUID-shaped");
+});
+
+// ---------------------------------------------------------------------------
+// Public check-refresh route tests
+// ---------------------------------------------------------------------------
+
+function createMockRequest(body: string | null, headers: Record<string, string> = {}): Request {
+  return new Request("https://example.com/api/market-data/check-refresh", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body,
+  });
+}
+
+test("public route: POST with empty body works through the handler", async () => {
+  // No DATA_GOV_IN_API_KEY is set in tests, so performRefresh returns
+  // CONFIG_ERROR. The handler should still process the request and return
+  // a structured error response, not crash.
+  const req = createMockRequest("");
+  // Import the POST handler dynamically to avoid module load side effects.
+  const mod = await import("../app/api/market-data/check-refresh/route.ts");
+  const res = await mod.POST(req);
+  assert.equal(res.status, 503, "no API key should yield 503 unavailable");
+  const body = await res.json();
+  assert.equal(body.code, "CONFIG_ERROR");
+  assert.equal(body.status, "error");
+  assert.ok(!body.message.includes("DATA_GOV_IN_API_KEY"), "secret must not leak");
+});
+
+test("public route: POST with invalid body returns 400", async () => {
+  const mod = await import("../app/api/market-data/check-refresh/route.ts");
+  const res = await mod.POST(createMockRequest("not json"));
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.equal(body.code, "INVALID_JSON");
+});
+
+test("public route: POST with non-JSON object body returns 400", async () => {
+  const mod = await import("../app/api/market-data/check-refresh/route.ts");
+  const res = await mod.POST(createMockRequest(JSON.stringify({ force: true })));
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.equal(body.code, "INVALID_REQUEST");
+});
+
+test("cooldown: checkAndRecordCooldown enforces 30-minute window", async () => {
+  const now = Date.now();
+  let lastAttempt: number | undefined;
+  const store = new Map<string, string>();
+  const ops = {
+    getFn: async (
+      key: string,
+      opts: Record<string, unknown>,
+    ): Promise<{ blob: Blob } | null> => {
+      const data = store.get(key);
+      if (!data) return null;
+      return {
+        blob: new Blob([data], { type: "application/json" }),
+      };
+    },
+    putFn: async (
+      key: string,
+      value: string,
+      opts: Record<string, unknown>,
+    ): Promise<void> => {
+      lastAttempt = JSON.parse(value).lastAttemptAt;
+      store.set(key, value);
+    },
+  };
+
+  // First attempt: allowed.
+  const first = await checkAndRecordCooldown(ops);
+  assert.equal(first.allowed, true);
+
+  // Simulate a recent attempt (1 minute ago).
+  store.set(
+    "refresh-cooldown.json",
+    JSON.stringify({ lastAttemptAt: now - 60 * 1000 })
+  );
+  const second = await checkAndRecordCooldown(ops);
+  assert.equal(second.allowed, false);
+  assert.ok(!("error" in second), "should be cooldown, not error");
+  assert.ok("remainingMs" in second, "remainingMs must be reported");
+  assert.ok(second.remainingMs > 0, "remainingMs must be positive");
+  assert.ok(second.remainingMs <= 30 * 60 * 1000, "remainingMs must be within cooldown window");
+});
+
+test("cooldown: failure still records the cooldown attempt", async () => {
+  let writeCount = 0;
+  const store = new Map<string, string>();
+  const ops = {
+    getFn: async () => null,
+    putFn: async () => {
+      writeCount += 1;
+      if (writeCount === 1) throw new Error("write failed");
+      store.set("refresh-cooldown.json", "written");
+    },
+  };
+
+  // First attempt: write fails → error result, no upstream call.
+  const first = await checkAndRecordCooldown(ops);
+  assert.equal(first.allowed, false);
+  assert.ok("error" in first && first.error);
+  assert.equal(writeCount, 1, "cooldown write was attempted despite failure");
+});
+
+test("cooldown: does not fail open when cooldown storage unavailable", async () => {
+  const ops = {
+    getFn: async () => null,
+    putFn: async () => {
+      throw new Error("storage down");
+    },
+  };
+  const result = await checkAndRecordCooldown(ops);
+  assert.equal(result.allowed, false);
+  assert.ok("error" in result && result.error);
+  assert.ok(result.message.includes("unavailable"));
+});
+
+// ---------------------------------------------------------------------------
+// Cron auth tests
+// ---------------------------------------------------------------------------
+
+test("cron route: missing CRON_SECRET returns 500 CONFIG_ERROR", async () => {
+  const originalSecret = process.env.CRON_SECRET;
+  delete process.env.CRON_SECRET;
+  try {
+    const mod = await import("../app/api/market-data/refresh-cron/route.ts");
+    const req = new Request("https://example.com/api/market-data/refresh-cron", {
+      method: "GET",
+      headers: { authorization: "Bearer whatever" },
+    });
+    const res = await mod.GET(req);
+    assert.equal(res.status, 500);
+    const body = await res.json();
+    assert.equal(body.code, "CONFIG_ERROR");
+  } finally {
+    if (originalSecret !== undefined) {
+      process.env.CRON_SECRET = originalSecret;
+    } else {
+      delete process.env.CRON_SECRET;
+    }
+  }
+});
+
+test("cron route: missing Authorization returns 401", async () => {
+  const originalSecret = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = "test-secret-123";
+  try {
+    const mod = await import("../app/api/market-data/refresh-cron/route.ts");
+    const req = new Request("https://example.com/api/market-data/refresh-cron", {
+      method: "GET",
+    });
+    const res = await mod.GET(req);
+    assert.equal(res.status, 401);
+    const body = await res.json();
+    assert.equal(body.code, "UNAUTHORIZED");
+    assert.ok(!body.message.includes("test-secret-123"), "secret must not leak");
+  } finally {
+    if (originalSecret !== undefined) {
+      process.env.CRON_SECRET = originalSecret;
+    } else {
+      delete process.env.CRON_SECRET;
+    }
+  }
+});
+
+test("cron route: wrong Authorization returns 401", async () => {
+  const originalSecret = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = "correct-secret";
+  try {
+    const mod = await import("../app/api/market-data/refresh-cron/route.ts");
+    const req = new Request("https://example.com/api/market-data/refresh-cron", {
+      method: "GET",
+      headers: { authorization: "Bearer wrong-secret" },
+    });
+    const res = await mod.GET(req);
+    assert.equal(res.status, 401);
+    const body = await res.json();
+    assert.equal(body.code, "UNAUTHORIZED");
+  } finally {
+    if (originalSecret !== undefined) {
+      process.env.CRON_SECRET = originalSecret;
+    } else {
+      delete process.env.CRON_SECRET;
+    }
+  }
+});
+
+test("cron route: correct Authorization passes auth check", async () => {
+  const originalSecret = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = "correct-secret";
+  try {
+    const mod = await import("../app/api/market-data/refresh-cron/route.ts");
+    const req = new Request("https://example.com/api/market-data/refresh-cron", {
+      method: "GET",
+      headers: { authorization: "Bearer correct-secret" },
+    });
+    const res = await mod.GET(req);
+    // No DATA_GOV_IN_API_KEY in tests → performRefresh returns CONFIG_ERROR (500),
+    // but auth check passes (not 401). This proves the secret was accepted.
+    assert.notEqual(res.status, 401, "correct secret must not return 401");
+    const body = await res.json();
+    assert.ok(!body.message.includes("correct-secret"), "secret must not leak");
+  } finally {
+    if (originalSecret !== undefined) {
+      process.env.CRON_SECRET = originalSecret;
+    } else {
+      delete process.env.CRON_SECRET;
+    }
+  }
 });

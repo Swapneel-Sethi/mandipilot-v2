@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { put, head } from "@vercel/blob";
-import { performRefresh, RefreshError } from "@/lib/market/refresh-service.ts";
+import { get, put, head } from "@vercel/blob";
+import { performRefresh, RefreshError } from "../../../../lib/market/refresh-service.ts";
 
 // A refresh mutation needs more wall clock time than a page render.
 export const maxDuration = 60;
@@ -78,16 +78,39 @@ function errorResponse(
  * { allowed: true } when the attempt may proceed. The attempt timestamp is
  * written even when the refresh later fails, so repeated failures still
  * consume the cooldown window.
+ *
+ * The cooldown read bypasses the CDN cache (`useCache: false`) so the check
+ * reliably sees the most recent write. If the cooldown write cannot be
+ * completed or verified, the function returns an explicit unavailable result
+ * rather than failing open and contacting the upstream data source.
  */
-async function checkAndRecordCooldown(): Promise<{ allowed: boolean; remainingMs?: number }> {
+export interface CooldownStorageOps {
+  getFn?: (key: string, opts: Record<string, unknown>) => Promise<{ blob: Blob } | null>;
+  putFn?: (key: string, body: string, opts: Record<string, unknown>) => Promise<unknown>;
+}
+
+export async function checkAndRecordCooldown(
+  ops: CooldownStorageOps = {}
+): Promise<
+  | { allowed: false; remainingMs: number }
+  | { allowed: true }
+  | { allowed: false; error: true; message: string }
+> {
+  const getFn = ops.getFn ?? get;
+  const putFn = ops.putFn ?? put;
+
+  // Read the cooldown blob with cache bypass to see the most recent write.
   let lastAttemptAt: number | undefined;
   try {
-    const blob = await head(COOLDOWN_BLOB_KEY);
-    if (blob) {
-      const response = await fetch(blob.url);
-      if (response.ok) {
-        const data = (await response.json()) as { lastAttemptAt?: number };
-        lastAttemptAt = data.lastAttemptAt;
+    const blobResult = await getFn(COOLDOWN_BLOB_KEY, {
+      access: "public",
+      useCache: false,
+    });
+    if (blobResult) {
+      const text = await (blobResult.blob as unknown as Blob).text();
+      const parsed = JSON.parse(text);
+      if (typeof parsed.lastAttemptAt === "number") {
+        lastAttemptAt = parsed.lastAttemptAt;
       }
     }
   } catch {
@@ -102,15 +125,26 @@ async function checkAndRecordCooldown(): Promise<{ allowed: boolean; remainingMs
   }
 
   // Record this attempt (before the refresh, so failures also consume it).
+  // If this write cannot be verified, do not fail open - return unavailable.
+  let cooldownWritten = false;
   try {
-    await put(COOLDOWN_BLOB_KEY, JSON.stringify({ lastAttemptAt: Date.now() }), {
+    await putFn(COOLDOWN_BLOB_KEY, JSON.stringify({ lastAttemptAt: Date.now() }), {
       access: "public",
       contentType: "application/json",
       addRandomSuffix: false,
       allowOverwrite: true,
     });
+    cooldownWritten = true;
   } catch {
-    // Non-fatal - proceed without recording the cooldown.
+    // Cooldown write failed - do not proceed without a durable record.
+  }
+
+  if (!cooldownWritten) {
+    return {
+      allowed: false,
+      error: true,
+      message: "Refresh cooldown storage is unavailable. Try again later.",
+    };
   }
 
   return { allowed: true };
@@ -131,7 +165,14 @@ export async function POST(request: Request): Promise<Response> {
 
   // Durable cooldown check (cross-instance, survives cold starts).
   const cooldown = await checkAndRecordCooldown();
-  if (!cooldown.allowed) {
+  if (cooldown.allowed === false) {
+    if ("error" in cooldown) {
+      return errorResponse(
+        "CONFIG_ERROR",
+        cooldown.message,
+        503,
+      );
+    }
     return errorResponse(
       "COOLDOWN",
       `Refresh checked recently. Try again in ${Math.ceil((cooldown.remainingMs ?? 0) / 1000 / 60)} minute(s).`,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { put, head, del } from "@vercel/blob";
 import { marketRepository } from "./repository.ts";
 import { computeSnapshotSha256 } from "./snapshot-hash.ts";
@@ -379,57 +379,178 @@ async function buildSnapshotFromRows(
 }
 
 const REFRESH_LOCK_KEY = "refresh-lock.json";
-const REFRESH_LOCK_TTL_MS = 10 * 60 * 1000; // 10 minutes - crash recovery
+export const REFRESH_LOCK_TTL_MS = 10 * 60 * 1000; // 10 minutes - crash recovery
+
+export interface RefreshLockPayload {
+  ownerToken: string;
+  acquiredAt: number;
+  ttl: number;
+}
+
+export interface LockStorageOps {
+  putFn?: (key: string, body: unknown, opts?: Record<string, unknown>) => Promise<unknown>;
+  headFn?: (key: string, opts?: Record<string, unknown>) => Promise<{ etag: string; data?: RefreshLockPayload; url?: string } | null>;
+  delFn?: (key: string, opts?: Record<string, unknown>) => Promise<unknown>;
+}
+
+export function generateOwnerToken(): string {
+  return randomUUID();
+}
 
 /**
  * Acquires a durable cross-instance refresh lock using Vercel Blob.
- * `allowOverwrite: false` gives atomic create semantics: if the lock blob
- * already exists, another instance holds the lock. An expired lock (older than
- * TTL) is reclaimed so a crashed refresh cannot permanently block refreshes.
+ *
+ * Every acquisition creates a unique ownership token. Initial acquisition uses
+ * create-only semantics (`allowOverwrite: false`). When an existing lock is
+ * found, its TTL is checked: if still valid, acquisition fails with
+ * CONCURRENT_REFRESH; if expired, the lock is reclaimed via conditional
+ * deletion using the blob's current ETag, then acquisition is retried.
+ * Crash recovery is preserved: a crashed refresh's lock eventually expires and
+ * can be reclaimed.
+ *
+ * `ops` allows injecting test doubles for `put`, `head`, and `del`.
  */
-async function acquireDistributedLock(): Promise<boolean> {
-  const lockPayload = JSON.stringify({ acquiredAt: Date.now(), ttl: REFRESH_LOCK_TTL_MS });
+export async function acquireDistributedLock(
+  ops: LockStorageOps = {}
+): Promise<{ ownerToken: string } | null> {
+  const putFn = ops.putFn ?? put;
+  const headFn = ops.headFn ?? head;
+  const delFn = ops.delFn ?? del;
+
+  const ownerToken = generateOwnerToken();
+  const lockPayload: RefreshLockPayload = {
+    ownerToken,
+    acquiredAt: Date.now(),
+    ttl: REFRESH_LOCK_TTL_MS,
+  };
+
+  // Initial acquisition: create-only semantics.
   try {
-    await put(REFRESH_LOCK_KEY, lockPayload, {
+    await putFn(REFRESH_LOCK_KEY, JSON.stringify(lockPayload), {
       access: "public",
       contentType: "application/json",
       addRandomSuffix: false,
       allowOverwrite: false,
     });
-    return true;
+    return { ownerToken };
   } catch {
-    // Lock exists - check if it has expired (crashed holder recovery)
-    try {
-      const blob = await head(REFRESH_LOCK_KEY);
-      if (blob) {
-        const response = await fetch(blob.url);
+    // Lock exists - check if it has expired (crashed holder recovery).
+  }
+
+  // Read the existing lock to check TTL and get its ETag for conditional deletion.
+  let currentEtag: string | undefined;
+  let currentOwner: string | undefined;
+  let currentAcquiredAt: number | undefined;
+  let currentTtl: number | undefined;
+  try {
+    const headResult = await headFn(REFRESH_LOCK_KEY);
+    if (headResult) {
+      currentEtag = headResult.etag;
+      // Test doubles return lock data directly; production reads the blob URL.
+      if ("data" in headResult && headResult.data) {
+        const lockData = headResult.data as RefreshLockPayload;
+        currentOwner = lockData.ownerToken;
+        currentAcquiredAt = lockData.acquiredAt;
+        currentTtl = lockData.ttl ?? REFRESH_LOCK_TTL_MS;
+      } else if ("url" in headResult && headResult.url) {
+        const response = await fetch(headResult.url, { cache: "no-store" });
         if (response.ok) {
-          const lockData = (await response.json()) as { acquiredAt?: number; ttl?: number };
-          const acquiredAt = lockData.acquiredAt ?? 0;
-          const ttl = lockData.ttl ?? REFRESH_LOCK_TTL_MS;
-          if (Date.now() - acquiredAt > ttl) {
-            await put(REFRESH_LOCK_KEY, lockPayload, {
-              access: "public",
-              contentType: "application/json",
-              addRandomSuffix: false,
-              allowOverwrite: false,
-            });
-            return true;
-          }
+          const lockData = (await response.json()) as RefreshLockPayload;
+          currentOwner = lockData.ownerToken;
+          currentAcquiredAt = lockData.acquiredAt;
+          currentTtl = lockData.ttl ?? REFRESH_LOCK_TTL_MS;
         }
       }
-    } catch {
-      // Fall through - lock is held
     }
-    return false;
+  } catch {
+    // Fall through - lock is held or unreadable.
+    return null;
+  }
+
+  // If the lock is still within TTL, acquisition fails.
+  if (
+    typeof currentAcquiredAt === "number" &&
+    typeof currentTtl === "number" &&
+    Date.now() - currentAcquiredAt <= currentTtl
+  ) {
+    return null;
+  }
+
+  // Lock is expired. Attempt conditional deletion using the observed ETag.
+  // This prevents deleting a lock that was renewed by another instance between
+  // our read and our delete attempt.
+  if (typeof currentEtag === "string") {
+    try {
+      await delFn(REFRESH_LOCK_KEY, { ifMatch: currentEtag });
+    } catch {
+      // Conditional delete failed - another instance renewed or deleted the
+      // lock. Treat as still held.
+      return null;
+    }
+  }
+
+  // Retry acquisition after reclaiming the expired lock.
+  try {
+    await putFn(REFRESH_LOCK_KEY, JSON.stringify(lockPayload), {
+      access: "public",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: false,
+    });
+    return { ownerToken };
+  } catch {
+    // Another instance acquired it first.
+    return null;
   }
 }
 
-async function releaseDistributedLock(): Promise<void> {
+/**
+ * Releases the distributed lock only if it is still owned by the current
+ * refresh. Reads the lock, verifies ownerToken matches, then conditionally
+ * deletes using the observed ETag. An old refresh process can never delete a
+ * newer owner's lock.
+ *
+ * `ops` allows injecting test doubles for `put`, `head`, and `del`.
+ */
+export async function releaseDistributedLock(
+  ownerToken: string,
+  ops: LockStorageOps = {}
+): Promise<void> {
+  const headFn = ops.headFn ?? head;
+  const delFn = ops.delFn ?? del;
+
+  let currentEtag: string | undefined;
+  let currentOwner: string | undefined;
   try {
-    await del([REFRESH_LOCK_KEY]);
+    const headResult = await headFn(REFRESH_LOCK_KEY);
+    if (headResult) {
+      currentEtag = headResult.etag;
+      if ("data" in headResult && headResult.data) {
+        currentOwner = headResult.data.ownerToken;
+      } else if ("url" in headResult && headResult.url) {
+        const response = await fetch(headResult.url, { cache: "no-store" });
+        if (response.ok) {
+          const lockData = (await response.json()) as RefreshLockPayload;
+          currentOwner = lockData.ownerToken;
+        }
+      }
+    }
   } catch {
-    // Best effort - lock will expire via TTL anyway
+    // Lock no longer exists - already released or expired. Nothing to do.
+    return;
+  }
+
+  // Only delete if we still own the lock.
+  if (currentOwner !== ownerToken) {
+    return;
+  }
+
+  if (typeof currentEtag === "string") {
+    try {
+      await delFn(REFRESH_LOCK_KEY, { ifMatch: currentEtag });
+    } catch {
+      // Best effort - lock may have been renewed or deleted by another instance.
+    }
   }
 }
 
@@ -466,8 +587,8 @@ export async function performRefresh(
 }> {
   const startTime = Date.now();
 
-  const lockAcquired = await acquireDistributedLock();
-  if (!lockAcquired) {
+  const lockResult = await acquireDistributedLock();
+  if (!lockResult) {
     throw new RefreshError(
       "CONCURRENT_REFRESH",
       "A refresh is already in progress",
@@ -645,6 +766,6 @@ export async function performRefresh(
       message: `Market data refreshed to ${observationDate}`,
     };
   } finally {
-    await releaseDistributedLock();
+    await releaseDistributedLock(lockResult.ownerToken);
   }
 }
