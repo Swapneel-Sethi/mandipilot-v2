@@ -997,13 +997,18 @@ export async function performRefresh(
     // Steps 6-7: Verify schema and canonical SHA-256 happen inside
     // createAndActivateSnapshot via buildSnapshotActivation.
 
-    // Step 8: Apply the 90% coverage guard against the served snapshot.
+    // Step 8: Protect against partial official pulls. The live fallback verifies
+    // complete source coverage itself, and daily reporting counts legitimately vary.
     await ensureRuntimeRepository();
     const baseline =
       currentManifest?.activeSnapshot ?? marketRepository.getSnapshotMetadata();
+    const shouldApplyBaselineCoverageGuard = source.method === "official_api";
     if (
-      snapshot.metadata.marketCount < baseline.marketCount * MIN_COVERAGE_RATIO ||
-      snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO
+      shouldApplyBaselineCoverageGuard &&
+      (
+        snapshot.metadata.marketCount < baseline.marketCount * MIN_COVERAGE_RATIO ||
+        snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO
+      )
     ) {
       throw new RefreshError(
         "COVERAGE_REGRESSION",
