@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/*.test.ts\"",
+    "validate:maharashtra-economics": "npm run typecheck && npm run test",
     "ingest": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ingest-market-data.ts",
     "geocode:markets": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-market-locations.ts"
   },

@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-13T00:00:00Z",
+  "generatedAt": "2026-12-14T00:00:00Z",
   "sourceMetadata": {
     "id": "apmc-market-charges",
     "publisher": "Individual APMC market committees (state APMC Acts)",
-    "note": "Per-mandi charge schedules scraped from APMC websites and market gazettes. Each entry overrides the global economic assumption for the specified market and commodity. Rates vary by state APMC Act, market committee notification, and commodity.",
+    "note": "Per-mandi charge schedules scraped from APMC websites and market gazettes. Each entry overrides the global economic assumption for the specified market and commodity group. Rates vary by state APMC Act, market committee notification, and commodity group. Lasalgaon commission is commodity-class specific: foodgrains 3%, onion/betel leaves 4%, pomegranate 5%, vegetables/grapes/tomato 6%. Labour charges (hamali, unloading, handling, weighing) are onion-specific per the published Lasalgaon schedule. No wildcard schedules exist.",
     "license": "Varies by source APMC",
     "method": "manual_scrape",
     "coverage": "Lasalgaon APMC (Nashik, Maharashtra) - onions; expandable to other markets. Commission is buyer-borne per current Maharashtra Directorate guidance. Includes commission, market fee, hamali, unloading, handling, and weighing charges."
@@ -17,6 +17,34 @@
       "state": "Maharashtra",
       "commodityId": null,
       "commodityName": null,
+      "commodityGroup": "foodgrains",
+      "charges": [
+        {
+          "assumptionId": "commission-adati-maharashtra",
+          "label": "Adat Commission - Lasalgaon (foodgrains)",
+          "category": "commission",
+          "value": 300,
+          "unit": "basis_points",
+          "basis": "sale_value",
+          "costBearer": "buyer_trader",
+          "farmerNetEffect": "no_deduction",
+          "evidenceKind": "official_market_schedule",
+          "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
+          "sourceTitle": "APMC Lasalgaon: Market charges",
+          "effectiveDate": "2026-12-11",
+          "appliesTo": "Lasalgaon APMC - foodgrains: 3 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
+          "commodityGroup": "foodgrains"
+        }
+      ]
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+      "marketName": "Lasalgaon APMC",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "commodityId": null,
+      "commodityName": null,
+      "commodityGroup": "onion_betel_leaves",
       "charges": [
         {
           "assumptionId": "commission-adati-maharashtra",
@@ -31,7 +59,8 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - onions and betel leaves: 4 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance"
+          "appliesTo": "Lasalgaon APMC - onions and betel leaves: 4 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
+          "commodityGroup": "onion_betel_leaves"
         },
         {
           "assumptionId": "loading-hamali-lasalgaon",
@@ -45,7 +74,8 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - onions and other produce: INR 3.40 per quintal loading"
+          "appliesTo": "Lasalgaon APMC - onions: INR 3.40 per quintal loading",
+          "commodityGroup": "onion_betel_leaves"
         },
         {
           "assumptionId": "unloading-utarai-lasalgaon",
@@ -59,7 +89,8 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - unloading for handling bagged or packed onions: INR 0.87 per quintal"
+          "appliesTo": "Lasalgaon APMC - unloading for handling bagged or packed onions: INR 0.87 per quintal",
+          "commodityGroup": "onion_betel_leaves"
         },
         {
           "assumptionId": "weighing-tolai-lasalgaon",
@@ -73,7 +104,8 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - weighing onion and other produce: INR 2.70 per quintal"
+          "appliesTo": "Lasalgaon APMC - weighing onion and other produce: INR 2.70 per quintal",
+          "commodityGroup": "onion_betel_leaves"
         },
         {
           "assumptionId": "handling-warai-lasalgaon",
@@ -87,8 +119,74 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - handling of loose onions: INR 0.87 per quintal"
-        },
+          "appliesTo": "Lasalgaon APMC - handling of loose onions: INR 0.87 per quintal",
+          "commodityGroup": "onion_betel_leaves"
+        }
+      ]
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+      "marketName": "Lasalgaon APMC",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "commodityId": null,
+      "commodityName": null,
+      "commodityGroup": "pomegranate",
+      "charges": [
+        {
+          "assumptionId": "commission-adati-maharashtra",
+          "label": "Adat Commission - Lasalgaon (pomegranate)",
+          "category": "commission",
+          "value": 500,
+          "unit": "basis_points",
+          "basis": "sale_value",
+          "costBearer": "buyer_trader",
+          "farmerNetEffect": "no_deduction",
+          "evidenceKind": "official_market_schedule",
+          "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
+          "sourceTitle": "APMC Lasalgaon: Market charges",
+          "effectiveDate": "2026-12-11",
+          "appliesTo": "Lasalgaon APMC - pomegranate: 5 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
+          "commodityGroup": "pomegranate"
+        }
+      ]
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+      "marketName": "Lasalgaon APMC",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "commodityId": null,
+      "commodityName": null,
+      "commodityGroup": "vegetables_grapes_tomato",
+      "charges": [
+        {
+          "assumptionId": "commission-adati-maharashtra",
+          "label": "Adat Commission - Lasalgaon (vegetables/grapes/tomato)",
+          "category": "commission",
+          "value": 600,
+          "unit": "basis_points",
+          "basis": "sale_value",
+          "costBearer": "buyer_trader",
+          "farmerNetEffect": "no_deduction",
+          "evidenceKind": "official_market_schedule",
+          "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
+          "sourceTitle": "APMC Lasalgaon: Market charges",
+          "effectiveDate": "2026-12-11",
+          "appliesTo": "Lasalgaon APMC - vegetables, grapes and tomato: 6 percent commission on sale value, buyer-borne per current Maharashtra Directorate guidance",
+          "commodityGroup": "vegetables_grapes_tomato"
+        }
+      ]
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+      "marketName": "Lasalgaon APMC",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "commodityId": null,
+      "commodityName": null,
+      "commodityGroup": "market_wide",
+      "charges": [
         {
           "assumptionId": "market-fee-maharashtra-apmc",
           "label": "Market Fee - Lasalgaon APMC",
@@ -102,7 +200,8 @@
           "sourceUrl": "https://apmclasalgaon.com/eng/market-size.php",
           "sourceTitle": "APMC Lasalgaon: Market charges",
           "effectiveDate": "2026-12-11",
-          "appliesTo": "Lasalgaon APMC - market fee INR 1.00 per INR 100 of purchase value (buyer-borne)"
+          "appliesTo": "Lasalgaon APMC - market fee INR 1.00 per INR 100 of purchase value (buyer-borne), market-wide",
+          "commodityGroup": "market_wide"
         }
       ]
     }

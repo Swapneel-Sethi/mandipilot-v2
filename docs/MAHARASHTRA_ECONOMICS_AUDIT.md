@@ -27,7 +27,17 @@ All Maharashtra markets are fully audited, no unsupported charges are fabricated
 
 ### EXACT_MARKET_COMMODITY (1 market)
 
-**APMC Lasalgaon (Nashik)** — Full market-specific charge schedule from APMC Lasalgaon website. Covers commission, market fee, supervision fee, hamali, unloading, handling, and weighing for onions and other produce per the published Lasalgaon schedule.
+**APMC Lasalgaon (Nashik)** — Market-specific charge schedule from APMC Lasalgaon website. Coverage is commodity-specific, not market-wide:
+
+| Commodity Group | Commission | Labour Charges |
+|-----------------|------------|----------------|
+| Foodgrains | 300 bps | Not covered |
+| Onion and betel leaves | 400 bps | Hamali 340, unloading 87, handling 87, weighing 270 paise/quintal |
+| Pomegranate | 500 bps | Not covered |
+| Vegetables, grapes and tomato | 600 bps | Not covered |
+| All other commodities | Unresolved | Unresolved |
+
+Market fee 100 bps (buyer-borne) applies market-wide at Lasalgaon. Commodities not in the above groups have unresolved commission and unresolved labour charges at Lasalgaon.
 
 ### STATEWIDE_STATUTORY (182 markets)
 
@@ -107,6 +117,10 @@ The recommendation engine distinguishes:
 4. Market fee rates vary by APMC within state-notified limits (50–100 bps); the Lasalgaon rate (100 bps) is NOT applied as a statewide universal rate.
 5. No date variation in charge schedules — all schedules effective from 2026-12-11 with no end date.
 
+- 849 tests pass (840 existing + 9 new Lasalgaon commodity-specific regression tests)
+- TypeScript compilation: clean
+- Production build: clean
+
 ## Data Integrity
 
 - All 183 Maharashtra markets have explicit coverage records
@@ -114,11 +128,24 @@ The recommendation engine distinguishes:
 - All charges have explicit payer, farmer net effect, and source
 - All sources have retrieval dates and URLs
 - Source hashes are deterministic for change detection
-- 840 tests pass (816 existing + 24 new Maharashtra economics tests)
-- TypeScript compilation: clean
-- Production build: clean
+
+## Lasalgaon Wildcard Applicability Fix
+
+**Root cause:** The Lasalgaon commission charge used `commodityId: null` (wildcard), which meant a single 4% commission rate was silently applied to every commodity at Lasalgaon — maize, wheat, soybean, and all others — regardless of the official schedule's commodity-specific rates.
+
+**Structural fix:** Commodity charges now use structured `commodityGroup` applicability instead of wildcard `commodityId: null`:
+
+- `foodgrains`: 300 bps (maize, wheat, soybean, rice, bajra, jowar, gram, tur, moong, udad, groundnut, sesamum, safflower, cotton)
+- `onion_betel_leaves`: 400 bps (onion varieties only)
+- `pomegranate`: 500 bps
+- `vegetables_grapes_tomato`: 600 bps (vegetables, grapes, tomato)
+
+Labour charges (hamali, unloading, handling, weighing) are onion-specific only — they do NOT apply to maize, wheat, soybean, or other commodities.
+
+The resolver checks `commodityGroup` before applying any market charge. A `commodityId: null` schedule with no `commodityGroup` applies to nothing — there are no wildcard schedules.
 
 ## Validation
+
 
 The `validate:maharashtra-economics` validation script verifies:
 - Every Maharashtra market has a coverage record

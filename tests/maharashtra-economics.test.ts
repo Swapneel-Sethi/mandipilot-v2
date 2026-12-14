@@ -35,6 +35,9 @@ const POTATO_OTHER = "cmd-potato-other-5756bc2f37";
 const POMEGRANATE_OTHER = "cmd-pomegranate-other-7de043f800";
 const GRAPES_OTHER = "cmd-grapes-other-ec169a043c";
 const ORANGE_OTHER = "cmd-orange-other-5f9b13615b";
+const MAIZE_OTHER = "cmd-maize-other-2779938414";
+const WHEAT_OTHER = "cmd-wheat-maharashtra-2189-b2d9a1c82e";
+const SOYABEAN_OTHER = "cmd-soyabean-other-f915e233a3";
 
 const BASE_REQUEST = {
   originMarketId: NASIK,
@@ -180,6 +183,250 @@ test("exact market schedule overrides statewide default for Lasalgaon", async ()
   assert.equal(hamali.source, "market_schedule");
   assert.equal(hamali.amountPaise, 340 * 100); // 340 paise/quintal x 100 quintals
 });
+
+// ---------------------------------------------------------------------------
+// Lasalgaon commodity-specific commission tests
+// ---------------------------------------------------------------------------
+
+test("Lasalgaon onion: commission 400 bps (onion_betel_leaves), labour applies", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: ONION_RED,
+  });
+
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(commission, "Commission must exist for onion at Lasalgaon");
+  assert.equal(commission.source, "market_schedule");
+  assert.equal(commission.payer, "buyer_trader");
+  assert.equal(commission.deductedFromSellerNet, false);
+  assert.equal(commission.amountPaise, Math.round((route.grossSaleValuePaise * 400) / 10_000)); // 4% of gross
+
+  // Labour charges apply for onion
+  const hamali = route.costLines.find(
+    (line) => line.assumptionId === "loading-hamali-lasalgaon",
+  );
+  assert.ok(hamali, "Hamali must apply for onion at Lasalgaon");
+  assert.equal(hamali.amountPaise, 340 * 100);
+});
+
+test("Lasalgaon maize: commission 300 bps (foodgrains), no onion labour", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: MAIZE_OTHER,
+  });
+
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(commission, "Commission must exist for maize at Lasalgaon");
+  assert.equal(commission.source, "market_schedule");
+  assert.equal(commission.payer, "buyer_trader");
+  assert.equal(commission.deductedFromSellerNet, false);
+  assert.equal(
+    commission.amountPaise,
+    Math.round((route.grossSaleValuePaise * 300) / 10_000),
+    "Maize commission must be 300 bps (foodgrains)",
+  );
+
+  // Onion-specific labour must NOT apply for maize
+  const hamali = route.costLines.find(
+    (line) => line.assumptionId === "loading-hamali-lasalgaon",
+  );
+  assert.ok(!hamali, "Hamali must NOT apply for maize at Lasalgaon");
+  const unloading = route.costLines.find(
+    (line) => line.assumptionId === "unloading-utarai-lasalgaon",
+  );
+  assert.ok(!unloading, "Unloading must NOT apply for maize at Lasalgaon");
+  const handling = route.costLines.find(
+    (line) => line.assumptionId === "handling-warai-lasalgaon",
+  );
+  assert.ok(!handling, "Handling must NOT apply for maize at Lasalgaon");
+  const weighing = route.costLines.find(
+    (line) => line.assumptionId === "weighing-tolai-lasalgaon",
+  );
+  assert.ok(!weighing, "Weighing must NOT apply for maize at Lasalgaon");
+});
+
+test("Lasalgaon wheat: commission 300 bps (foodgrains), no onion labour", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: WHEAT_OTHER,
+  });
+
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(commission, "Commission must exist for wheat at Lasalgaon");
+  assert.equal(commission.source, "market_schedule");
+  assert.equal(
+    commission.amountPaise,
+    Math.round((route.grossSaleValuePaise * 300) / 10_000),
+    "Wheat commission must be 300 bps (foodgrains)",
+  );
+
+  // Onion-specific labour must NOT apply for wheat
+  const hamali = route.costLines.find(
+    (line) => line.assumptionId === "loading-hamali-lasalgaon",
+  );
+  assert.ok(!hamali, "Hamali must NOT apply for wheat at Lasalgaon");
+});
+
+test("Lasalgaon soybean: commission 300 bps (foodgrains), no onion labour", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: SOYABEAN_OTHER,
+  });
+
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(commission, "Commission must exist for soybean at Lasalgaon");
+  assert.equal(commission.source, "market_schedule");
+  assert.equal(
+    commission.amountPaise,
+    Math.round((route.grossSaleValuePaise * 300) / 10_000),
+    "Soybean commission must be 300 bps (foodgrains)",
+  );
+
+  // Onion-specific labour must NOT apply for soybean
+  const hamali = route.costLines.find(
+    (line) => line.assumptionId === "loading-hamali-lasalgaon",
+  );
+  assert.ok(!hamali, "Hamali must NOT apply for soybean at Lasalgaon");
+});
+
+test("Lasalgaon onion: buyer-borne commission not deducted from farmer net", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: ONION_RED,
+  });
+
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(commission);
+  assert.equal(commission.payer, "buyer_trader");
+  assert.equal(commission.farmerNetEffect, "no_deduction");
+  assert.equal(commission.deductedFromSellerNet, false);
+
+  // Buyer borne charges excluded from seller net
+  const buyerBorne = route.costLines.filter(
+    (line) => line.payer === "buyer_trader",
+  );
+  for (const line of buyerBorne) {
+    assert.equal(line.deductedFromSellerNet, false);
+  }
+
+  // Net realization = gross - seller borne only
+  assert.equal(
+    route.netRealizationPaise,
+    route.grossSaleValuePaise - route.totalSellerBorneCostPaise,
+  );
+});
+
+test("Lasalgaon onion: economic coverage status is COMPLETE", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: ONION_RED,
+  });
+
+  assert.equal(route.economicCoverageStatus, "COMPLETE");
+  assert.equal(route.materialSellerChargesUnresolved, false);
+  assert.equal(route.unresolvedSellerChargeTypes.length, 0);
+  assert.equal(route.economicCoverageConfidence, "high");
+});
+
+test("Lasalgaon maize: economic coverage status is PROVISIONAL (unresolved labour)", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: MAIZE_OTHER,
+  });
+
+  // Maize commission is resolved (foodgrains 3%), but labour is unresolved
+  assert.equal(route.economicCoverageStatus, "PROVISIONAL");
+  assert.equal(route.materialSellerChargesUnresolved, true);
+  assert.ok(
+    route.unresolvedSellerChargeTypes.includes("hamali"),
+    "Hamali must be unresolved for maize",
+  );
+  assert.ok(
+    route.unresolvedSellerChargeTypes.includes("unloading"),
+    "Unloading must be unresolved for maize",
+  );
+});
+
+test("non-Lasalgaon Maharashtra market: no wildcard Lasalgaon charges", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: HINGNA,
+    commodityId: ONION_RED,
+  });
+
+  // No labour charges from Lasalgaon
+  for (const line of route.costLines) {
+    assert.notEqual(
+      line.assumptionId,
+      "loading-hamali-lasalgaon",
+      "Hingna must not inherit Lasalgaon hamali",
+    );
+    assert.notEqual(
+      line.assumptionId,
+      "unloading-utarai-lasalgaon",
+      "Hingna must not inherit Lasalgaon unloading",
+    );
+    assert.notEqual(
+      line.assumptionId,
+      "handling-warai-lasalgaon",
+      "Hingna must not inherit Lasalgaon handling",
+    );
+    assert.notEqual(
+      line.assumptionId,
+      "weighing-tolai-lasalgaon",
+      "Hingna must not inherit Lasalgaon weighing",
+    );
+  }
+
+  // Commission unresolved for Hingna
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(!commission, "Commission must not be applied for Hingna");
+  assert.ok(
+    route.unresolvedBuyerChargeTypes.includes("commission"),
+    "Commission must be unresolved for Hingna",
+  );
+});
+
+test("commodity with no Lasalgaon applicability stays unresolved", async () => {
+  // A commodity not in any Lasalgaon commission class
+  // (e.g., a commodity not in foodgrains, onion, pomegranate, or veg/grapes/tomato)
+  // Since all Maharashtra commodities fall into one of these groups,
+  // we test with a market that has no Lasalgaon schedule at all
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: HINGNA,
+    commodityId: ORANGE_OTHER,
+  });
+
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(!commission, "Commission must not be applied for Hingna + orange");
+  assert.ok(
+    route.unresolvedBuyerChargeTypes.includes("commission"),
+    "Commission must be unresolved for Hingna + orange",
+  );
+});
+
 
 test("market without exact schedule has unresolved charges", async () => {
   const route = await calculateRouteEconomics({

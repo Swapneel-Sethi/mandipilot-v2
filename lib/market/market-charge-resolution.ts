@@ -4,6 +4,10 @@ import marketSnapshotJson from "../../data/market-snapshot.json" with {
 import { MarketSnapshotSchema } from "./snapshot-schema.ts";
 import { marketCharges } from "./market-charges.ts";
 import {
+  commodityGroupMatches,
+  getCommodityGroup,
+} from "./market-charges.ts";
+import {
   assumptionRegistry,
   getAssumption,
   type EconomicAssumption,
@@ -128,6 +132,8 @@ export function resolveAssumption(
   // Step 1: Check for market-specific override (from market-charges.json)
   for (const schedule of marketCharges.charges) {
     if (schedule.marketId !== marketId) continue;
+
+    // Exact commodityId match takes priority
     if (
       schedule.commodityId !== null &&
       schedule.commodityId !== undefined &&
@@ -136,8 +142,18 @@ export function resolveAssumption(
       continue;
     }
 
+    // Commodity group applicability: no wildcard schedules.
+    const commodityGroup = getCommodityGroup(commodityId);
+    if (!commodityGroupMatches(schedule.commodityGroup, commodityGroup)) {
+      continue;
+    }
+
     const override = schedule.charges.find((c) => c.assumptionId === assumptionId);
     if (override) {
+      // Charge-level commodity group also restricts applicability
+      if (!commodityGroupMatches(override.commodityGroup, commodityGroup)) {
+        continue;
+      }
       return {
         assumption: {
           ...global,
