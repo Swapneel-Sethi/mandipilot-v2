@@ -7,6 +7,9 @@ import {
   resolveAssumption,
 } from "../lib/market/market-charge-resolution.ts";
 import {
+  getCommodityGroups,
+} from "../lib/market/market-charges.ts";
+import {
   assumptionRegistry,
   getAssumption,
 } from "../lib/economics/assumptions.ts";
@@ -38,6 +41,10 @@ const ORANGE_OTHER = "cmd-orange-other-5f9b13615b";
 const MAIZE_OTHER = "cmd-maize-other-2779938414";
 const WHEAT_OTHER = "cmd-wheat-maharashtra-2189-b2d9a1c82e";
 const SOYABEAN_OTHER = "cmd-soyabean-other-f915e233a3";
+const GUAVA_OTHER = "cmd-guava-other-a4265b9be5";
+const MANGO_OTHER = "cmd-mango-raw-ripe-other-2d54533dc7";
+const PAPAYA_OTHER = "cmd-papaya-other-17df7640fa";
+const PINEAPPLE_OTHER = "cmd-pineapple-other-a4cb4efbe3";
 
 const BASE_REQUEST = {
   originMarketId: NASIK,
@@ -343,7 +350,230 @@ test("Lasalgaon soybean: commission UNRESOLVED (not foodgrains), warai/unloading
   assert.ok(!weighing, "Weighing must NOT apply for soybean (onion-only)");
 });
 
-test("Lasalgaon onion: buyer-borne commission not deducted from farmer net", async () => {
+test("Lasalgaon pomegranate: commission 500 bps (pomegranate group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    POMEGRANATE_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(!resolved.unresolved, "Pomegranate commission must be resolved");
+  assert.equal(resolved.source, "market_schedule");
+  assert.equal(resolved.assumption.value, 500, "Pomegranate commission must be 500 bps");
+  assert.equal(resolved.assumption.costBearer, "buyer_trader");
+  assert.equal(resolved.assumption.farmerNetEffect, "no_deduction");
+});
+
+test("Lasalgaon tomato: commission 600 bps (vegetables_grapes_tomato group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    TOMATO_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(!resolved.unresolved, "Tomato commission must be resolved");
+  assert.equal(resolved.source, "market_schedule");
+  assert.equal(resolved.assumption.value, 600, "Tomato commission must be 600 bps");
+  assert.equal(resolved.assumption.costBearer, "buyer_trader");
+  assert.equal(resolved.assumption.farmerNetEffect, "no_deduction");
+});
+
+test("Lasalgaon grapes: commission 600 bps (vegetables_grapes_tomato group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    GRAPES_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(!resolved.unresolved, "Grapes commission must be resolved");
+  assert.equal(resolved.source, "market_schedule");
+  assert.equal(resolved.assumption.value, 600, "Grapes commission must be 600 bps");
+  assert.equal(resolved.assumption.costBearer, "buyer_trader");
+  assert.equal(resolved.assumption.farmerNetEffect, "no_deduction");
+});
+
+test("Lasalgaon orange: commission UNRESOLVED (not in any commission group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    ORANGE_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(resolved.unresolved, "Orange commission must be unresolved");
+  assert.equal(resolved.source, "unresolved");
+});
+
+test("Lasalgaon guava: commission UNRESOLVED (not in any commission group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    GUAVA_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(resolved.unresolved, "Guava commission must be unresolved");
+  assert.equal(resolved.source, "unresolved");
+});
+
+test("Lasalgaon mango: commission UNRESOLVED (not in any commission group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    MANGO_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(resolved.unresolved, "Mango commission must be unresolved");
+  assert.equal(resolved.source, "unresolved");
+});
+
+test("Lasalgaon papaya: commission UNRESOLVED (not in any commission group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    PAPAYA_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(resolved.unresolved, "Papaya commission must be unresolved");
+  assert.equal(resolved.source, "unresolved");
+});
+
+test("Lasalgaon pineapple: commission UNRESOLVED (not in any commission group)", async () => {
+  const resolved = resolveAssumption(
+    "commission-adati-maharashtra",
+    LASALGAON,
+    PINEAPPLE_OTHER,
+  );
+  assert.ok(resolved, "Commission resolution must return a result");
+  assert.ok(resolved.unresolved, "Pineapple commission must be unresolved");
+  assert.equal(resolved.source, "unresolved");
+});
+
+// ---------------------------------------------------------------------------
+// Direct commission matrix test
+// ---------------------------------------------------------------------------
+
+test("Lasalgaon commission matrix: exact rate per commodity group", async () => {
+  const matrix = [
+    { commodityId: ONION_RED, expectedValue: 400 },
+    { commodityId: POMEGRANATE_OTHER, expectedValue: 500 },
+    { commodityId: TOMATO_OTHER, expectedValue: 600 },
+    { commodityId: GRAPES_OTHER, expectedValue: 600 },
+    { commodityId: MAIZE_OTHER, expectedValue: 300 },
+    { commodityId: WHEAT_OTHER, expectedValue: 300 },
+    { commodityId: SOYABEAN_OTHER, expectedValue: null },
+    { commodityId: ORANGE_OTHER, expectedValue: null },
+    { commodityId: GUAVA_OTHER, expectedValue: null },
+    { commodityId: MANGO_OTHER, expectedValue: null },
+    { commodityId: PAPAYA_OTHER, expectedValue: null },
+    { commodityId: PINEAPPLE_OTHER, expectedValue: null },
+  ];
+
+  for (const { commodityId, expectedValue } of matrix) {
+    const resolved = resolveAssumption(
+      "commission-adati-maharashtra",
+      LASALGAON,
+      commodityId,
+    );
+    if (expectedValue === null) {
+      assert.ok(
+        resolved.unresolved,
+        `Commission for ${commodityId} must be unresolved`,
+      );
+    } else {
+      assert.ok(
+        !resolved.unresolved,
+        `Commission for ${commodityId} must be resolved`,
+      );
+      assert.equal(
+        resolved.assumption.value,
+        expectedValue,
+        `Commission for ${commodityId} must be ${expectedValue} bps`,
+      );
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Order independence test
+// ---------------------------------------------------------------------------
+
+test("commission resolution is order-independent: mutually exclusive groups", async () => {
+  // The resolver processes market-charges schedules in array order.
+  // If two commission schedules match the same commodity, the later one
+  // would overwrite the first in the overrides Map. With mutually exclusive
+  // commodity groups, each commodity matches at most one commission schedule,
+  // so order cannot affect the result.
+  const commissionGroupCommodities = [
+    ONION_RED,
+    POMEGRANATE_OTHER,
+    TOMATO_OTHER,
+    GRAPES_OTHER,
+    MAIZE_OTHER,
+    WHEAT_OTHER,
+    SOYABEAN_OTHER,
+    ORANGE_OTHER,
+    GUAVA_OTHER,
+    MANGO_OTHER,
+    PAPAYA_OTHER,
+    PINEAPPLE_OTHER,
+  ];
+
+  for (const commodityId of commissionGroupCommodities) {
+    const groups = getCommodityGroups(commodityId);
+    const commissionGroups = groups.filter(
+      (g) =>
+        g === "foodgrains" ||
+        g === "onion" ||
+        g === "pomegranate" ||
+        g === "vegetables_grapes_tomato",
+    );
+    assert.ok(
+      commissionGroups.length <= 1,
+      `Commodity ${commodityId} must belong to at most ONE commission group, got: ${commissionGroups.join(", ")}`,
+    );
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Invariant: at most one commission group per commodity
+// ---------------------------------------------------------------------------
+
+test("commission groups are mutually exclusive per commodity", async () => {
+  const allCommodityIds = new Set<string>();
+  // Collect all commodity IDs from the snapshot
+  const snapshot = marketSnapshotJson as {
+    commodities: Array<{ id: string }>;
+  };
+  snapshot.commodities.forEach((c) => allCommodityIds.add(c.id));
+
+  let violations = 0;
+  for (const commodityId of allCommodityIds) {
+    const groups = getCommodityGroups(commodityId);
+    const commissionGroups = groups.filter(
+      (g) =>
+        g === "foodgrains" ||
+        g === "onion" ||
+        g === "pomegranate" ||
+        g === "vegetables_grapes_tomato",
+    );
+    if (commissionGroups.length > 1) {
+      violations++;
+      console.error(
+        `Commodity ${commodityId} has multiple commission groups: ${commissionGroups.join(", ")}`,
+      );
+    }
+  }
+  assert.equal(
+    violations,
+    0,
+    "No commodity may belong to more than one commission group",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Labour applicability: oilseed gets warai/unloading, not hamali/weighing
+// ---------------------------------------------------------------------------
+
+test("commission is buyer borne and never deducted from farmer net", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,

@@ -119,8 +119,6 @@ const LASALGAON_FOODGRAIN_IDS = [
   "cmd-green-gram-dal-moong-dal-other-5a0a9dab83",
   "cmd-green-gram-moong-whole-green-whole-efbd5e5f35",
   "cmd-green-gram-moong-whole-other-7d0addc86d",
-  "cmd-green-peas-other-4db3ac1ab8",
-  "cmd-green-peas-white-fozi-d7354add51",
   "cmd-jowar-sorghum-jowar-white-3e6ddd62b8",
   "cmd-jowar-sorghum-kesari-d86df176b6",
   "cmd-jowar-sorghum-other-9ea7cad8ce",
@@ -178,6 +176,12 @@ const LASALGAON_POMEGRANATE_IDS = [
 ];
 
 // Commodity IDs under "vegetables_grapes_tomato":
+// Only validated vegetable IDs (excluding onion), plus grapes and tomato.
+// Onion IDs are excluded (they belong to the "onion" commission group).
+// Pomegranate ID is excluded (it belongs to the "pomegranate" commission group).
+// Non-vegetable fruits (orange, guava, mango, papaya, pineapple, plum,
+// watermelon, tamarind, tender coconut, seetapal, musambi, apple, banana,
+// chikoos, coconut) are excluded — they are not in the official category.
 const LASALGAON_VEG_GRAPES_TOMATO_IDS = [
   "cmd-bhindi-ladies-finger-other-0c7ee2e6a7",
   "cmd-bitter-gourd-other-8b92fb8a4e",
@@ -195,42 +199,22 @@ const LASALGAON_VEG_GRAPES_TOMATO_IDS = [
   "cmd-green-chilli-other-174d3acad4",
   "cmd-green-peas-other-4db3ac1ab8",
   "cmd-green-peas-white-fozi-d7354add51",
-  "cmd-guava-other-a4265b9be5",
-  "cmd-lime-other-ee596c9609",
   "cmd-little-gourd-kundru-other-350aac37e4",
-  "cmd-mango-raw-ripe-other-2d54533dc7",
   "cmd-methi-leaves-other-d4140dcb01",
   "cmd-mint-pudina-other-3b856b828f",
-  "cmd-mousambi-sweet-lime-other-a31edc4e57",
-  "cmd-onion-green-other-de2eded98b",
-  "cmd-onion-local-3c8412d72d",
-  "cmd-onion-other-20282fb0b0",
-  "cmd-onion-pole-b77094ec36",
-  "cmd-onion-red-4d86651905",
-  "cmd-onion-unhali-2fcf6f75f7",
-  "cmd-orange-other-5f9b13615b",
-  "cmd-papaya-other-17df7640fa",
-  "cmd-pear-marasebu-other-21ab4b2eb1",
   "cmd-peas-wet-other-09c7db0386",
-  "cmd-pineapple-other-a4cb4efbe3",
-  "cmd-plum-other-4d42157a22",
   "cmd-pointed-gourd-parval-other-cbc2607b32",
-  "cmd-pomegranate-other-7de043f800",
   "cmd-potato-local-3ac1f6b769",
   "cmd-potato-other-5756bc2f37",
   "cmd-pumpkin-other-1b6377f882",
   "cmd-raddish-other-ccb01b2477",
   "cmd-ridgeguard-tori-other-1337714f62",
-  "cmd-seetapal-other-c82370a701",
   "cmd-snakeguard-other-bf539750c2",
   "cmd-spinach-other-b46a889ebf",
   "cmd-sweet-potato-other-69cbb5b606",
   "cmd-sweet-pumpkin-other-0d9b5f39c6",
-  "cmd-tamarind-fruit-other-aefa52de9e",
-  "cmd-tender-coconut-other-55e19ea37b",
   "cmd-tomato-local-50055a263b",
   "cmd-tomato-other-516c89d7d5",
-  "cmd-water-melon-other-a0e3608681",
   "cmd-grapes-other-ec169a043c",
 ];
 
