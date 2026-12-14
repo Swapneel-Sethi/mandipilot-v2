@@ -457,6 +457,18 @@ test("the fallback refresh path verifies complete source coverage before activat
   );
 });
 
+test("mutable snapshot metadata bypasses fetch caching", () => {
+  const storageSource = readFileSync(
+    new URL("../lib/storage/snapshots.ts", import.meta.url),
+    "utf8",
+  );
+  const fetchCount =
+    (storageSource.match(
+      /fetch\(blob\.url, \{ cache: "no-store" \}\)/g,
+    ) ?? []).length;
+  assert.equal(fetchCount, 3);
+});
+
 // ---------------------------------------------------------------------------
 // Global refresh control and the absence of a public force bypass
 // ---------------------------------------------------------------------------
