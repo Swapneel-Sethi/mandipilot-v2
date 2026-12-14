@@ -57,8 +57,12 @@ const OFFICIAL_PAGE_TIMEOUT_MS = 60_000;
 
 const RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070";
 const RESOURCE_URL = `https://api.data.gov.in/resource/${RESOURCE_ID}`;
-const MARKET_DATA_FALLBACK_URL =
-  process.env.MARKET_DATA_FALLBACK_URL?.trim() || "https://api.dharun.dev/v1/mandi";
+function getMarketDataFallbackUrl(): string {
+  return (
+    process.env.MARKET_DATA_FALLBACK_URL?.trim() ||
+    "https://api.dharun.dev/v1/mandi"
+  );
+}
 const PUBLISHER = "Ministry of Agriculture and Farmers Welfare, Department of Agriculture and Farmers Welfare";
 const DATASET = "Current Daily Price of Various Commodities from Various Markets (Mandi)";
 const SOURCE_ID = "src-ogd-agmarknet-daily-mandi";
@@ -271,7 +275,6 @@ type OfficialFetchOutcome =
       sourceUpdatedAt: string | undefined;
       source: RefreshSourceSpec;
     }
-  | { status: "no_key" }
   | { status: "unreachable" };
 
 const MIRROR_STATE_BATCH_SIZE = 8;
@@ -282,7 +285,7 @@ const MIRROR_MAX_ROWS = 100_000;
 async function fetchMirrorPartition(
   params: { state: string; district?: string },
 ): Promise<{ records: unknown[]; total: number; retrieved?: string }> {
-  const requestUrl = new URL(MARKET_DATA_FALLBACK_URL);
+  const requestUrl = new URL(getMarketDataFallbackUrl());
   requestUrl.searchParams.set("state", params.state);
   if (params.district !== undefined) {
     requestUrl.searchParams.set("district", params.district);
@@ -343,7 +346,7 @@ async function fetchMirrorLatestData(): Promise<{
 }> {
   await ensureRuntimeRepository();
 
-  const overviewUrl = new URL(MARKET_DATA_FALLBACK_URL);
+  const overviewUrl = new URL(getMarketDataFallbackUrl());
   overviewUrl.searchParams.set("limit", "1");
   overviewUrl.searchParams.set("utm_medium", "mandipilot");
 
@@ -947,13 +950,9 @@ export async function performRefresh(
     const fetched = await fetchLatestOfficialData();
     if (fetched.status !== "ok") {
       throw new RefreshError(
-        fetched.status === "no_key"
-          ? "CONFIG_ERROR"
-          : "UPSTREAM_UNAVAILABLE",
-        fetched.status === "no_key"
-          ? "Refresh is not configured with the official data source API key"
-          : "Official data source could not be reached",
-        fetched.status === "no_key" ? 500 : 503,
+        "UPSTREAM_UNAVAILABLE",
+        "Market data source could not be reached",
+        503,
       );
     }
 
