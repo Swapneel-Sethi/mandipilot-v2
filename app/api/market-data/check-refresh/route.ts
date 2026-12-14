@@ -5,6 +5,9 @@ import { performRefresh, RefreshError } from "../../../../lib/market/refresh-ser
 // A refresh mutation needs more wall clock time than a page render.
 export const maxDuration = 60;
 
+// data.gov.in is reached from the Mumbai region; keep the public refresh path there too.
+export const preferredRegion = "bom1";
+
 /**
  * The public refresh endpoint is rate limited and does not require an API key.
  * It calls the same server side refresh service and applies the same
