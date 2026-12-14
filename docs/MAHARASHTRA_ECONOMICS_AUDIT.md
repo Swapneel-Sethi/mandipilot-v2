@@ -8,6 +8,8 @@
 
 This audit covers the complete Maharashtra market universe present in the MandiPilot v2 market snapshot. Every Maharashtra market has an explicit economic coverage record. No market silently inherits another market's charge schedule. Lasalgaon does NOT function as a hidden fallback for other markets.
 
+All Maharashtra markets are fully audited, no unsupported charges are fabricated, and the route engine now respects unresolved economic evidence.
+
 ## Market Universe
 
 | Metric | Value |
@@ -15,20 +17,23 @@ This audit covers the complete Maharashtra market universe present in the MandiP
 | Total Maharashtra markets | 183 |
 | Markets audited | 183 |
 | Markets with exact official market schedules | 1 (APMC Lasalgaon) |
-| Markets covered by statewide statutory rules | 182 |
+| Markets with partial statewide statutory coverage | 182 |
 | Markets benchmark only | 0 |
-| Markets unresolved | 0 |
-| Markets with material seller charge unresolved | 182 |
+| Markets with unresolved material seller charges | 182 |
+| Markets with complete economics | 1 |
+| Markets with provisional economics | 182 |
 
 ## Coverage by Status
 
 ### EXACT_MARKET_COMMODITY (1 market)
-- **APMC Lasalgaon (Nashik)** — Full market-specific charge schedule from APMC Lasalgaon website. Covers commission, market fee, supervision fee, hamali, unloading, handling, and weighing for onions and other produce.
+
+**APMC Lasalgaon (Nashik)** — Full market-specific charge schedule from APMC Lasalgaon website. Covers commission, market fee, supervision fee, hamali, unloading, handling, and weighing for onions and other produce per the published Lasalgaon schedule.
 
 ### STATEWIDE_STATUTORY (182 markets)
+
 All other Maharashtra markets are covered by Maharashtra statewide statutory rules only:
-- Market fee — buyer-borne per Maharashtra APMC Act 1963 s.31(1), (3)
-- Supervision fee — buyer-borne per Maharashtra APMC Act 1963 s.34A(2) as amended by Maharashtra Act 27 of 2022; model rate 5 bps per Directorate of Agricultural Marketing FAQ
+- Market fee — buyer-borne per Maharashtra APMC Act 1963 s.31(1), (3); rate range ₹0.50–₹1.00 per ₹100 (50–100 bps), not a universal exact rate
+- Supervision fee — buyer-borne per Maharashtra Directorate of Agricultural Marketing FAQ (5 bps model rate); statutory ceiling 10 bps per APMC Act s.34A(2) as amended by Act 27 of 2022
 
 Commission (adat), hamali, unloading, handling, and weighing are **unresolved** for these 182 markets — no official market committee charge schedule was located.
 
@@ -36,17 +41,19 @@ Commission (adat), hamali, unloading, handling, and weighing are **unresolved** 
 
 | Source Type | Count |
 |-------------|-------|
-| Total sources | 365 |
-| Official APMC sources | 1 (APMC Lasalgaon) |
-| Maharashtra Directorate sources | 1 (MSAMB FAQ) |
-| Maharashtra Government/Act sources | 1 (APMC Act 1963) |
+| Unique source documents | 3 |
+| Unique official APMC sources | 1 (APMC Lasalgaon) |
+| Unique government sources | 2 (Maharashtra APMC Act 1963, Maharashtra Directorate FAQ) |
+| Total source references | 365 |
+
+The 365 total source references include repeated references to the same 3 source documents across 183 markets.
 
 ## Commodity Coverage
 
-| Commodity Class | Maharashtra Records |
-|-----------------|---------------------|
-| Fruit commodity records | 22 |
-| Vegetable commodity records | 38 |
+| Commodity Class | Maharashtra Records | Observed Price Coverage |
+|-----------------|---------------------|-------------------------|
+| Fruit commodity records | 22 | 22 |
+| Vegetable commodity records | 38 | 38 |
 
 Fruit records include: apple, banana, chikoos, coconut, grapes, guava, lime, mango, mousambi, orange, papaya, pear, pineapple, plum, pomegranate, seetapal, tamarind, tender coconut, water melon.
 
@@ -58,10 +65,13 @@ Vegetable records include: bhindi, bitter gourd, bottle gourd, brinjal, cabbage,
 
 Per current Maharashtra Directorate of Agricultural Marketing guidance, the farmer cannot be charged adat. Buyer/trader bears buyer side market charges. This corrects the previous incorrect model where commission was farmer_seller + deduct.
 
+Commission rates are market committee determined within applicable ceilings (maximum 6 percent for perishable produce, 3 percent for nonperishable and foodgrain produce). For markets without an exact applicable commission schedule, commission is unresolved as an exact market charge.
+
 ## Decision Artifact Provenance
 
 Every cost line in route economics carries:
 - assumptionId
+- chargeType
 - label
 - category
 - evidenceKind (official_market_schedule / official_benchmark / model_assumption)
@@ -70,7 +80,16 @@ Every cost line in route economics carries:
 - deductedFromSellerNet
 - amountPaise
 - basis
-- source (market_schedule / statewide_rule / official_benchmark / model_assumption / unresolved)
+- source (market_schedule / statewide_rule / statewide_guidance / official_benchmark / model_assumption / unresolved)
+
+## Route Economic Coverage Status
+
+Route results now include:
+- `economicCoverageStatus`: COMPLETE or PROVISIONAL
+- `unresolvedSellerChargeTypes`: list of unresolved seller charge types
+- `unresolvedBuyerChargeTypes`: list of unresolved buyer charge types
+- `materialSellerChargesUnresolved`: boolean
+- `economicCoverageConfidence`: high or medium
 
 ## Recommendation Confidence States
 
@@ -83,9 +102,9 @@ The recommendation engine distinguishes:
 ## Limitations
 
 1. Only APMC Lasalgaon has an exact official market charge schedule. All other 182 Maharashtra markets lack published online charge schedules.
-2. Commission, hamali, unloading, handling, and weighing charges are unresolved for 182 markets.
+2. Commission, hamali, unloading, handling, and weighing charges are unresolved for 182 markets — no Lasalgaon values are silently applied.
 3. The 5 bps supervision fee is a model rate from the Directorate FAQ, not an observed per-APMC charge.
-4. Market fee rates vary by APMC within state-notified limits; the Lasalgaon rate (100 bps) is applied statewide as the statutory default.
+4. Market fee rates vary by APMC within state-notified limits (50–100 bps); the Lasalgaon rate (100 bps) is NOT applied as a statewide universal rate.
 5. No date variation in charge schedules — all schedules effective from 2026-12-11 with no end date.
 
 ## Data Integrity
@@ -95,6 +114,18 @@ The recommendation engine distinguishes:
 - All charges have explicit payer, farmer net effect, and source
 - All sources have retrieval dates and URLs
 - Source hashes are deterministic for change detection
-- 816 tests pass (796 existing + 20 new Maharashtra economics tests)
+- 840 tests pass (816 existing + 24 new Maharashtra economics tests)
 - TypeScript compilation: clean
 - Production build: clean
+
+## Validation
+
+The `validate:maharashtra-economics` validation script verifies:
+- Every Maharashtra market has a coverage record
+- No unresolved seller charge has a numeric value
+- No Lasalgaon assumption is applied outside Lasalgaon without explicit evidence
+- No buyer-borne charge is deducted from farmer net
+- No statewide rule is incorrectly represented as a market-specific rule
+- No benchmark is represented as an exact market quote
+- Every source classification is consistent
+- No market is marked complete despite unresolved material seller charges

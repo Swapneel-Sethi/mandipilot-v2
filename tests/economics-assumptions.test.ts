@@ -112,7 +112,7 @@ test("keeps buyer-borne Maharashtra fees out of farmer deductions", () => {
 
   assert.equal(marketFee.costBearer, "buyer_trader");
   assert.equal(marketFee.farmerNetEffect, "no_deduction");
-  assert.equal(marketFee.value, 100);
+  assert.equal(marketFee.value, 75);
 
   assert.equal(supervision.costBearer, "buyer_trader");
   assert.equal(supervision.farmerNetEffect, "no_deduction");

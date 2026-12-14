@@ -69,8 +69,21 @@ export const EVIDENCE_KINDS = [
   "model_assumption",
 ] as const;
 
+export const ASSUMPTION_SCOPE_TYPES = [
+  "market_specific",
+  "commodity_specific",
+  "statewide_statutory",
+  "statewide_guidance",
+  "official_benchmark",
+  "model_assumption",
+  "unresolved",
+] as const;
+
+export type AssumptionScopeType = (typeof ASSUMPTION_SCOPE_TYPES)[number];
+
 const unitSchema = z.enum(ASSUMPTION_UNITS);
 const basisSchema = z.enum(ASSUMPTION_BASES);
+const scopeTypeSchema = z.enum(ASSUMPTION_SCOPE_TYPES);
 
 export const AssumptionRangeSchema = z
   .strictObject({
@@ -87,6 +100,7 @@ export const EconomicAssumptionSchema = z
   .strictObject({
     id: assumptionId,
     category: z.enum(ASSUMPTION_CATEGORIES),
+    scopeType: scopeTypeSchema,
     label: nonEmptyString,
     value: z.int().nonnegative(),
     unit: unitSchema,

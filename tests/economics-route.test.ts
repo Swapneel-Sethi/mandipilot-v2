@@ -155,8 +155,9 @@ test("golden demo derives cost lines and net rates from registry units", async (
   );
 
   const marketFee = getAssumption("market-fee-maharashtra-apmc");
+  // Lasalgaon override: 100 bps (from market-charges.json)
   const expectedMarketFee = roundDiv(
-    BigInt(gross) * BigInt(marketFee.value),
+    BigInt(gross) * BigInt(100),
     BigInt(10_000),
   );
   assert.equal(

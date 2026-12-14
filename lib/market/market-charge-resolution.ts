@@ -7,13 +7,18 @@ import {
   assumptionRegistry,
   getAssumption,
   type EconomicAssumption,
+  type AssumptionScopeType,
 } from "../economics/assumptions.ts";
+import marketEconomicsJson from "../../data/market-economics.json" with {
+  type: "json",
+};
 
 export const MARKET_CHARGE_RESOLUTION_VERSION = "1.0.0";
 
 export type ChargeSource =
   | "market_schedule"
   | "statewide_rule"
+  | "statewide_guidance"
   | "official_benchmark"
   | "model_assumption"
   | "unresolved";
@@ -21,10 +26,12 @@ export type ChargeSource =
 export interface ResolvedAssumption {
   assumption: EconomicAssumption;
   source: ChargeSource;
+  scope: AssumptionScopeType;
   sourceUrl?: string;
   sourceTitle?: string;
   appliesTo?: string;
   override?: import("./market-charges").MarketCharge;
+  unresolved?: boolean;
 }
 
 export interface RouteProvenance {
@@ -48,10 +55,51 @@ export interface ChargeResolutionResult {
   reason?: string;
   assumption?: EconomicAssumption;
   source?: ChargeSource;
+  scope?: AssumptionScopeType;
   sourceUrl?: string;
   sourceTitle?: string;
   appliesTo?: string;
   override?: import("./market-charges").MarketCharge;
+  unresolved?: boolean;
+}
+
+type MarketEconomicsRecord = {
+  marketId: string;
+  coverageStatus: string;
+  unresolvedChargeTypes: string[];
+};
+
+type MarketEconomicsData = {
+  markets: MarketEconomicsRecord[];
+};
+
+const marketEconomics = marketEconomicsJson as MarketEconomicsData;
+
+const marketEconomicsById = new Map(
+  marketEconomics.markets.map((r) => [r.marketId, r]),
+);
+
+/**
+ * Get the unresolved charge types for a market from the economics registry.
+ */
+function getUnresolvedChargeTypes(
+  marketId: string | undefined,
+): string[] {
+  if (marketId === undefined) return [];
+  const record = marketEconomicsById.get(marketId);
+  if (record === undefined) return [];
+  return record.unresolvedChargeTypes ?? [];
+}
+
+/**
+ * Check whether a charge type is unresolved for a given market.
+ */
+function isChargeUnresolved(
+  marketId: string | undefined,
+  assumptionId: string,
+): boolean {
+  const unresolved = getUnresolvedChargeTypes(marketId);
+  return unresolved.includes(assumptionId);
 }
 
 /**
@@ -59,21 +107,25 @@ export interface ChargeResolutionResult {
  *
  * Resolution priority:
  *   1. Market-specific override (from market-charges.json)
- *   2. Commodity-specific override (from market-charges.json)
- *   3. Global assumption registry (assumptions.json)
- *   4. Unresolved - no data available
+ *   2. Statewide statutory rule (from assumption registry with scopeType statewide_statutory)
+ *   3. Statewide guidance (from assumption registry with scopeType statewide_guidance)
+ *   4. Official benchmark (from assumption registry with scopeType official_benchmark)
+ *   5. Model assumption (from assumption registry with scopeType model_assumption)
+ *   6. Unresolved - no applicable data
  *
- * Returns the resolved assumption plus provenance information about where
- * each value came from.
+ * Market-specific assumptions (scopeType: market_specific) are NOT applied
+ * to markets other than their source market. If no market-specific override
+ * exists for the given market, the assumption is unresolved.
  */
 export function resolveAssumption(
   assumptionId: string,
   marketId?: string,
   commodityId?: string,
 ): ResolvedAssumption {
-  const overrides = marketCharges.charges;
+  const global = getAssumption(assumptionId);
+  const scope = global.scopeType;
 
-  // Step 1: Check for market-specific override with commodity match
+  // Step 1: Check for market-specific override (from market-charges.json)
   for (const schedule of marketCharges.charges) {
     if (schedule.marketId !== marketId) continue;
     if (
@@ -86,7 +138,6 @@ export function resolveAssumption(
 
     const override = schedule.charges.find((c) => c.assumptionId === assumptionId);
     if (override) {
-      const global = getAssumption(assumptionId);
       return {
         assumption: {
           ...global,
@@ -100,6 +151,7 @@ export function resolveAssumption(
           appliesTo: override.appliesTo,
         },
         source: "market_schedule",
+        scope,
         sourceUrl: override.sourceUrl,
         sourceTitle: override.sourceTitle,
         appliesTo: override.appliesTo,
@@ -108,49 +160,92 @@ export function resolveAssumption(
     }
   }
 
-  // Step 2: Check for commodity-only override (marketId undefined or null)
-  for (const schedule of marketCharges.charges) {
-    if (schedule.marketId !== undefined && schedule.marketId !== null) continue;
-    if (
-      schedule.commodityId !== null &&
-      schedule.commodityId !== undefined &&
-      schedule.commodityId !== commodityId
-    ) {
-      continue;
-    }
-
-    const override = schedule.charges.find((c) => c.assumptionId === assumptionId);
-    if (override) {
-      const global = getAssumption(assumptionId);
-      return {
-        assumption: {
-          ...global,
-          value: override.value,
-          unit: override.unit,
-          basis: override.basis ?? global.basis,
-          evidenceKind: override.evidenceKind,
-          sourceUrl: override.sourceUrl,
-          sourceTitle: override.sourceTitle,
-          sourceNote: override.appliesTo,
-          appliesTo: override.appliesTo,
-        },
-        source: "statewide_rule",
-        sourceUrl: override.sourceUrl,
-        sourceTitle: override.sourceTitle,
-        appliesTo: override.appliesTo,
-        override,
-      };
-    }
+  // Step 2: Statewide statutory rule - exact rate unresolved without market override
+  if (scope === "statewide_statutory") {
+    // The statutory framework applies (buyer pays, within range), but the
+    // exact rate is unknown without a market-specific override.
+    return {
+      assumption: global,
+      source: "unresolved",
+      scope,
+      sourceUrl: global.sourceUrl,
+      sourceTitle: global.sourceTitle,
+      appliesTo: global.appliesTo,
+      unresolved: true,
+    };
   }
 
-  // Step 3: Fall back to global assumption registry
-  const global = getAssumption(assumptionId);
+  // Step 3: Statewide guidance - published rate may be applied statewide
+  if (scope === "statewide_guidance") {
+    return {
+      assumption: global,
+      source: "statewide_guidance",
+      scope,
+      sourceUrl: global.sourceUrl,
+      sourceTitle: global.sourceTitle,
+      appliesTo: global.appliesTo,
+    };
+  }
+
+  // Step 4: Official benchmark
+  if (scope === "official_benchmark") {
+    return {
+      assumption: global,
+      source: "official_benchmark",
+      scope,
+      sourceUrl: global.sourceUrl,
+      sourceTitle: global.sourceTitle,
+      appliesTo: global.appliesTo,
+    };
+  }
+
+  // Step 5: Model assumption
+  if (scope === "model_assumption") {
+    return {
+      assumption: global,
+      source: "model_assumption",
+      scope,
+      sourceUrl: global.sourceUrl,
+      sourceTitle: global.sourceTitle,
+      appliesTo: global.appliesTo,
+    };
+  }
+
+  // Step 6: market_specific assumptions without a market override are unresolved
+  // Also check if this charge is explicitly marked unresolved for the market
+  if (isChargeUnresolved(marketId, assumptionId)) {
+    return {
+      assumption: global,
+      source: "unresolved",
+      scope,
+      sourceUrl: global.sourceUrl,
+      sourceTitle: global.sourceTitle,
+      appliesTo: global.appliesTo,
+      unresolved: true,
+    };
+  }
+
+  // Any remaining market_specific assumption without a market override is unresolved
+  if (scope === "market_specific") {
+    return {
+      assumption: global,
+      source: "unresolved",
+      scope,
+      sourceUrl: global.sourceUrl,
+      sourceTitle: global.sourceTitle,
+      appliesTo: global.appliesTo,
+      unresolved: true,
+    };
+  }
+
   return {
     assumption: global,
-    source: "official_benchmark",
+    source: "unresolved",
+    scope,
     sourceUrl: global.sourceUrl,
     sourceTitle: global.sourceTitle,
     appliesTo: global.appliesTo,
+    unresolved: true,
   };
 }
 

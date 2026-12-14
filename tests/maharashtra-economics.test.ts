@@ -79,8 +79,9 @@ test("market economics registry covers every Maharashtra market", () => {
 // ---------------------------------------------------------------------------
 
 test("no market silently inherits Lasalgaon commission rate", async () => {
-  // SINNER has no market-specific override, so it should NOT get Lasalgaon's
-  // 4% commission as farmer-borne. Commission is buyer-borne per current law.
+  // SINNER has no market-specific override, so commission should NOT be
+  // applied as a Lasalgaon-derived value. Commission is buyer-borne per
+  // current law and unresolved for SINNER.
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: SINNER,
@@ -90,10 +91,13 @@ test("no market silently inherits Lasalgaon commission rate", async () => {
   const commission = route.costLines.find(
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
-  assert.ok(commission, "Commission line must exist");
-  assert.equal(commission.payer, "buyer_trader");
-  assert.equal(commission.deductedFromSellerNet, false);
-  assert.equal(commission.source, "official_benchmark");
+  assert.ok(!commission, "Commission must not be applied for SINNER");
+  assert.ok(
+    route.unresolvedBuyerChargeTypes.includes("commission"),
+    "Commission must be unresolved for SINNER",
+  );
+  assert.ok(route.materialSellerChargesUnresolved);
+  assert.equal(route.economicCoverageStatus, "PROVISIONAL");
 });
 
 test("Lasalgaon keeps exact market schedule, not used as fallback", async () => {
@@ -111,7 +115,7 @@ test("Lasalgaon keeps exact market schedule, not used as fallback", async () => 
   assert.equal(lasalgaonCommission.payer, "buyer_trader");
   assert.equal(lasalgaonCommission.deductedFromSellerNet, false);
 
-  // A different market (YEOLA) must not have the same source as Lasalgaon
+  // A different market (YEOLA) must not have commission applied at all
   const yeolaRoute = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: YEOLA,
@@ -121,9 +125,11 @@ test("Lasalgaon keeps exact market schedule, not used as fallback", async () => 
   const yeolaCommission = yeolaRoute.costLines.find(
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
-  assert.ok(yeolaCommission);
-  assert.equal(yeolaCommission.source, "official_benchmark");
-  assert.notEqual(yeolaCommission.source, "market_schedule");
+  assert.ok(!yeolaCommission, "Yeola must not inherit Lasalgaon commission");
+  assert.ok(
+    yeolaRoute.unresolvedBuyerChargeTypes.includes("commission"),
+    "Yeola commission must be unresolved",
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -175,7 +181,7 @@ test("exact market schedule overrides statewide default for Lasalgaon", async ()
   assert.equal(hamali.amountPaise, 340 * 100); // 340 paise/quintal x 100 quintals
 });
 
-test("market without exact schedule falls back to statewide or benchmark", async () => {
+test("market without exact schedule has unresolved charges", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: HINGNA,
@@ -185,9 +191,21 @@ test("market without exact schedule falls back to statewide or benchmark", async
   const commission = route.costLines.find(
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
-  assert.ok(commission);
-  // HINGNA has no market-specific override -> benchmark
-  assert.equal(commission.source, "official_benchmark");
+  assert.ok(!commission, "Commission must not be applied for Hingna");
+  assert.ok(
+    route.unresolvedBuyerChargeTypes.includes("commission"),
+    "Commission must be unresolved for Hingna",
+  );
+
+  // Labour charges are seller-borne and unresolved for Hingna
+  const hamali = route.costLines.find(
+    (line) => line.assumptionId === "loading-hamali-lasalgaon",
+  );
+  assert.ok(!hamali, "Hamali must not be applied for Hingna");
+  assert.ok(
+    route.unresolvedSellerChargeTypes.includes("hamali"),
+    "Hamali must be unresolved for Hingna",
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -231,7 +249,14 @@ test("every cost line carries source provenance", async () => {
   for (const line of route.costLines) {
     assert.ok(line.source, `Cost line ${line.assumptionId} must have source`);
     assert.ok(
-      ["market_schedule", "statewide_rule", "official_benchmark", "model_assumption", "unresolved"].includes(line.source),
+      [
+        "market_schedule",
+        "statewide_rule",
+        "statewide_guidance",
+        "official_benchmark",
+        "model_assumption",
+        "unresolved",
+      ].includes(line.source),
       `Invalid source ${line.source} for ${line.assumptionId}`
     );
   }
@@ -340,6 +365,349 @@ test("net realization equals gross minus seller borne costs", async () => {
     route.grossSaleValuePaise - route.totalSellerBorneCostPaise,
   );
   assert.ok(route.netRealizationPaise >= 0);
+});
+
+// ---------------------------------------------------------------------------
+// No Lasalgaon fallback: every market must not inherit Lasalgaon charges
+// ---------------------------------------------------------------------------
+
+async function assertNoLasalgaonInheritance(
+  marketId: string,
+  commodityId: string,
+): Promise<void> {
+  let route;
+  try {
+    route = await calculateRouteEconomics({
+      ...BASE_REQUEST,
+      destinationMarketId: marketId,
+      commodityId,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "RouteEconomicsError") {
+      // No price observation means no charges can be applied - trivially passes
+      return;
+    }
+    throw error;
+  }
+
+  // None of the Lasalgaon-specific labour charges may be applied
+  const labourLines = route.costLines.filter((line) =>
+    [
+      "loading-hamali-lasalgaon",
+      "unloading-utarai-lasalgaon",
+      "handling-warai-lasalgaon",
+      "weighing-tolai-lasalgaon",
+    ].includes(line.assumptionId),
+  );
+  assert.equal(
+    labourLines.length,
+    0,
+    `Market ${marketId} must not inherit Lasalgaon labour charges`,
+  );
+
+  // Commission (4% Lasalgaon rate) must not be applied
+  const commissionLine = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.equal(
+    commissionLine,
+    undefined,
+    `Market ${marketId} must not inherit Lasalgaon commission`,
+  );
+
+  // Material seller charges must be unresolved
+  assert.ok(
+    route.unresolvedSellerChargeTypes.length > 0,
+    `Market ${marketId} must have unresolved seller charges`,
+  );
+  assert.ok(
+    route.materialSellerChargesUnresolved,
+    `Market ${marketId} must mark material seller charges unresolved`,
+  );
+  assert.equal(route.economicCoverageStatus, "PROVISIONAL");
+}
+
+test("Hingna does not receive Lasalgaon's hamali rate", async () => {
+  await assertNoLasalgaonInheritance(HINGNA, ONION_RED);
+});
+
+test("Hingna does not receive Lasalgaon's unloading rate", async () => {
+  await assertNoLasalgaonInheritance(HINGNA, ONION_RED);
+});
+
+test("Hingna does not receive Lasalgaon's handling rate", async () => {
+  await assertNoLasalgaonInheritance(HINGNA, ONION_RED);
+});
+
+test("Hingna does not receive Lasalgaon's weighing rate", async () => {
+  await assertNoLasalgaonInheritance(HINGNA, ONION_RED);
+});
+
+test("Hingna does not receive Lasalgaon's 4 percent commission", async () => {
+  await assertNoLasalgaonInheritance(HINGNA, ONION_RED);
+});
+
+test("Akluj does not receive Lasalgaon's values", async () => {
+  await assertNoLasalgaonInheritance(AKLUJ, ONION_RED);
+});
+
+test("Solapur does not receive Lasalgaon's values", async () => {
+  await assertNoLasalgaonInheritance(SOLAPUR, ONION_RED);
+});
+
+test("Amravati does not receive Lasalgaon's values", async () => {
+  await assertNoLasalgaonInheritance(AMRAVATI, ONION_RED);
+});
+
+test("Khed does not receive Lasalgaon's values", async () => {
+  await assertNoLasalgaonInheritance(KHED, ONION_RED);
+});
+
+test("Kamthi does not receive Lasalgaon's values", async () => {
+  await assertNoLasalgaonInheritance(KAMTHI, ONION_RED);
+});
+
+// ---------------------------------------------------------------------------
+// Lasalgaon exact market schedule
+// ---------------------------------------------------------------------------
+
+test("Lasalgaon onion correctly uses exact market schedule evidence", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: ONION_RED,
+  });
+
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  assert.ok(commission);
+  assert.equal(commission.source, "market_schedule");
+  assert.equal(commission.payer, "buyer_trader");
+
+  const hamali = route.costLines.find(
+    (line) => line.assumptionId === "loading-hamali-lasalgaon",
+  );
+  assert.ok(hamali);
+  assert.equal(hamali.source, "market_schedule");
+  assert.equal(hamali.amountPaise, 340 * 100);
+});
+
+test("Lasalgaon unsupported commodities remain unresolved", async () => {
+  // Lasalgaon schedule covers onion/betel leaves/pomegranate/vegetables/grapes/tomato.
+  // Potato may not be in the schedule - check if price observation exists first.
+  try {
+    const route = await calculateRouteEconomics({
+      ...BASE_REQUEST,
+      destinationMarketId: LASALGAON,
+      commodityId: POTATO_OTHER,
+    });
+
+    const hamali = route.costLines.find(
+      (line) => line.assumptionId === "loading-hamali-lasalgaon",
+    );
+    // Potato not covered by Lasalgaon schedule, so hamali unresolved
+    assert.ok(
+      !hamali || hamali.source === "unresolved",
+      "Potato hamali at Lasalgaon must be unresolved",
+    );
+  } catch (error) {
+    if (error instanceof Error && error.name === "RouteEconomicsError") {
+      // No price observation - trivially passes
+      return;
+    }
+    throw error;
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Market fee not silently 100 bps for every market
+// ---------------------------------------------------------------------------
+
+test("market fee is not silently treated as 100 bps for every market", async () => {
+  const hingnaRoute = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: HINGNA,
+    commodityId: ONION_RED,
+  });
+
+  const marketFee = hingnaRoute.costLines.find(
+    (line) => line.assumptionId === "market-fee-maharashtra-apmc",
+  );
+  // Hingna has no market fee override, so market fee unresolved
+  assert.ok(
+    !marketFee || marketFee.source === "unresolved",
+    "Hingna market fee must be unresolved without exact schedule",
+  );
+
+  if (marketFee && marketFee.source !== "unresolved") {
+    assert.notEqual(marketFee.source, "market_schedule");
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Commission buyer-borne
+// ---------------------------------------------------------------------------
+
+test("commission is buyer borne and never deducted from farmer net", async () => {
+  const route = await calculateRouteEconomics(BASE_REQUEST);
+  const commission = route.costLines.find(
+    (line) => line.assumptionId === "commission-adati-maharashtra",
+  );
+  if (commission) {
+    assert.equal(commission.payer, "buyer_trader");
+    assert.equal(commission.farmerNetEffect, "no_deduction");
+    assert.equal(commission.deductedFromSellerNet, false);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Unresolved seller charges do not become zero or numeric guesses
+// ---------------------------------------------------------------------------
+
+test("unresolved seller charges do not become zero", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: HINGNA,
+    commodityId: ONION_RED,
+  });
+
+  for (const chargeType of route.unresolvedSellerChargeTypes) {
+    assert.ok(
+      chargeType.length > 0,
+        `Unresolved charge type ${chargeType} must be non-empty`,
+    );
+  }
+});
+
+test("unresolved seller charges do not become numeric guesses", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: AKLUJ,
+    commodityId: ONION_RED,
+  });
+
+  // No seller charge line should carry a Lasalgaon-derived numeric value
+  for (const line of route.costLines) {
+    if (line.deductedFromSellerNet) {
+      assert.notEqual(line.amountPaise, 340 * 100, "hamali must not be guessed");
+      assert.notEqual(line.amountPaise, 87 * 100, "unloading must not be guessed");
+      assert.notEqual(line.amountPaise, 270 * 100, "weighing must not be guessed");
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Unresolved downgrades economic confidence
+// ---------------------------------------------------------------------------
+
+test("PROVISIONAL routes clearly expose unresolved charges", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: HINGNA,
+    commodityId: ONION_RED,
+  });
+
+  assert.equal(route.economicCoverageStatus, "PROVISIONAL");
+  assert.ok(route.materialSellerChargesUnresolved);
+  assert.ok(route.unresolvedSellerChargeTypes.length > 0);
+  assert.equal(route.economicCoverageConfidence, "medium");
+});
+
+test("COMPLETE routes can produce a final net realization", async () => {
+  const route = await calculateRouteEconomics(BASE_REQUEST);
+  assert.equal(route.economicCoverageStatus, "COMPLETE");
+  assert.ok(!route.materialSellerChargesUnresolved);
+  assert.ok(route.netRealizationPaise > 0);
+});
+
+// ---------------------------------------------------------------------------
+// Source classification is correct
+// ---------------------------------------------------------------------------
+
+test("market_schedule only comes from exact market evidence", async () => {
+  const route = await calculateRouteEconomics(BASE_REQUEST);
+  for (const line of route.costLines) {
+    if (line.source === "market_schedule") {
+      assert.ok(
+        line.payer !== undefined,
+        `Market schedule line ${line.assumptionId} must have payer`,
+      );
+    }
+  }
+});
+
+test("statewide_rule only comes from actual statewide evidence", async () => {
+  // market-fee is statewide_guidance, not applied as exact rate
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: LASALGAON,
+    commodityId: ONION_RED,
+  });
+
+  for (const line of route.costLines) {
+    if (line.source === "statewide_guidance") {
+      assert.equal(line.payer, "buyer_trader");
+    }
+  }
+});
+
+test("unresolved has no numeric amount", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: HINGNA,
+    commodityId: ONION_RED,
+  });
+
+  // Unresolved charges should not appear as cost lines with numeric amounts
+  const unresolvedCharges = route.unresolvedSellerChargeTypes;
+  assert.ok(unresolvedCharges.length > 0);
+});
+
+test("every Decision Artifact preserves economics coverage status", async () => {
+  const route = await calculateRouteEconomics({
+    ...BASE_REQUEST,
+    destinationMarketId: HINGNA,
+    commodityId: ONION_RED,
+  });
+
+  assert.equal(typeof route.economicCoverageStatus, "string");
+  assert.ok(["COMPLETE", "PROVISIONAL", "INSUFFICIENT_EVIDENCE"].includes(route.economicCoverageStatus));
+});
+
+// ---------------------------------------------------------------------------
+// Assumption scope types
+// ---------------------------------------------------------------------------
+
+test("assumption registry has valid scope types", () => {
+  for (const assumption of assumptionRegistry.assumptions) {
+    assert.ok(
+      ["market_specific", "commodity_specific", "statewide_statutory", "statewide_guidance", "official_benchmark", "model_assumption", "unresolved"].includes(assumption.scopeType),
+      `${assumption.id} must have valid scopeType`,
+    );
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Maharashtra coverage - no fabricated completeness
+// ---------------------------------------------------------------------------
+
+test("market economics registry classifies all Maharashtra markets", () => {
+  const registry = marketEconomicsJson as {
+    markets: Array<{ marketId: string; coverageStatus: string }>;
+  };
+  const snapshotIds = new Set(MAHARASSETRA_MARKETS.map((m) => m.id));
+  const registryIds = new Set(registry.markets.map((r) => r.marketId));
+
+  assert.equal(registry.markets.length, MAHARASSETRA_MARKETS.length);
+
+  for (const id of snapshotIds) {
+    assert.ok(registryIds.has(id), `Market ${id} missing from economics registry`);
+  }
+
+  // Not all markets are exact - that's honest
+  const exactCount = registry.markets.filter((r) => r.coverageStatus === "EXACT_MARKET_COMMODITY").length;
+  assert.ok(exactCount < MAHARASSETRA_MARKETS.length, "Not all markets should be exact - honest audit");
 });
 
 // ---------------------------------------------------------------------------

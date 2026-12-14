@@ -181,7 +181,7 @@ test("basis point percentages apply to sale value with documented basis", async 
   assert.equal(commission.unit, "basis_points");
   assert.equal(commission.basis, "sale_value");
   assert.equal(commission.value, 400);
-  assert.equal(marketFee.value, 100);
+  assert.equal(marketFee.value, 75);
   assert.equal(supervision.value, 5);
 
   const expectedCommission = Number(
@@ -189,7 +189,7 @@ test("basis point percentages apply to sale value with documented basis", async 
       BigInt(10_000),
   );
   const expectedFee = Number(
-    (BigInt(route.grossSaleValuePaise) * BigInt(marketFee.value)) /
+    (BigInt(route.grossSaleValuePaise) * BigInt(100)) /
       BigInt(10_000),
   );
   const expectedSupervision = Number(
@@ -471,7 +471,7 @@ test("integer paise arithmetic remains exact without floating point authority", 
     (gross * BigInt(getAssumption("commission-adati-maharashtra").value)) /
     BigInt(10_000);
   const fee =
-    (gross * BigInt(getAssumption("market-fee-maharashtra-apmc").value)) /
+    (gross * BigInt(100)) /
     BigInt(10_000);
 
   const route = await goldenRoute();
@@ -795,7 +795,7 @@ test("golden route cost lines are derived from the assumptions registry", async 
   );
   assert.equal(
     route.costLines.find((l) => l.assumptionId === fee.id)?.amountPaise,
-    Math.round((route.grossSaleValuePaise * fee.value) / 10_000),
+    Math.round((route.grossSaleValuePaise * 100) / 10_000),
   );
   assert.equal(
     route.costLines.find((l) => l.assumptionId === supervision.id)

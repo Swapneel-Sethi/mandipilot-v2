@@ -5,6 +5,9 @@ import marketLocationsJson from "../../data/market-locations.json" with {
 import marketSnapshotJson from "../../data/market-snapshot.json" with {
   type: "json",
 };
+import marketEconomicsJson from "../../data/market-economics.json" with {
+  type: "json",
+};
 import type {
   Commodity,
   Market,
@@ -25,9 +28,9 @@ import {
   getAssumption,
 } from "./assumptions.ts";
 import {
-  getMarketChargeOverrides,
-  type MarketCharge,
-} from "../market/market-charges.ts";
+  resolveAssumption,
+  type ResolvedAssumption,
+} from "../market/market-charge-resolution.ts";
 import {
   HAVERSINE_EARTH_RADIUS_METRES,
   haversineMetres,
@@ -192,6 +195,7 @@ export type ParsedRouteRequest = z.infer<typeof RouteRequestSchema>;
 
 export const RouteCostLineSchema = z.strictObject({
   assumptionId: z.string().min(1),
+  chargeType: z.string().min(1),
   label: nonEmptyString,
   category: z.enum([
     "freight",
@@ -216,6 +220,7 @@ export const RouteCostLineSchema = z.strictObject({
   source: z.enum([
     "market_schedule",
     "statewide_rule",
+    "statewide_guidance",
     "official_benchmark",
     "model_assumption",
     "unresolved",
@@ -331,6 +336,16 @@ export const RouteResultSchema = z.strictObject({
     ),
   }),
   warnings: z.array(nonEmptyString),
+  economicCoverageStatus: z.enum([
+    "COMPLETE",
+    "PROVISIONAL",
+    "INSUFFICIENT_EVIDENCE",
+    "NO_DEFENSIBLE_WINNER",
+  ]),
+  unresolvedSellerChargeTypes: z.array(z.string()),
+  unresolvedBuyerChargeTypes: z.array(z.string()),
+  materialSellerChargesUnresolved: z.boolean(),
+  economicCoverageConfidence: z.enum(["high", "medium", "low"]),
 });
 
 export type RouteCostLine = z.infer<typeof RouteCostLineSchema>;
@@ -613,7 +628,14 @@ function toCostLine(
   assumption: EconomicAssumption,
   amountPaise: number,
   basis: string,
-  source: "market_schedule" | "official_benchmark",
+  source:
+    | "market_schedule"
+    | "statewide_rule"
+    | "statewide_guidance"
+    | "official_benchmark"
+    | "model_assumption"
+    | "unresolved",
+  chargeType: string,
 ): RouteCostLine {
   const deductedFromSellerNet =
     assumption.costBearer === "farmer_seller" &&
@@ -630,6 +652,7 @@ function toCostLine(
 
   return {
     assumptionId: assumption.id,
+    chargeType,
     label: assumption.label,
     category: assumption.category,
     evidenceKind: assumption.evidenceKind,
@@ -719,34 +742,6 @@ export async function calculateRouteEconomics(
   const requestedKg = request.quantityKg;
   const grossSaleValuePaise = mulDivRound(pricePaise, requestedKg, 100);
 
-  const marketChargeOverrides = getMarketChargeOverrides(
-    request.destinationMarketId,
-    request.commodityId,
-  );
-
-  function getMarketAssumption(assumptionId: string): EconomicAssumption {
-    const override = marketChargeOverrides.get(assumptionId);
-    if (override !== undefined) {
-      const global = getAssumption(assumptionId);
-      return {
-        ...global,
-        value: override.value,
-        unit: override.unit,
-        basis: override.basis ?? global.basis,
-        evidenceKind: override.evidenceKind,
-        sourceUrl: override.sourceUrl,
-        sourceTitle: override.sourceTitle,
-        sourceNote: override.appliesTo,
-        appliesTo: override.appliesTo,
-      };
-    }
-    return getAssumption(assumptionId);
-  }
-
-  function getAssumptionSource(assumptionId: string): "market_schedule" | "official_benchmark" {
-    return marketChargeOverrides.has(assumptionId) ? "market_schedule" : "official_benchmark";
-  }
-
   const costLines: RouteCostLine[] = [];
   const usedAssumptions: Array<{
     id: string;
@@ -754,84 +749,179 @@ export async function calculateRouteEconomics(
     appliesTo: string;
   }> = [];
   const warnings: string[] = [];
+  const unresolvedSellerChargeTypes: string[] = [];
+  const unresolvedBuyerChargeTypes: string[] = [];
 
-  const pushLine = (
-    assumptionInfo: { assumption: EconomicAssumption; source: "market_schedule" | "official_benchmark" },
-    amountPaise: number,
-    basis: string,
-  ): void => {
-    costLines.push(toCostLine(assumptionInfo.assumption, amountPaise, basis, assumptionInfo.source));
-    const assumption = assumptionInfo.assumption;
-    if (!usedAssumptions.some((entry) => entry.id === assumption.id)) {
-      usedAssumptions.push({
-        id: assumption.id,
-        version: assumption.version,
-        // Scope of the shared assumption, so a consumer can tell a
-        // destination-specific market schedule from a statewide or
-        // benchmark model assumption without inspecting the id string.
-        appliesTo: assumption.appliesTo,
-      });
-    }
+  const chargeTypeForAssumption: Record<string, string> = {
+    "road-freight-national-benchmark": "freight",
+    "commission-adati-maharashtra": "commission",
+    "market-fee-maharashtra-apmc": "market_fee",
+    "supervision-cost-maharashtra-apmc": "supervision_fee",
+    "loading-hamali-lasalgaon": "hamali",
+    "unloading-utarai-lasalgaon": "unloading",
+    "handling-warai-lasalgaon": "handling",
+    "weighing-tolai-lasalgaon": "weighing",
+    "storage-cost-configurable": "storage",
+    "storage-shrinkage-rice-cag": "shrinkage",
+    "storage-shrinkage-wheat-cag": "shrinkage",
+    "post-harvest-loss-perishables": "post_harvest_loss",
   };
 
-  const freight = getMarketAssumption("road-freight-national-benchmark");
-  const freightSource = getAssumptionSource("road-freight-national-benchmark");
-  if (assumptionApplies(freight, destinationMarket.state)) {
-    const freightValue =
-      request.freightPaisePerTonneKmOverride ?? freight.value;
-    const amount = mulDivRound(
-      requestedKg * routing.distanceMetres,
-      freightValue,
-      KG_PER_TONNE * METRES_PER_KILOMETRE,
+  const pushUnresolvedSellerCharge = (
+    resolved: ResolvedAssumption,
+  ): void => {
+    const chargeType =
+      chargeTypeForAssumption[resolved.assumption.id] ?? resolved.assumption.id;
+    unresolvedSellerChargeTypes.push(chargeType);
+    warnings.push(
+      `Unresolved seller charge: ${chargeType} at ${resolved.assumption.appliesTo ?? resolved.assumption.id}. No exact official market schedule located.`,
     );
-    const distanceSourceLabel =
-      routing.source === ROUTE_SOURCE_ROAD_NETWORK
-        ? "road-network distance"
-        : "great-circle fallback distance (not road)";
-    pushLine(
-      { assumption: freight, source: freightSource },
-      amount,
-      `${freightValue} paise/tonne-km x (${requestedKg} kg / ${KG_PER_TONNE} kg per tonne) x (${routing.distanceMetres} m / ${METRES_PER_KILOMETRE} m per km); ${distanceSourceLabel}.${request.freightPaisePerTonneKmOverride === undefined ? "" : " Scenario freight override applied; registry value is not used for this line."}`,
-    );
-  }
+  };
 
-  const commission = getMarketAssumption("commission-adati-maharashtra");
-  const commissionSource = getAssumptionSource("commission-adati-maharashtra");
-  if (assumptionApplies(commission, destinationMarket.state)) {
-    const amount = mulDivRound(
-      grossSaleValuePaise,
-      commission.value,
-      10_000,
-    );
-    pushLine(
-      { assumption: commission, source: commissionSource },
-      amount,
-      `${commission.value} bps x gross sale value ${grossSaleValuePaise} paise.`,
-    );
-  }
+  const pushUnresolvedBuyerCharge = (
+    resolved: ResolvedAssumption,
+  ): void => {
+    const chargeType =
+      chargeTypeForAssumption[resolved.assumption.id] ?? resolved.assumption.id;
+    unresolvedBuyerChargeTypes.push(chargeType);
+  };
 
-  const marketFee = getMarketAssumption("market-fee-maharashtra-apmc");
-  const marketFeeSource = getAssumptionSource("market-fee-maharashtra-apmc");
-  if (assumptionApplies(marketFee, destinationMarket.state)) {
-    const amount = mulDivRound(grossSaleValuePaise, marketFee.value, 10_000);
-    pushLine(
-      { assumption: marketFee, source: marketFeeSource },
-      amount,
-      `${marketFee.value} bps x gross sale value ${grossSaleValuePaise} paise; buyer-borne by statute, not deducted from seller net.`,
-    );
-  }
-
-  const supervision = getMarketAssumption(
-    "supervision-cost-maharashtra-apmc",
+  const freight = resolveAssumption(
+    "road-freight-national-benchmark",
+    request.destinationMarketId,
+    request.commodityId,
   );
-  const supervisionSource = getAssumptionSource("supervision-cost-maharashtra-apmc");
-  if (assumptionApplies(supervision, destinationMarket.state)) {
-    const amount = mulDivRound(grossSaleValuePaise, supervision.value, 10_000);
-    pushLine(
-      { assumption: supervision, source: supervisionSource },
-      amount,
-      `${supervision.value} bps x gross sale value ${grossSaleValuePaise} paise; buyer-borne statutory ceiling, not deducted from seller net.`,
-    );
+  if (assumptionApplies(freight.assumption, destinationMarket.state)) {
+    if (freight.unresolved) {
+      pushUnresolvedSellerCharge(freight);
+    } else {
+      const freightValue =
+        request.freightPaisePerTonneKmOverride ?? freight.assumption.value;
+      const amount = mulDivRound(
+        requestedKg * routing.distanceMetres,
+        freightValue,
+        KG_PER_TONNE * METRES_PER_KILOMETRE,
+      );
+      const distanceSourceLabel =
+        routing.source === ROUTE_SOURCE_ROAD_NETWORK
+          ? "road-network distance"
+          : "great-circle fallback distance (not road)";
+      costLines.push(
+        toCostLine(
+          freight.assumption,
+          amount,
+          `${freightValue} paise/tonne-km x (${requestedKg} kg / ${KG_PER_TONNE} kg per tonne) x (${routing.distanceMetres} m / ${METRES_PER_KILOMETRE} m per km); ${distanceSourceLabel}.${request.freightPaisePerTonneKmOverride === undefined ? "" : " Scenario freight override applied; registry value is not used for this line."}`,
+          freight.source,
+          "freight",
+        ),
+      );
+      if (!usedAssumptions.some((entry) => entry.id === freight.assumption.id)) {
+        usedAssumptions.push({
+          id: freight.assumption.id,
+          version: freight.assumption.version,
+          appliesTo: freight.assumption.appliesTo,
+        });
+      }
+    }
+  }
+
+  const commission = resolveAssumption(
+    "commission-adati-maharashtra",
+    request.destinationMarketId,
+    request.commodityId,
+  );
+  if (assumptionApplies(commission.assumption, destinationMarket.state)) {
+    if (commission.unresolved) {
+      pushUnresolvedBuyerCharge(commission);
+    } else {
+      const amount = mulDivRound(
+        grossSaleValuePaise,
+        commission.assumption.value,
+        10_000,
+      );
+      costLines.push(
+        toCostLine(
+          commission.assumption,
+          amount,
+          `${commission.assumption.value} bps x gross sale value ${grossSaleValuePaise} paise.`,
+          commission.source,
+          "commission",
+        ),
+      );
+      if (!usedAssumptions.some((entry) => entry.id === commission.assumption.id)) {
+        usedAssumptions.push({
+          id: commission.assumption.id,
+          version: commission.assumption.version,
+          appliesTo: commission.assumption.appliesTo,
+        });
+      }
+    }
+  }
+
+  const marketFee = resolveAssumption(
+    "market-fee-maharashtra-apmc",
+    request.destinationMarketId,
+    request.commodityId,
+  );
+  if (assumptionApplies(marketFee.assumption, destinationMarket.state)) {
+    if (marketFee.unresolved) {
+      pushUnresolvedBuyerCharge(marketFee);
+    } else {
+      const amount = mulDivRound(
+        grossSaleValuePaise,
+        marketFee.assumption.value,
+        10_000,
+      );
+      costLines.push(
+        toCostLine(
+          marketFee.assumption,
+          amount,
+          `${marketFee.assumption.value} bps x gross sale value ${grossSaleValuePaise} paise; buyer-borne by statute, not deducted from seller net.`,
+          marketFee.source,
+          "market_fee",
+        ),
+      );
+      if (!usedAssumptions.some((entry) => entry.id === marketFee.assumption.id)) {
+        usedAssumptions.push({
+          id: marketFee.assumption.id,
+          version: marketFee.assumption.version,
+          appliesTo: marketFee.assumption.appliesTo,
+        });
+      }
+    }
+  }
+
+  const supervision = resolveAssumption(
+    "supervision-cost-maharashtra-apmc",
+    request.destinationMarketId,
+    request.commodityId,
+  );
+  if (assumptionApplies(supervision.assumption, destinationMarket.state)) {
+    if (supervision.unresolved) {
+      pushUnresolvedBuyerCharge(supervision);
+    } else {
+      const amount = mulDivRound(
+        grossSaleValuePaise,
+        supervision.assumption.value,
+        10_000,
+      );
+      costLines.push(
+        toCostLine(
+          supervision.assumption,
+          amount,
+          `${supervision.assumption.value} bps x gross sale value ${grossSaleValuePaise} paise; buyer-borne statutory guidance, not deducted from seller net.`,
+          supervision.source,
+          "supervision_fee",
+        ),
+      );
+      if (!usedAssumptions.some((entry) => entry.id === supervision.assumption.id)) {
+        usedAssumptions.push({
+          id: supervision.assumption.id,
+          version: supervision.assumption.version,
+          appliesTo: supervision.assumption.appliesTo,
+        });
+      }
+    }
   }
 
   const sellerLabourAssumptionIds = [
@@ -842,35 +932,64 @@ export async function calculateRouteEconomics(
   ] as const;
 
   for (const assumptionId of sellerLabourAssumptionIds) {
-    const assumption = getMarketAssumption(assumptionId);
-    const source = getAssumptionSource(assumptionId);
-    if (!assumptionApplies(assumption, destinationMarket.state)) {
+    const resolved = resolveAssumption(
+      assumptionId,
+      request.destinationMarketId,
+      request.commodityId,
+    );
+    if (!assumptionApplies(resolved.assumption, destinationMarket.state)) {
       continue;
     }
-    const amount = mulDivRound(requestedKg, assumption.value, KG_PER_QUINTAL);
-    pushLine(
-      { assumption, source },
-      amount,
-      `${assumption.value} paise/quintal x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal.`,
+    if (resolved.unresolved) {
+      pushUnresolvedSellerCharge(resolved);
+      continue;
+    }
+    const amount = mulDivRound(
+      requestedKg,
+      resolved.assumption.value,
+      KG_PER_QUINTAL,
     );
+    costLines.push(
+      toCostLine(
+        resolved.assumption,
+        amount,
+        `${resolved.assumption.value} paise/quintal x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal.`,
+        resolved.source,
+        chargeTypeForAssumption[assumptionId] ?? assumptionId,
+      ),
+    );
+    if (!usedAssumptions.some((entry) => entry.id === resolved.assumption.id)) {
+      usedAssumptions.push({
+        id: resolved.assumption.id,
+        version: resolved.assumption.version,
+        appliesTo: resolved.assumption.appliesTo,
+      });
+    }
   }
 
   if (request.storageDays !== undefined && request.storageDays > 0) {
-    const storage = getMarketAssumption("storage-cost-configurable");
-    const storageSource = getAssumptionSource("storage-cost-configurable");
+    const storage = resolveAssumption(
+      "storage-cost-configurable",
+      request.destinationMarketId,
+      request.commodityId,
+    );
     const months = Math.ceil(request.storageDays / 30);
     const amount = mulDivRound(
       requestedKg * months,
-      storage.value,
+      storage.assumption.value,
       KG_PER_QUINTAL,
     );
-    pushLine(
-      { assumption: storage, source: storageSource },
-      amount,
-      `${storage.value} paise/quintal/month x ${months} month(s) x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal; months are ceil(storageDays / 30).`,
+    costLines.push(
+      toCostLine(
+        storage.assumption,
+        amount,
+        `${storage.assumption.value} paise/quintal/month x ${months} month(s) x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal; months are ceil(storageDays / 30).`,
+        storage.source,
+        "storage",
+      ),
     );
 
-    if (storage.value === 0) {
+    if (storage.assumption.value === 0) {
       warnings.push(
         "Storage cost used the registry's zero sentinel; no storage charge was applied. Override the assumption only with a dated, market-specific quote.",
       );
@@ -908,11 +1027,14 @@ export async function calculateRouteEconomics(
       );
     }
 
-    const shrinkageAssumption = getMarketAssumption(shrinkageAssumptionId);
-    const shrinkageSource = getAssumptionSource(shrinkageAssumptionId);
+    const shrinkage = resolveAssumption(
+      shrinkageAssumptionId,
+      request.destinationMarketId,
+      request.commodityId,
+    );
     shrinkageKg = mulDivRound(
       requestedKg,
-      shrinkageAssumption.value * request.storageDays,
+      shrinkage.assumption.value * request.storageDays,
       10_000 * 365,
     );
 
@@ -923,13 +1045,17 @@ export async function calculateRouteEconomics(
     );
 
     const amount = mulDivRound(pricePaise, shrinkageKg, 100);
-    pushLine(
-      { assumption: shrinkageAssumption, source: shrinkageSource },
-      amount,
-      `${shrinkageAssumption.value} bps/year x ${request.storageDays} day(s) x ${requestedKg} kg / (10,000 x 365); valued at ${pricePaise} paise/quintal.`,
+    costLines.push(
+      toCostLine(
+        shrinkage.assumption,
+        amount,
+        `${shrinkage.assumption.value} bps/year x ${request.storageDays} day(s) x ${requestedKg} kg / (10,000 x 365); valued at ${pricePaise} paise/quintal.`,
+        shrinkage.source,
+        chargeTypeForAssumption[shrinkageAssumptionId] ?? shrinkageAssumptionId,
+      ),
     );
 
-    if (shrinkageAssumption.value === 0) {
+    if (shrinkage.assumption.value === 0) {
       warnings.push(
         "The selected storage-shrinkage assumption is zero; the quantity-loss line is zero.",
       );
@@ -1148,6 +1274,16 @@ export async function calculateRouteEconomics(
       used: usedAssumptions,
     },
     warnings,
+    economicCoverageStatus:
+      unresolvedSellerChargeTypes.length > 0
+        ? "PROVISIONAL"
+        : "COMPLETE",
+    unresolvedSellerChargeTypes,
+    unresolvedBuyerChargeTypes,
+    materialSellerChargesUnresolved:
+      unresolvedSellerChargeTypes.length > 0,
+    economicCoverageConfidence:
+      unresolvedSellerChargeTypes.length > 0 ? "medium" : "high",
   };
 
   const parsed = RouteResultSchema.parse(result);

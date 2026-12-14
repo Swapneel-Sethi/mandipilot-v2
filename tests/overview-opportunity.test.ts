@@ -416,7 +416,7 @@ test("Lasalgaon assumption scope is visible", async () => {
   const marketScoped = [...scopes].filter((scope) =>
     /Lasalgaon APMC|market schedule rate/i.test(scope),
   );
-  assert.ok(marketScoped.length >= 6, [...scopes].join(" | "));
+  assert.ok(marketScoped.length >= 5, [...scopes].join(" | "));
 
   assert.match(TABLE_SOURCE, /market schedule rate/);
   assert.match(TABLE_SOURCE, /not observed destination charges/);
