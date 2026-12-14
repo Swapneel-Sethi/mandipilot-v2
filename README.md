@@ -208,7 +208,7 @@ Supervision wording is explicit:
 
 The 5 bps value is the applied model rate supported by the Maharashtra Directorate of Agricultural Marketing guidance. The 10 bps value is the statutory ceiling under Maharashtra APMC Act 1963 s.34A(2), as amended by Maharashtra Act 27 of 2022. The model rate is not described as the statutory ceiling.
 
-Several commercial charges use the Lasalgaon APMC market schedule and are reused as model assumptions where destination-specific commercial cost data is unavailable. This does not mean other destinations actually charge the same rates. It also does not mean the market snapshot contains destination-specific commercial cost schedules.
+Lasalgaon APMC market schedule values are applied only where the official schedule explicitly establishes commodity applicability. These market-specific values are NOT reused as general Maharashtra rates for other destinations. The market snapshot does not contain destination-specific commercial cost schedules.
 
 ## Geography
 
@@ -277,7 +277,7 @@ Current limitations are:
 - Route coordinate coverage is much smaller than price-market coverage: 173 resolved coordinates versus 1,851 snapshot markets.
 - Haversine distance is not road distance.
 - Some commercial cost assumptions are model or benchmark rates.
-- Lasalgaon schedule rates are reused where destination-specific commercial cost data is unavailable.
+- Lasalgaon schedule rates are market-specific and commodity-specific; they are NOT reused for other markets.
 - The supervision model rate is 5 bps and the statutory ceiling is 10 bps.
 - Storage cost can remain unquantified because the storage registry uses the existing zero sentinel.
 - MandiPilot does not forecast prices.

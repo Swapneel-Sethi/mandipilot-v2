@@ -119,6 +119,8 @@ const LASALGAON_FOODGRAIN_IDS = [
   "cmd-green-gram-dal-moong-dal-other-5a0a9dab83",
   "cmd-green-gram-moong-whole-green-whole-efbd5e5f35",
   "cmd-green-gram-moong-whole-other-7d0addc86d",
+  // Note: green peas are classified as vegetables, not foodgrains, for
+  // commission purposes.
   "cmd-jowar-sorghum-jowar-white-3e6ddd62b8",
   "cmd-jowar-sorghum-kesari-d86df176b6",
   "cmd-jowar-sorghum-other-9ea7cad8ce",

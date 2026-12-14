@@ -118,7 +118,7 @@ Maharashtra APMC supervision wording must remain explicit:
 - Supervision model rate: 5 bps
 - Statutory ceiling: 10 bps
 
-Do not describe the 5 bps applied model rate as the statutory ceiling. Several commercial cost assumptions based on the Lasalgaon APMC market schedule are reused as model assumptions where destination-specific commercial cost data is unavailable. This must not be represented as observed destination-specific charges for other markets.
+Do not describe the 5 bps applied model rate as the statutory ceiling. Lasalgaon APMC market schedule values are applied only where the official schedule explicitly establishes commodity applicability. These market-specific values are NOT reused as general Maharashtra rates for other markets. This must not be represented as observed destination-specific charges for other markets.
 
 ## Update and rebuild procedure
 

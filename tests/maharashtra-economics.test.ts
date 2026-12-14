@@ -15,6 +15,7 @@ import {
 } from "../lib/economics/assumptions.ts";
 import marketSnapshotJson from "../data/market-snapshot.json" with { type: "json" };
 import marketEconomicsJson from "../data/market-economics.json" with { type: "json" };
+import marketEconomicsCoverageJson from "../data/market-economics-coverage.json" with { type: "json" };
 import commodityTaxonomyJson from "../data/commodity-taxonomy.json" with { type: "json" };
 
 const SNAPSHOT = marketSnapshotJson as {
@@ -1237,6 +1238,66 @@ test("market economics registry classifies all Maharashtra markets", () => {
   // Not all markets are exact - that's honest
   const exactCount = registry.markets.filter((r) => r.coverageStatus === "EXACT_MARKET_COMMODITY").length;
   assert.ok(exactCount < MAHARASSETRA_MARKETS.length, "Not all markets should be exact - honest audit");
+});
+
+
+// ---------------------------------------------------------------------------
+// Coverage metadata invariants
+// ---------------------------------------------------------------------------
+
+test("coverage metadata metrics are internally consistent", () => {
+  const coverage = marketEconomicsCoverageJson as {
+    totalMaharashtraMarkets: number;
+    marketsWithExactEconomics: number;
+    marketsWithProvisionalEconomics: number;
+    marketsWithUnresolvedSellerCharges: number;
+    marketsWithUnresolvedBuyerCharges: number;
+    uniqueSourceDocuments: number;
+    uniqueOfficialAPMCSources: number;
+    uniqueGovernmentSources: number;
+    totalSourceReferences: number;
+    exactMarketSchedules: number;
+    statewideStatutorySources: number;
+    statewideGuidanceSources: number;
+    modelAssumptions: number;
+    benchmarkSources: number;
+  };
+
+  // Total markets = exact + provisional
+  assert.equal(
+    coverage.marketsWithExactEconomics + coverage.marketsWithProvisionalEconomics,
+    coverage.totalMaharashtraMarkets,
+    "exact + provisional = total markets",
+  );
+
+  // Unique sources = official + government (may overlap, but sum >= unique)
+  assert.ok(
+    coverage.uniqueOfficialAPMCSources + coverage.uniqueGovernmentSources >=
+      coverage.uniqueSourceDocuments,
+    "unique official + unique government >= unique source documents",
+  );
+
+  // Total source references >= unique source documents
+  assert.ok(
+    coverage.totalSourceReferences >= coverage.uniqueSourceDocuments,
+    "total source references >= unique source documents",
+  );
+
+  // Source type counts sum to >= unique sources
+  assert.ok(
+    coverage.statewideStatutorySources +
+      coverage.statewideGuidanceSources +
+      coverage.modelAssumptions +
+      coverage.benchmarkSources >=
+      coverage.uniqueSourceDocuments,
+    "sum of source type counts >= unique source documents",
+  );
+
+  // Exact market schedules count
+  assert.ok(
+    coverage.exactMarketSchedules >= 1,
+    "at least one exact market schedule (Lasalgaon)",
+  );
 });
 
 // ---------------------------------------------------------------------------

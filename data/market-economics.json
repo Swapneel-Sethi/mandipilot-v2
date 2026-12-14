@@ -35,16 +35,53 @@
         {
           "commodityId": null,
           "commodityName": null,
+          "commodityGroups": ["market_wide"],
           "chargeTypes": [
-            "commission",
             "market_fee",
-            "supervision_fee",
-            "hamali",
-            "unloading",
-            "handling",
-            "weighing"
+            "supervision_fee"
           ],
           "coverageStatus": "EXACT_MARKET_COMMODITY"
+        },
+        {
+          "commodityId": null,
+          "commodityName": null,
+          "commodityGroups": ["foodgrains"],
+          "chargeTypes": ["commission"],
+          "coverageStatus": "EXACT_MARKET_COMMODITY"
+        },
+        {
+          "commodityId": null,
+          "commodityName": null,
+          "commodityGroups": ["onion"],
+          "chargeTypes": ["commission", "hamali", "unloading", "handling", "weighing"],
+          "coverageStatus": "EXACT_MARKET_COMMODITY"
+        },
+        {
+          "commodityId": null,
+          "commodityName": null,
+          "commodityGroups": ["pomegranate"],
+          "chargeTypes": ["commission"],
+          "coverageStatus": "EXACT_MARKET_COMMODITY"
+        },
+        {
+          "commodityId": null,
+          "commodityName": null,
+          "commodityGroups": ["vegetables_grapes_tomato"],
+          "chargeTypes": ["commission"],
+          "coverageStatus": "EXACT_MARKET_COMMODITY"
+        },
+        {
+          "commodityId": null,
+          "commodityName": null,
+          "commodityGroups": ["oilseed"],
+          "chargeTypes": ["hamali", "unloading", "handling", "weighing"],
+          "coverageStatus": "EXACT_MARKET_COMMODITY"
+        },
+        {
+          "commodityId": null,
+          "commodityName": null,
+          "chargeTypes": ["commission"],
+          "coverageStatus": "UNRESOLVED"
         }
       ],
       "generalRules": [

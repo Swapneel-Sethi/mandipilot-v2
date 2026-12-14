@@ -482,12 +482,22 @@ test("the refresh control is one implementation shown in the global shell", () =
   );
   assert.match(TOP_NAV_SOURCE, /import \{ RefreshMarketData \} from "@\/components\/sources\/refresh-market-data";/);
 
-  // The Sources page keeps the panel variant of the same component.
-  assert.match(SOURCES_PAGE_SOURCE, /<RefreshMarketData/);
+  // The Sources page no longer shows a public refresh button;
+  // refresh is operator-only.
+  assert.match(
+    SOURCES_PAGE_SOURCE,
+    /Snapshot refresh is operator protected/,
+    "Sources page discloses operator-only refresh",
+  );
+  assert.equal(
+    (SOURCES_PAGE_SOURCE.match(/<RefreshMarketData/g) ?? []).length,
+    0,
+    "Sources page does not show a public refresh button",
+  );
   assert.equal(
     (SOURCES_PAGE_SOURCE.match(/variant="compact"/g) ?? []).length,
     0,
-    "Sources keeps the panel layout",
+    "Sources page does not show a compact refresh variant",
   );
 
   // Exactly one component talks to the refresh endpoint.

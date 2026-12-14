@@ -7,7 +7,6 @@ import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
 import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
-import { RefreshMarketData } from "@/components/sources/refresh-market-data";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Panel } from "@/components/ui/panel";
 import {
@@ -414,9 +413,9 @@ export default async function SourcesPage() {
         action={<Badge variant="outline">On demand refresh</Badge>}
         className="mb-4"
       >
-        <RefreshMarketData
-          currentObservationDate={observedDates.at(-1) ?? null}
-        />
+        <p className="mt-3 text-[12px] leading-4 text-ink-soft">
+          Snapshot refresh is operator protected.
+        </p>
         <p className="mt-3 text-[12px] leading-4 text-muted">
           A refresh only replaces the active snapshot when the official source
           publishes a different observation date. Every refreshed snapshot is

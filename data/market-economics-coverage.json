@@ -6,10 +6,10 @@
   "distinctMarketsWithObservations": 183,
   "distinctMarketCommodityPairsWithObservations": 137,
   "totalObservationRecords": 1208,
-  "marketsWithExactEconomics": 1,
-  "marketsWithProvisionalEconomics": 182,
-  "marketsWithUnresolvedSellerCharges": 182,
-  "marketsWithUnresolvedBuyerCharges": 0,
+  "marketsWithExactEconomics": 0,
+  "marketsWithProvisionalEconomics": 183,
+  "marketsWithUnresolvedSellerCharges": 183,
+  "marketsWithUnresolvedBuyerCharges": 183,
   "uniqueSourceDocuments": 3,
   "uniqueOfficialAPMCSources": 1,
   "uniqueGovernmentSources": 2,
@@ -28,11 +28,17 @@
       "market": "APMC Lasalgaon",
       "district": "Nashik",
       "coverageStatus": "EXACT_MARKET_COMMODITY",
-      "chargeCoverage": "complete",
-      "majorUnresolvedItems": [],
+      "chargeCoverage": "partial",
+      "majorUnresolvedItems": [
+        "commission",
+        "hamali",
+        "unloading",
+        "handling",
+        "weighing"
+      ],
       "sourceCount": 1,
       "lastVerificationDate": "2026-12-14T00:00:00Z",
-      "confidence": "high"
+      "confidence": "medium"
     },
     {
       "market": "APMC Jamkhed",
