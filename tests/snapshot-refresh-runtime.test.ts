@@ -357,15 +357,20 @@ test("every fetched page is validated by the same envelope schema", () => {
   assert.match(pageFunction[0], /if \(!envelope\.success\) return null;/);
 });
 
-test("a missing key still short circuits before any network call", () => {
+test("a missing key falls back to the live mirror", () => {
   assert.match(
     REFRESH_SERVICE_SOURCE,
-    /const apiKey = process\.env\.DATA_GOV_IN_API_KEY\?\.trim\(\);\n  if \(!apiKey\) return \{ status: "no_key" \};/,
+    /if \(apiKey\) \{/,
   );
-  // A missing key and an unreachable upstream are different failures and must
-  // not collapse into one message the operator cannot act on.
-  assert.match(REFRESH_SERVICE_SOURCE, /"Refresh is not configured with the official data source API key"/);
-  assert.match(REFRESH_SERVICE_SOURCE, /"Official data source could not be reached"/);
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /DATA_GOV_IN_API_KEY is missing; falling back to the live mirror/,
+  );
+  assert.match(REFRESH_SERVICE_SOURCE, /FALLBACK_SOURCE/);
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /Market data source could not be reached/,
+  );
 });
 
 test("sourceUpdatedAt is scanned across the payload, not assumed on row zero", () => {
@@ -414,12 +419,13 @@ test("a repeat refresh reports no newer data instead of claiming an update", () 
   );
 });
 
-test("a refresh never replaces a richer snapshot with a thinner feed", () => {
-  // The official source publishes through the day, so an early refresh can
-  // cover far fewer markets. Activating that feed would drop destinations the
-  // product already answers for, so the guard keeps the active snapshot.
+test("official refreshes keep the 90% baseline coverage guard", () => {
   assert.match(REFRESH_SERVICE_SOURCE, /const MIN_COVERAGE_RATIO = 0\.9;/);
   assert.match(REFRESH_SERVICE_SOURCE, /"COVERAGE_REGRESSION"/);
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /const shouldApplyBaselineCoverageGuard = source\.method === "official_api";/,
+  );
   assert.match(
     REFRESH_SERVICE_SOURCE,
     /snapshot\.metadata\.marketCount <\s*baseline\.marketCount \* MIN_COVERAGE_RATIO/,
@@ -431,14 +437,36 @@ test("a refresh never replaces a richer snapshot with a thinner feed", () => {
   assert.match(
     REFRESH_SERVICE_SOURCE,
     /The served snapshot was kept\./,
-    "the operator must be told the served snapshot was not replaced",
   );
-  // With no active manifest the runtime serves the bundled snapshot, so the
-  // guard must fall back to it rather than skipping the comparison.
   assert.match(
     REFRESH_SERVICE_SOURCE,
     /currentManifest\?\.activeSnapshot \?\? marketRepository\.getSnapshotMetadata\(\)/,
   );
+});
+
+test("the fallback refresh path verifies complete source coverage before activation", () => {
+  assert.match(REFRESH_SERVICE_SOURCE, /FALLBACK_SOURCE_ID/);
+  assert.match(REFRESH_SERVICE_SOURCE, /method: "official_fallback"/);
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /Mirror partition coverage mismatch/,
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /Mirror deduplication changed the row count/,
+  );
+});
+
+test("mutable snapshot metadata bypasses fetch caching", () => {
+  const storageSource = readFileSync(
+    new URL("../lib/storage/snapshots.ts", import.meta.url),
+    "utf8",
+  );
+  const fetchCount =
+    (storageSource.match(
+      /fetch\(blob\.url, \{ cache: "no-store" \}\)/g,
+    ) ?? []).length;
+  assert.ok(fetchCount >= 3);
 });
 
 // ---------------------------------------------------------------------------
@@ -472,11 +500,15 @@ test("no public caller can bypass the refresh safety guards", () => {
     false,
     "the request schema must not declare a force field",
   );
-  // The coverage guard is unconditional.
+  // Official refreshes retain the baseline coverage guard; the fallback
+  // path has an independent exact partition completeness check.
   assert.match(
     REFRESH_SERVICE_SOURCE,
-    /if \(\n\s+snapshot\.metadata\.marketCount </,
-    "the coverage comparison must run for every refresh",
+    /shouldApplyBaselineCoverageGuard = source\.method === "official_api"/,
+  );
+  assert.match(
+    REFRESH_SERVICE_SOURCE,
+    /Mirror partition coverage mismatch/,
   );
   // The browser client sends no options either.
   assert.equal(
@@ -1166,9 +1198,11 @@ test("cron route: wrong Authorization returns 401", async () => {
   }
 });
 
-test("cron route: correct Authorization passes auth check", async () => {
+test("cron route: correct Authorization reaches refresh logic without leaking the secret", async () => {
   const originalSecret = process.env.CRON_SECRET;
+  const originalFallback = process.env.MARKET_DATA_FALLBACK_URL;
   process.env.CRON_SECRET = "correct-secret";
+  process.env.MARKET_DATA_FALLBACK_URL = "http://127.0.0.1:9/v1/mandi";
   try {
     const mod = await import("../app/api/market-data/refresh-cron/route.ts");
     const req = new Request("https://example.com/api/market-data/refresh-cron", {
@@ -1176,16 +1210,20 @@ test("cron route: correct Authorization passes auth check", async () => {
       headers: { authorization: "Bearer correct-secret" },
     });
     const res = await mod.GET(req);
-    // No DATA_GOV_IN_API_KEY in tests → performRefresh returns CONFIG_ERROR (500),
-    // but auth check passes (not 401). This proves the secret was accepted.
     assert.notEqual(res.status, 401, "correct secret must not return 401");
     const body = await res.json();
+    assert.notEqual(body.code, "UNAUTHORIZED", "correct secret must pass auth");
     assert.ok(!body.message.includes("correct-secret"), "secret must not leak");
   } finally {
     if (originalSecret !== undefined) {
       process.env.CRON_SECRET = originalSecret;
     } else {
       delete process.env.CRON_SECRET;
+    }
+    if (originalFallback !== undefined) {
+      process.env.MARKET_DATA_FALLBACK_URL = originalFallback;
+    } else {
+      delete process.env.MARKET_DATA_FALLBACK_URL;
     }
   }
 });

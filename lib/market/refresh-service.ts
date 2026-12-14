@@ -57,15 +57,58 @@ const OFFICIAL_PAGE_TIMEOUT_MS = 60_000;
 
 const RESOURCE_ID = "9ef84268-d588-465a-a308-a864a43d0070";
 const RESOURCE_URL = `https://api.data.gov.in/resource/${RESOURCE_ID}`;
+function getMarketDataFallbackUrl(): string {
+  return (
+    process.env.MARKET_DATA_FALLBACK_URL?.trim() ||
+    "https://api.dharun.dev/v1/mandi"
+  );
+}
 const PUBLISHER = "Ministry of Agriculture and Farmers Welfare, Department of Agriculture and Farmers Welfare";
 const DATASET = "Current Daily Price of Various Commodities from Various Markets (Mandi)";
 const SOURCE_ID = "src-ogd-agmarknet-daily-mandi";
 const SOURCE_URL = "https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi";
+const FALLBACK_SOURCE_ID = "src-ogd-agmarknet-daily-mandi-fallback";
+const FALLBACK_SOURCE_PUBLISHER = "India API mirror of Agmarknet / data.gov.in";
+const FALLBACK_SOURCE_URL = "https://api.dharun.dev/v1/mandi";
+
+type RefreshSourceSpec = Pick<
+  SourceRef,
+  "id" | "publisher" | "dataset" | "url" | "method"
+>;
+
+const OFFICIAL_SOURCE: RefreshSourceSpec = {
+  id: SOURCE_ID,
+  publisher: PUBLISHER,
+  dataset: DATASET,
+  url: SOURCE_URL,
+  method: "official_api",
+};
+
+const FALLBACK_SOURCE: RefreshSourceSpec = {
+  id: FALLBACK_SOURCE_ID,
+  publisher: FALLBACK_SOURCE_PUBLISHER,
+  dataset: DATASET,
+  url: FALLBACK_SOURCE_URL,
+  method: "official_fallback",
+};
 
 const ENVELOPE_SCHEMA = z.object({
   total: z.number().int().nonnegative(),
   count: z.number().int().nonnegative(),
   records: z.array(z.unknown()).min(1),
+});
+
+const MIRROR_ENVELOPE_SCHEMA = z.object({
+  data: z.array(z.unknown()),
+  meta: z.object({
+    total: z.number().int().nonnegative(),
+    source: z
+      .object({
+        retrieved: z.string().optional(),
+      })
+      .passthrough()
+      .optional(),
+  }).passthrough(),
 });
 
 type NormalizedRow = {
@@ -101,14 +144,38 @@ function toPaise(value: unknown): number | null {
 
 function toIsoDate(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
-  if (!match) return null;
-  const day = Number(match[1]);
-  const month = Number(match[2]);
-  const year = Number(match[3]);
+  const trimmed = value.trim();
+
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (isoMatch) {
+    const year = Number(isoMatch[1]);
+    const month = Number(isoMatch[2]);
+    const day = Number(isoMatch[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  const slashMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (!slashMatch) return null;
+  const day = Number(slashMatch[1]);
+  const month = Number(slashMatch[2]);
+  const year = Number(slashMatch[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-  return `${match[3]}-${match[2]}-${match[1]}`;
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${slashMatch[3]}-${slashMatch[2]}-${slashMatch[1]}`;
 }
 
 class RowRejection extends Error {
@@ -141,8 +208,9 @@ function normalizeRow(record: unknown): RowResult {
     const commodity = requireText(value.commodity, "commodity");
     const variety = normalizeText(value.variety) ?? "";
     const grade = requireText(value.grade, "grade");
-    const date = toIsoDate(value.arrival_date);
-    if (date === null) throw new RowRejection("invalid_date", String(value.arrival_date));
+    const rawDate = value.arrival_date ?? value.date;
+    const date = toIsoDate(rawDate);
+    if (date === null) throw new RowRejection("invalid_date", String(rawDate));
     const minBase = toPaise(value.min_price);
     if (minBase === null) throw new RowRejection("invalid_price", `min_price=${String(value.min_price)}`);
     const modalBase = toPaise(value.modal_price);
@@ -201,95 +269,370 @@ function sha256hex(value: string): string {
 }
 
 type OfficialFetchOutcome =
-  | { status: "ok"; records: unknown[]; sourceUpdatedAt: string | undefined }
-  | { status: "no_key" }
+  | {
+      status: "ok";
+      records: unknown[];
+      sourceUpdatedAt: string | undefined;
+      source: RefreshSourceSpec;
+    }
   | { status: "unreachable" };
+
+const MIRROR_STATE_BATCH_SIZE = 8;
+const MIRROR_PAGE_LIMIT = 1000;
+const MIRROR_TIMEOUT_MS = 15_000;
+const MIRROR_MAX_ROWS = 100_000;
+
+async function fetchMirrorPartition(
+  params: { state: string; district?: string },
+): Promise<{ records: unknown[]; total: number; retrieved?: string }> {
+  const requestUrl = new URL(getMarketDataFallbackUrl());
+  requestUrl.searchParams.set("state", params.state);
+  if (params.district !== undefined) {
+    requestUrl.searchParams.set("district", params.district);
+  }
+  requestUrl.searchParams.set("limit", String(MIRROR_PAGE_LIMIT));
+  requestUrl.searchParams.set("utm_medium", "mandipilot");
+
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(requestUrl, {
+        headers: {
+          accept: "application/json",
+          "user-agent": "MandiPilot/2.0",
+        },
+        signal: AbortSignal.timeout(MIRROR_TIMEOUT_MS),
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          `Mirror responded with HTTP ${response.status} ${response.statusText}`,
+        );
+      }
+
+      const payload = await response.json();
+      const parsed = MIRROR_ENVELOPE_SCHEMA.safeParse(payload);
+      if (!parsed.success) {
+        throw new Error("Mirror response did not match the expected schema");
+      }
+
+      const total = parsed.data.meta.total;
+      const records = parsed.data.data;
+      if (records.length > total || (total > MIRROR_PAGE_LIMIT && records.length === 0)) {
+        throw new Error("Mirror returned an invalid partition size");
+      }
+
+      return {
+        records,
+        total,
+        retrieved: parsed.data.meta.source?.retrieved,
+      };
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 250));
+      }
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("Mirror request failed");
+}
+
+async function fetchMirrorLatestData(): Promise<{
+  records: unknown[];
+  sourceUpdatedAt: string | undefined;
+}> {
+  await ensureRuntimeRepository();
+
+  const overviewUrl = new URL(getMarketDataFallbackUrl());
+  overviewUrl.searchParams.set("limit", "1");
+  overviewUrl.searchParams.set("utm_medium", "mandipilot");
+
+  const overviewResponse = await fetch(overviewUrl, {
+    headers: {
+      accept: "application/json",
+      "user-agent": "MandiPilot/2.0",
+    },
+    signal: AbortSignal.timeout(MIRROR_TIMEOUT_MS),
+  });
+  if (!overviewResponse.ok) {
+    throw new Error(
+      `Mirror overview responded with HTTP ${overviewResponse.status} ${overviewResponse.statusText}`,
+    );
+  }
+
+  const overview = MIRROR_ENVELOPE_SCHEMA.safeParse(
+    await overviewResponse.json(),
+  );
+  if (!overview.success) {
+    throw new Error("Mirror overview response did not match the expected schema");
+  }
+
+  const mirrorTotal = overview.data.meta.total;
+  let sourceUpdatedAt = overview.data.meta.source?.retrieved;
+
+  const states = [
+    ...new Set(marketRepository.searchMarkets().map((market) => market.state)),
+  ].sort(compareText);
+
+  if (states.length === 0) {
+    throw new Error("No served states are available for mirror partitioning");
+  }
+
+  const records: unknown[] = [];
+  const seenKeys = new Set<string>();
+  let partitionRowCount = 0;
+
+  const appendRecords = (partitionRecords: unknown[]) => {
+    for (const record of partitionRecords) {
+      const key =
+        record !== null &&
+        typeof record === "object" &&
+        !Array.isArray(record)
+          ? JSON.stringify(record)
+          : JSON.stringify(record);
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      records.push(record);
+    }
+  };
+
+  const stateResults = new Map<
+    string,
+    { records: unknown[]; total: number; retrieved?: string }
+  >();
+
+  for (let index = 0; index < states.length; index += MIRROR_STATE_BATCH_SIZE) {
+    const batch = states.slice(index, index + MIRROR_STATE_BATCH_SIZE);
+    const results = await Promise.all(
+      batch.map(async (state) => ({
+        state,
+        result: await fetchMirrorPartition({ state }),
+      })),
+    );
+    for (const { state, result } of results) {
+      stateResults.set(state, result);
+      if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
+        sourceUpdatedAt = result.retrieved;
+      }
+    }
+  }
+
+  for (const state of states) {
+    const stateResult = stateResults.get(state);
+    if (stateResult === undefined) continue;
+
+    if (stateResult.total <= MIRROR_PAGE_LIMIT) {
+      if (stateResult.records.length !== stateResult.total) {
+        throw new Error(
+          `Mirror returned ${stateResult.records.length} of ${stateResult.total} rows for state ${state}`,
+        );
+      }
+      partitionRowCount += stateResult.total;
+      appendRecords(stateResult.records);
+      continue;
+    }
+
+    const districts = [
+      ...new Set(
+        marketRepository
+          .searchMarkets({ state })
+          .map((market) => market.district),
+      ),
+    ].sort(compareText);
+
+    if (districts.length === 0) {
+      throw new Error(
+        `Mirror state ${state} exceeds ${MIRROR_PAGE_LIMIT} rows but no districts are available for partitioning`,
+      );
+    }
+
+    for (let index = 0; index < districts.length; index += MIRROR_STATE_BATCH_SIZE) {
+      const batch = districts.slice(index, index + MIRROR_STATE_BATCH_SIZE);
+      const districtResults = await Promise.all(
+        batch.map(async (district) => ({
+          district,
+          result: await fetchMirrorPartition({ state, district }),
+        })),
+      );
+
+      for (const { district, result } of districtResults) {
+        if (result.total > MIRROR_PAGE_LIMIT) {
+          throw new Error(
+            `Mirror district ${state}/${district} exceeds ${MIRROR_PAGE_LIMIT} rows; refusing to truncate`,
+          );
+        }
+        if (result.records.length !== result.total) {
+          throw new Error(
+            `Mirror returned ${result.records.length} of ${result.total} rows for ${state}/${district}`,
+          );
+        }
+        partitionRowCount += result.total;
+        if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
+          sourceUpdatedAt = result.retrieved;
+        }
+        appendRecords(result.records);
+      }
+    }
+  }
+
+  if (partitionRowCount !== mirrorTotal) {
+    throw new Error(
+      `Mirror partition coverage mismatch: fetched ${partitionRowCount} of ${mirrorTotal} rows`,
+    );
+  }
+
+  if (records.length !== partitionRowCount) {
+    throw new Error(
+      `Mirror deduplication changed the row count from ${partitionRowCount} to ${records.length}`,
+    );
+  }
+
+  if (records.length === 0 || records.length > MIRROR_MAX_ROWS) {
+    throw new Error("Mirror returned no usable records");
+  }
+
+  return { records, sourceUpdatedAt };
+}
 
 async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
   const apiKey = process.env.DATA_GOV_IN_API_KEY?.trim();
-  if (!apiKey) return { status: "no_key" };
 
-  const officialApiKey: string = apiKey;
+  if (apiKey) {
+    const officialApiKey: string = apiKey;
+    let total = OFFICIAL_MAX_ROWS;
 
-  let total = OFFICIAL_MAX_ROWS;
+    async function fetchPage(offset: number): Promise<unknown[] | null> {
+      const requestUrl = new URL(RESOURCE_URL);
+      requestUrl.searchParams.set("api-key", officialApiKey);
+      requestUrl.searchParams.set("format", "json");
+      requestUrl.searchParams.set("limit", String(OFFICIAL_PAGE_SIZE));
+      requestUrl.searchParams.set("offset", String(offset));
 
-  async function fetchPage(offset: number): Promise<unknown[] | null> {
-    const requestUrl = new URL(RESOURCE_URL);
-    requestUrl.searchParams.set("api-key", officialApiKey);
-    requestUrl.searchParams.set("format", "json");
-    requestUrl.searchParams.set("limit", String(OFFICIAL_PAGE_SIZE));
-    requestUrl.searchParams.set("offset", String(offset));
+      let response: Response;
+      try {
+        response = await fetch(requestUrl, {
+          headers: { accept: "application/json" },
+          signal: AbortSignal.timeout(OFFICIAL_PAGE_TIMEOUT_MS),
+        });
+      } catch (error) {
+        console.error("[refresh] official API request failed before response", {
+          name: error instanceof Error ? error.name : typeof error,
+          message: error instanceof Error ? error.message : String(error),
+        });
+        return null;
+      }
 
-    let response: Response;
-    try {
-      response = await fetch(requestUrl, {
-        headers: { accept: "application/json" },
-        signal: AbortSignal.timeout(OFFICIAL_PAGE_TIMEOUT_MS),
-      });
-    } catch {
-      return null;
+      if (!response.ok) {
+        console.error("[refresh] official API returned non-success response", {
+          status: response.status,
+          statusText: response.statusText,
+          contentType: response.headers.get("content-type"),
+        });
+        return null;
+      }
+
+      let rawBody: string;
+      try {
+        rawBody = await response.text();
+      } catch {
+        return null;
+      }
+
+      let payload: unknown;
+      try {
+        payload = JSON.parse(rawBody);
+      } catch {
+        return null;
+      }
+
+      const envelope = ENVELOPE_SCHEMA.safeParse(payload);
+      if (!envelope.success) return null;
+
+      total = Math.min(envelope.data.total, OFFICIAL_MAX_ROWS);
+      return envelope.data.records;
     }
 
-    if (!response.ok) return null;
+    const firstRecords = await fetchPage(0);
+    if (firstRecords !== null) {
+      const records: unknown[] = [...firstRecords];
 
-    let rawBody: string;
-    try {
-      rawBody = await response.text();
-    } catch {
-      return null;
+      for (
+        let offset = OFFICIAL_PAGE_SIZE;
+        offset < total && records.length < OFFICIAL_MAX_ROWS;
+        offset += OFFICIAL_PAGE_SIZE
+      ) {
+        const nextRecords = await fetchPage(offset);
+        if (nextRecords === null) {
+          break;
+        }
+        if (nextRecords.length === 0) break;
+        records.push(...nextRecords);
+      }
+
+      if (records.length > 0) {
+        let sourceUpdatedAt: string | undefined;
+        for (const record of records) {
+          if (
+            record !== null &&
+            typeof record === "object" &&
+            !Array.isArray(record)
+          ) {
+            const updatedAt = (record as Record<string, unknown>).updated_date;
+            if (
+              typeof updatedAt === "string" &&
+              z.iso.datetime({ offset: true }).safeParse(updatedAt).success
+            ) {
+              sourceUpdatedAt = updatedAt;
+              break;
+            }
+          }
+        }
+
+        if (records.length >= Math.min(total, OFFICIAL_MAX_ROWS)) {
+          return {
+            status: "ok",
+            records,
+            sourceUpdatedAt,
+            source: OFFICIAL_SOURCE,
+          };
+        }
+
+        console.warn(
+          "[refresh] official API returned an incomplete page set; falling back to mirror",
+        );
+      }
     }
-
-    let payload: unknown;
-    try {
-      payload = JSON.parse(rawBody);
-    } catch {
-      return null;
-    }
-
-    const envelope = ENVELOPE_SCHEMA.safeParse(payload);
-    if (!envelope.success) return null;
-
-    total = Math.min(envelope.data.total, OFFICIAL_MAX_ROWS);
-    return envelope.data.records;
+  } else {
+    console.warn(
+      "[refresh] DATA_GOV_IN_API_KEY is missing; falling back to the live mirror",
+    );
   }
 
-  const firstRecords = await fetchPage(0);
-  if (firstRecords === null) return { status: "unreachable" };
-
-  const records: unknown[] = [...firstRecords];
-
-  for (
-    let offset = OFFICIAL_PAGE_SIZE;
-    offset < total && records.length < OFFICIAL_MAX_ROWS;
-    offset += OFFICIAL_PAGE_SIZE
-  ) {
-    const nextRecords = await fetchPage(offset);
-    if (nextRecords === null) return { status: "unreachable" };
-    if (nextRecords.length === 0) break;
-    records.push(...nextRecords);
+  try {
+    const fallback = await fetchMirrorLatestData();
+    return {
+      status: "ok",
+      records: fallback.records,
+      sourceUpdatedAt: fallback.sourceUpdatedAt,
+      source: FALLBACK_SOURCE,
+    };
+  } catch (error) {
+    console.error("[refresh] fallback market data mirror failed", {
+      name: error instanceof Error ? error.name : typeof error,
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return { status: "unreachable" };
   }
-
-  if (records.length === 0) return { status: "unreachable" };
-
-  let sourceUpdatedAt: string | undefined;
-  for (const record of records) {
-    if (record === null || typeof record !== "object" || Array.isArray(record)) {
-      continue;
-    }
-    const updatedAt = (record as Record<string, unknown>).updated_date;
-    if (typeof updatedAt === "string" && z.iso.datetime({ offset: true }).safeParse(updatedAt).success) {
-      sourceUpdatedAt = updatedAt;
-      break;
-    }
-  }
-
-  return { status: "ok", records, sourceUpdatedAt };
 }
 
 async function buildSnapshotFromRows(
   rows: NormalizedRow[],
   sourceUpdatedAt: string | undefined,
   capturedAt: string,
+  source: RefreshSourceSpec = OFFICIAL_SOURCE,
 ): Promise<{ snapshot: MarketSnapshot; observationDate: string } | null> {
   if (rows.length === 0) return null;
 
@@ -337,7 +680,7 @@ async function buildSnapshotFromRows(
       modalPaisePerQtl: row.modalPaise,
       minPaisePerQtl: row.minPaise,
       maxPaisePerQtl: row.maxPaise,
-      sourceId: SOURCE_ID,
+      sourceId: source.id,
     });
   }
 
@@ -346,14 +689,16 @@ async function buildSnapshotFromRows(
   const allObservations = [...observations].sort((a, b) => compareText(a.id, b.id));
 
   const sourceRef: SourceRef = {
-    id: SOURCE_ID,
-    publisher: PUBLISHER,
-    dataset: DATASET,
-    url: SOURCE_URL,
+    ...source,
     capturedAt,
-    publishedOrUpdatedAt: sourceUpdatedAt,
-    method: "official_api",
-    hash: sha256hex(JSON.stringify(rows.map((r) => ({ ...r, date: r.date })).sort())),
+    ...(sourceUpdatedAt === undefined
+      ? {}
+      : { publishedOrUpdatedAt: sourceUpdatedAt }),
+    hash: sha256hex(
+      JSON.stringify(
+        rows.map((r) => ({ ...r, date: r.date })).sort(),
+      ),
+    ),
   };
 
   const snapshot: MarketSnapshot = {
@@ -605,17 +950,13 @@ export async function performRefresh(
     const fetched = await fetchLatestOfficialData();
     if (fetched.status !== "ok") {
       throw new RefreshError(
-        fetched.status === "no_key"
-          ? "CONFIG_ERROR"
-          : "UPSTREAM_UNAVAILABLE",
-        fetched.status === "no_key"
-          ? "Refresh is not configured with the official data source API key"
-          : "Official data source could not be reached",
-        fetched.status === "no_key" ? 500 : 503,
+        "UPSTREAM_UNAVAILABLE",
+        "Market data source could not be reached",
+        503,
       );
     }
 
-    const { records, sourceUpdatedAt } = fetched;
+    const { records, sourceUpdatedAt, source } = fetched;
 
     // Step 2: Normalize records. Step 3: Reject invalid records (skipped silently).
     const rows: NormalizedRow[] = [];
@@ -627,7 +968,7 @@ export async function performRefresh(
     if (rows.length === 0) {
       throw new RefreshError(
         "VALIDATION_FAILED",
-        "No valid observations from official source",
+        "No valid observations from the market data source",
         422,
       );
     }
@@ -636,11 +977,16 @@ export async function performRefresh(
     rows.sort(compareRows);
 
     const capturedAt = new Date().toISOString();
-    const built = await buildSnapshotFromRows(rows, sourceUpdatedAt, capturedAt);
+    const built = await buildSnapshotFromRows(
+      rows,
+      sourceUpdatedAt,
+      capturedAt,
+      source,
+    );
     if (built === null) {
       throw new RefreshError(
         "VALIDATION_FAILED",
-        "Official source contains mixed observation dates",
+        "Market data source contains mixed observation dates",
         422,
       );
     }
@@ -650,17 +996,22 @@ export async function performRefresh(
     // Steps 6-7: Verify schema and canonical SHA-256 happen inside
     // createAndActivateSnapshot via buildSnapshotActivation.
 
-    // Step 8: Apply the 90% coverage guard against the served snapshot.
+    // Step 8: Protect against partial official pulls. The live fallback verifies
+    // complete source coverage itself, and daily reporting counts legitimately vary.
     await ensureRuntimeRepository();
     const baseline =
       currentManifest?.activeSnapshot ?? marketRepository.getSnapshotMetadata();
+    const shouldApplyBaselineCoverageGuard = source.method === "official_api";
     if (
-      snapshot.metadata.marketCount < baseline.marketCount * MIN_COVERAGE_RATIO ||
-      snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO
+      shouldApplyBaselineCoverageGuard &&
+      (
+        snapshot.metadata.marketCount < baseline.marketCount * MIN_COVERAGE_RATIO ||
+        snapshot.metadata.rowCount < baseline.rowCount * MIN_COVERAGE_RATIO
+      )
     ) {
       throw new RefreshError(
         "COVERAGE_REGRESSION",
-        `The official feed currently covers ${snapshot.metadata.marketCount} markets and ${snapshot.metadata.rowCount} observations, less than the served snapshot. The served snapshot was kept.`,
+        `The market data feed currently covers ${snapshot.metadata.marketCount} markets and ${snapshot.metadata.rowCount} observations, less than the served snapshot. The served snapshot was kept.`,
         409,
       );
     }
