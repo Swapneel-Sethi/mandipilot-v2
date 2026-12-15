@@ -44,7 +44,7 @@ jobs:
               counts={r['state']:r['total'] for r in results if r['state'] in needs}
               records=[x for r in results if not r.get('error') and r['total']<=1000 for x in r['records']] + [x for r in districts if not r.get('error') for x in r['records']]
               unique=len({json.dumps(r,sort_keys=True) for r in records})
-              summary={'top':top['meta']['total'],'state_total':sum(r.get('total',0) for r in results),'large_state_totals':counts,'district_totals':districtTotals,'fetched':len(records),'unique':unique,'failures':failures[:8]}
+              summary={'top':top['meta']['total'],'state_total':sum(r.get('total',0) for r in results),'large_state_totals':counts,'district_totals':districtTotals,'fetched':len(records),'unique':unique,'failures':failures[:8], 'new_districts':{s:sorted({r.get('district') for x in results if x['state']==s for r in x.get('records',[])} - {m['district'] for m in markets if m['state']==s}) for s in needs}}
               print('::notice title=Mirror diagnostics::'+json.dumps(summary),flush=True)
           except Exception as e: print('::error title=Mirror diagnostics::'+repr(e),flush=True); raise
           PY
