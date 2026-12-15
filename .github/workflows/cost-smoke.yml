@@ -1,0 +1,35 @@
+name: Production seller-cost smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify Ask estimates, sources, and net
+        run: |
+          node <<'NODE'
+          const root = 'https://mandipilot-v2.vercel.app';
+          (async () => {
+            const response = await fetch(root + '/api/agent', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({prompt:'I have 30 tonnes of apples in Amravati, Maharashtra. Where should I sell them?'}) });
+            if (!response.ok) throw Error('Ask HTTP ' + response.status);
+            const text = await response.text();
+            const events = text.split(/\r?\n\r?\n/).map(block => block.split(/\r?\n/).find(line => line.startsWith('data:'))).filter(Boolean).map(line => JSON.parse(line.slice(5)));
+            const done = events.find(e => e.type === 'completion');
+            if (!done?.decisionArtifact) throw Error('No decision artifact: ' + JSON.stringify(events.map(e => ({type:e.type, code:e.code, message:e.message}))));
+            const candidates = done.decisionArtifact.rankedCandidates;
+            if (!candidates.length) throw Error('No candidates');
+            for (const {route} of candidates) {
+              if (route.engineVersion !== '1.1.0' || route.destination.state !== 'Maharashtra') throw Error('Wrong engine or scope');
+              const seller = route.costLines.filter(line => line.deductedFromSellerNet);
+              if (seller.some(line => !line.sourceUrl)) throw Error('Missing source URL');
+              if (seller.reduce((sum, line) => sum + line.amountPaise, 0) !== route.totalSellerBorneCostPaise || route.grossSaleValuePaise - route.totalSellerBorneCostPaise !== route.netRealizationPaise) throw Error('Seller arithmetic mismatch');
+              const proxy = seller.filter(line => line.assumptionId.includes('khamgaon-estimate'));
+              if (proxy.length !== 2 || proxy.some(line => line.source !== 'model_assumption')) throw Error('Missing estimated labour or weighing');
+              console.log(route.destination.name, 'seller cost paise', route.totalSellerBorneCostPaise, 'net paise', route.netRealizationPaise, 'estimated labour lines', proxy.length);
+            }
+            console.log('PASS: verified Ask artifact has sourced estimated charges in seller total and net');
+          })().catch(e => {console.error(e.message);process.exit(1)});
+          NODE
