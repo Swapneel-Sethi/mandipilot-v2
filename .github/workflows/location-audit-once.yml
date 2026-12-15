@@ -23,19 +23,19 @@ jobs:
             const counts = new Map(); for(const m of all.markets) counts.set(key(m),(counts.get(key(m))??0)+1);
             const missing=all.markets.filter(m=>!locations.has(key(m)) || counts.get(key(m))!==1);
             console.log(`::warning::LIVE-COVERAGE ${all.markets.length-missing.length}/${all.markets.length}; missing: ${missing.map(m=>m.district+' / '+m.name).join(' | ')}`);
-            const umrane='mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0';
-            const rows=(await get('/api/markets?marketId='+umrane+'&limit=500')).prices;
+            const gevrai='mkt-maharashtra-beed-apmc-gevrai-728438c200';
+            const rows=(await get('/api/markets?marketId='+gevrai+'&limit=500')).prices;
             for (const row of rows) {
               const prices=(await get('/api/markets?commodityId='+encodeURIComponent(row.commodityId)+'&limit=500')).prices;
-              const other=prices.find(p=>p.marketId!==umrane && p.grade===row.grade && p.date===row.date && locations.has(key(all.markets.find(m=>m.id===p.marketId)??{})));
+              const other=prices.find(p=>p.marketId!==gevrai && p.grade===row.grade && p.date===row.date && locations.has(key(all.markets.find(m=>m.id===p.marketId)??{})));
               if(!other) continue;
-              const comparison=await post('/api/compare',{originLocation:'Nashik',commodityId:row.commodityId,quantityKg:10000,quantityUnit:'kg',destinationMarketIds:[umrane,other.marketId],priceSelection:{field:'modal',date:row.date,grade:row.grade}});
-              assert.equal(comparison.verification.passed,true); const route=comparison.rankedCandidates.find(c=>c.route.destination.id===umrane).route;
-              assert.equal(route.destination.coordinateSourceUrl,'https://www.openstreetmap.org/node/12619108259');
+              const comparison=await post('/api/compare',{originLocation:'Nashik',commodityId:row.commodityId,quantityKg:10000,quantityUnit:'kg',destinationMarketIds:[gevrai,other.marketId],priceSelection:{field:'modal',date:row.date,grade:row.grade}});
+              assert.equal(comparison.verification.passed,true); const route=comparison.rankedCandidates.find(c=>c.route.destination.id===gevrai).route;
+              assert.equal(route.destination.coordinateSourceUrl,'https://www.openstreetmap.org/node/1350357058');
               assert.equal(route.destination.coordinatePrecision,'town_centroid');
               const scenario=await post('/api/scenario',{baseline:comparison.decisionArtifact,overrides:{storageDays:30}});
-              assert.equal(scenario.verification.passed,true); console.log('Production Umrane comparison and scenario verified');return;
+              assert.equal(scenario.verification.passed,true); console.log('Production Gevrai comparison and scenario verified');return;
             }
-            throw new Error('No comparable live Umrane observation found');
+            throw new Error('No comparable live Gevrai observation found');
           })().catch(e=>{console.log('::error::'+String(e.stack||e).replaceAll('%','%25').replaceAll('\n','%0A'));process.exit(1)});
           JS
