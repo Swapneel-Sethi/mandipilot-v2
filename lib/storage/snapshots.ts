@@ -1,4 +1,4 @@
-import { put, head, list, del } from "@vercel/blob";
+import { put, head, list, del, get } from "@vercel/blob";
 import { z } from "zod";
 import { MarketSnapshotSchema } from "../market/snapshot-schema.ts";
 import type { MarketSnapshot } from "../market/snapshot-schema.ts";
@@ -97,13 +97,12 @@ export async function getActiveManifest(): Promise<ActiveManifest | null> {
   }
 
   try {
-    const blob = await head(ACTIVE_MANIFEST_KEY);
-    if (!blob) return null;
-
-    const response = await fetch(blob.url, { cache: "no-store" });
-    if (!response.ok) return null;
-
-    const data = await response.json();
+    // A public Blob URL can remain stale at the CDN after overwrite, even
+    // with fetch cache disabled. Read the origin so activation verification
+    // and cold instances observe the manifest that was actually written.
+    const result = await get(ACTIVE_MANIFEST_KEY, { access: "public", useCache: false });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const data = await new Response(result.stream).json();
     const parsed = ActiveManifestSchema.safeParse(data);
     if (!parsed.success) return null;
 

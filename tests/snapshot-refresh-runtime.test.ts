@@ -1062,11 +1062,11 @@ test("cooldown: checkAndRecordCooldown enforces 30-minute window", async () => {
     getFn: async (
       key: string,
       opts: Record<string, unknown>,
-    ): Promise<{ blob: Blob } | null> => {
+    ): Promise<{ stream: ReadableStream<Uint8Array> } | null> => {
       const data = store.get(key);
       if (!data) return null;
       return {
-        blob: new Blob([data], { type: "application/json" }),
+        stream: new Blob([data], { type: "application/json" }).stream(),
       };
     },
     putFn: async (
@@ -1226,4 +1226,20 @@ test("cron route: correct Authorization reaches refresh logic without leaking th
       delete process.env.MARKET_DATA_FALLBACK_URL;
     }
   }
+});
+
+test("cooldown fails closed when the origin blob read fails", async () => {
+  let wrote = false;
+  const outcome = await checkAndRecordCooldown({
+    getFn: async () => { throw new Error("storage offline"); },
+    putFn: async () => { wrote = true; },
+  });
+  assert.equal(outcome.allowed, false);
+  assert.ok("error" in outcome);
+  assert.equal(wrote, false);
+});
+
+test("active manifest reads bypass the Blob CDN cache", () => {
+  const source = readFileSync(new URL("../lib/storage/snapshots.ts", import.meta.url), "utf8");
+  assert.match(source, /get\(ACTIVE_MANIFEST_KEY, \{ access: "public", useCache: false \}\)/);
 });

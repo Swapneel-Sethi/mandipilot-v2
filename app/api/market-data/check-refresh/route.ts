@@ -88,7 +88,7 @@ function errorResponse(
  * rather than failing open and contacting the upstream data source.
  */
 export interface CooldownStorageOps {
-  getFn?: (key: string, opts: Record<string, unknown>) => Promise<{ blob: Blob } | null>;
+  getFn?: (key: string, opts: Record<string, unknown>) => Promise<{ stream: ReadableStream<Uint8Array> | null } | null>;
   putFn?: (key: string, body: string, opts: Record<string, unknown>) => Promise<unknown>;
 }
 
@@ -110,14 +110,15 @@ export async function checkAndRecordCooldown(
       useCache: false,
     });
     if (blobResult) {
-      const text = await (blobResult.blob as unknown as Blob).text();
+      if (!blobResult.stream) throw new Error("Cooldown blob has no content");
+      const text = await new Response(blobResult.stream).text();
       const parsed = JSON.parse(text);
       if (typeof parsed.lastAttemptAt === "number") {
         lastAttemptAt = parsed.lastAttemptAt;
       }
     }
   } catch {
-    // Blob does not exist yet - no cooldown in effect.
+    return { allowed: false, error: true, message: "Refresh cooldown storage is unavailable. Try again later." };
   }
 
   if (typeof lastAttemptAt === "number") {
