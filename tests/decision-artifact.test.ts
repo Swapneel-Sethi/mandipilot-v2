@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import test from "node:test";
 
@@ -78,6 +79,13 @@ function cloneArtifact(artifact: DecisionArtifact): DecisionArtifact {
   return structuredClone(artifact);
 }
 
+test("a v1.0 historical decision remains verifiable after adding fallback estimates", () => {
+  const artifact = JSON.parse(readFileSync(new URL("./fixtures/decision-engine-1.0.json", import.meta.url), "utf8"));
+  assert.equal(artifact.economicsSummary.calculation.routeEngineVersion, "1.0.0");
+  const verification = verifyDecisionArtifact(artifact);
+  assert.equal(verification.passed, true, verification.failedCheckIds.join(", "));
+});
+
 test("creates a schema-valid artifact from an engine comparison", async () => {
   const artifact = await fixtureArtifact();
   assert.equal(artifact.artifactVersion, DECISION_ARTIFACT_VERSION);
@@ -114,7 +122,7 @@ test("reuses existing schemas and engine versions without new formulas", async (
   assert.deepEqual(artifact.provenance, comparison.provenance);
   assert.equal(
     artifact.economicsSummary.calculation.routeEngineVersion,
-    "1.0.0",
+    "1.1.0",
   );
   assert.equal(
     artifact.economicsSummary.calculation.comparisonEngineVersion,

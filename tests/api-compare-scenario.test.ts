@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { POST as postCompare } from "../app/api/compare/route.ts";
 import {
@@ -80,6 +81,13 @@ const postCompareBody = (body: unknown) =>
   post(postCompare, "/api/compare", body);
 const postScenarioBody = (body: unknown) =>
   post(postScenario, "/api/scenario", body);
+
+test("historical scenario refuses to silently recalculate under a different cost model", async () => {
+  const baseline = JSON.parse(readFileSync(new URL("./fixtures/decision-engine-1.0.json", import.meta.url), "utf8"));
+  const result = await postScenarioBody({ baseline, overrides: {} });
+  assert.equal(result.status, 409, result.raw);
+  assert.match(errorOf(result.body).message, /earlier cost model/);
+});
 
 function compareRequest(
   destinationMarketIds: string[],

@@ -107,7 +107,7 @@ test("no market silently inherits Lasalgaon commission rate", async () => {
     route.unresolvedBuyerChargeTypes.includes("commission"),
     "Commission must be unresolved for SINNER",
   );
-  assert.ok(route.materialSellerChargesUnresolved);
+  assert.ok(route.costLines.some(line => line.assumptionId === "labour-hamali-khamgaon-estimate" && line.source === "model_assumption"));
   assert.equal(route.economicCoverageStatus, "PROVISIONAL");
 });
 
@@ -617,7 +617,7 @@ test("Lasalgaon onion: economic coverage status is COMPLETE", async () => {
   assert.equal(route.economicCoverageConfidence, "high");
 });
 
-test("Lasalgaon maize: economic coverage status is PROVISIONAL (hamali/weighing unresolved)", async () => {
+test("Lasalgaon maize: official charges and estimated weighing remain PROVISIONAL", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
@@ -632,10 +632,7 @@ test("Lasalgaon maize: economic coverage status is PROVISIONAL (hamali/weighing 
     route.unresolvedSellerChargeTypes.includes("hamali"),
     "Hamali must be unresolved for maize",
   );
-  assert.ok(
-    route.unresolvedSellerChargeTypes.includes("weighing"),
-    "Weighing must be unresolved for maize",
-  );
+  assert.ok(route.costLines.some(line => line.assumptionId === "weighing-tolai-khamgaon-estimate" && line.source === "model_assumption"));
   // Warai and unloading cover foodgrains per official source
   assert.ok(
     !route.unresolvedSellerChargeTypes.includes("handling"),
@@ -711,7 +708,7 @@ test("commodity with no Lasalgaon applicability stays unresolved", async () => {
 });
 
 
-test("market without exact schedule has unresolved charges", async () => {
+test("market without exact schedule has clearly labelled estimates", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: HINGNA,
@@ -732,10 +729,7 @@ test("market without exact schedule has unresolved charges", async () => {
     (line) => line.assumptionId === "loading-hamali-lasalgaon",
   );
   assert.ok(!hamali, "Hamali must not be applied for Hingna");
-  assert.ok(
-    route.unresolvedSellerChargeTypes.includes("hamali"),
-    "Hamali must be unresolved for Hingna",
-  );
+  assert.ok(route.costLines.some(line => line.assumptionId === "labour-hamali-khamgaon-estimate" && line.source === "model_assumption"));
 });
 
 // ---------------------------------------------------------------------------
@@ -945,15 +939,9 @@ async function assertNoLasalgaonInheritance(
     `Market ${marketId} must not inherit Lasalgaon commission`,
   );
 
-  // Material seller charges must be unresolved
-  assert.ok(
-    route.unresolvedSellerChargeTypes.length > 0,
-    `Market ${marketId} must have unresolved seller charges`,
-  );
-  assert.ok(
-    route.materialSellerChargesUnresolved,
-    `Market ${marketId} must mark material seller charges unresolved`,
-  );
+  // The fallback is explicitly a model estimate, not a Lasalgaon schedule.
+  assert.ok(route.costLines.some(line => line.assumptionId === "labour-hamali-khamgaon-estimate" && line.source === "model_assumption"));
+  assert.ok(route.costLines.some(line => line.assumptionId === "weighing-tolai-khamgaon-estimate" && line.source === "model_assumption"));
   assert.equal(route.economicCoverageStatus, "PROVISIONAL");
 }
 
@@ -1131,7 +1119,7 @@ test("unresolved seller charges do not become numeric guesses", async () => {
 // Unresolved downgrades economic confidence
 // ---------------------------------------------------------------------------
 
-test("PROVISIONAL routes clearly expose unresolved charges", async () => {
+test("PROVISIONAL routes clearly expose fallback estimates", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: HINGNA,
@@ -1139,8 +1127,8 @@ test("PROVISIONAL routes clearly expose unresolved charges", async () => {
   });
 
   assert.equal(route.economicCoverageStatus, "PROVISIONAL");
-  assert.ok(route.materialSellerChargesUnresolved);
-  assert.ok(route.unresolvedSellerChargeTypes.length > 0);
+  assert.ok(route.costLines.some(line => line.source === "model_assumption"));
+  assert.ok(route.warnings.some(warning => warning.includes("2020 Khamgaon")));
   assert.equal(route.economicCoverageConfidence, "medium");
 });
 
@@ -1182,16 +1170,16 @@ test("statewide_rule only comes from actual statewide evidence", async () => {
   }
 });
 
-test("unresolved has no numeric amount", async () => {
+test("fallback estimates have numeric amounts and do not masquerade as official rates", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: HINGNA,
     commodityId: ONION_RED,
   });
 
-  // Unresolved charges should not appear as cost lines with numeric amounts
-  const unresolvedCharges = route.unresolvedSellerChargeTypes;
-  assert.ok(unresolvedCharges.length > 0);
+  const estimated = route.costLines.filter(line => line.assumptionId.includes("khamgaon-estimate"));
+  assert.equal(estimated.length, 2);
+  assert.ok(estimated.every(line => line.source === "model_assumption" && line.deductedFromSellerNet && line.amountPaise > 0));
 });
 
 test("every Decision Artifact preserves economics coverage status", async () => {

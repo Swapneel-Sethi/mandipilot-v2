@@ -48,7 +48,7 @@ test("computes deterministic onion route with exact conservation", async () => {
   const second = await calculateRouteEconomics(baseRequest());
 
   assert.deepEqual(first, second);
-  assert.equal(first.engineVersion, "1.0.0");
+  assert.equal(first.engineVersion, "1.1.0");
   assert.equal(first.distance.method, "great_circle_fallback");
   assert.ok(first.distance.metres > 0);
   assert.match(first.distance.note, /No road-distance multiplier/i);

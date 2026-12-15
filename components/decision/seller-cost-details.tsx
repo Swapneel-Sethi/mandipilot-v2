@@ -1,6 +1,7 @@
-import { displayableSellerCostWarnings, type SellerCostDetailsData } from "../../lib/economics/seller-cost-details.ts";
+import { displayableSellerCostWarnings, safeSourceUrl, type SellerCostDetailsData } from "../../lib/economics/seller-cost-details.ts";
 import { formatPaiseAsRupees } from "../../lib/format-money";
 import { ChargeSourceLookup } from "./charge-source-lookup";
+import { assumptionRegistry } from "../../lib/economics/assumptions";
 
 function readable(value: string): string {
   return value.replace(/[_-]+/g, " ");
@@ -37,16 +38,23 @@ export function SellerCostDetails({
               <p>No quantified seller cost lines were included.</p>
             ) : (
               <ul className="space-y-3">
-                {lines.map((line, index) => (
-                  <li key={`${line.assumptionId}-${line.category}-${index}`}>
-                    <div className="flex justify-between gap-3 font-medium text-ink">
-                      <span>{line.label}</span>
-                      <span className="tnum whitespace-nowrap">₹{formatPaiseAsRupees(line.amountPaise)}</span>
-                    </div>
-                    <p className="mt-0.5 break-words">Calculation: {line.basis}</p>
-                    <p className="text-muted">{readable(line.evidenceKind)} · {readable(line.source)}</p>
-                  </li>
-                ))}
+                {lines.map((line, index) => {
+                  const assumption = assumptionRegistry.assumptions.find(item => item.id === line.assumptionId);
+                  const official = line.source === "market_schedule" || line.source === "statewide_rule";
+                  const sourceUrl = line.sourceUrl ?? assumption?.sourceUrl;
+                  const sourceTitle = line.sourceTitle ?? assumption?.sourceTitle;
+                  return (
+                    <li key={`${line.assumptionId}-${line.category}-${index}`}>
+                      <div className="flex justify-between gap-3 font-medium text-ink">
+                        <span>{line.label}</span>
+                        <span className="tnum whitespace-nowrap">₹{formatPaiseAsRupees(line.amountPaise)} <span className="text-[11px] text-muted">{official ? "Official" : "Estimated"}</span></span>
+                      </div>
+                      <p className="mt-0.5 break-words">Calculation: {line.basis}</p>
+                      {safeSourceUrl(sourceUrl) ? <a className="break-words text-action-strong hover:underline" href={sourceUrl} target="_blank" rel="noreferrer">Source: {sourceTitle ?? "View source"}</a> : <span className="text-muted">Source details not recorded for this line.</span>}
+                      {line.source === "model_assumption" && assumption ? <p className="text-muted">{assumption.limitations}</p> : null}
+                    </li>
+                  );
+                })}
               </ul>
             )}
             <p className="mt-3 flex justify-between gap-3 border-t border-border pt-2 font-medium text-ink">

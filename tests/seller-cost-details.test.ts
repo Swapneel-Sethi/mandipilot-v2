@@ -4,6 +4,8 @@ import test from "node:test";
 import { displayableSellerCostWarnings, sellerCostDetailsFromArtifact } from "../lib/economics/seller-cost-details.ts";
 import { calculateRouteEconomics } from "../lib/economics/route.ts";
 import { loadOverviewOpportunities } from "../components/overview/overview-data.ts";
+import { resolveOriginLocation } from "../lib/geo/origin.ts";
+import { assumptionRegistry } from "../lib/economics/assumptions.ts";
 
 const nashik = "mkt-maharashtra-nashik-apmc-nasik-210c732adc";
 const lasalgaon = "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b";
@@ -47,6 +49,9 @@ test("breakdowns are available on Ask, Overview and decision comparisons", () =>
   assert.match(component, /deductedFromSellerNet/);
   assert.match(component, /<ChargeSourceLookup/);
   assert.match(component, /incomplete/);
+  assert.match(component, /Official/);
+  assert.match(component, /Estimated/);
+  assert.match(component, /href=\{sourceUrl\}/);
 });
 
 test("old unrelated Lasalgaon template warnings are not displayed for a Nagpur result", () => {
@@ -63,4 +68,27 @@ test("breakdown research receives the destination and commodity from the matched
   assert.equal(details?.quantity?.requestedKg, 10_000);
   assert.equal(details?.grossSaleValuePaise, route.grossSaleValuePaise);
   assert.equal(details?.netRealizationPaise, route.netRealizationPaise);
+});
+
+test("Amravati to Nagpur apples: fallback labour and weighing are sourced and included in seller net", async () => {
+  const origin = resolveOriginLocation("Amravati");
+  assert.equal(origin.status, "resolved");
+  if (origin.status !== "resolved") return;
+  const route = await calculateRouteEconomics({ origin: origin.origin, destinationMarketId: "mkt-maharashtra-nagpur-apmc-nagpur-80dacd78b6", commodityId: "cmd-apple-other-a53a765347", quantityKg: 30_000 });
+  const labour = route.costLines.find(line => line.assumptionId === "labour-hamali-khamgaon-estimate");
+  const weighing = route.costLines.find(line => line.assumptionId === "weighing-tolai-khamgaon-estimate");
+  assert.ok(labour && weighing);
+  assert.equal(labour.amountPaise, 120_000);
+  assert.equal(weighing.amountPaise, 360_000);
+  assert.ok([labour, weighing].every(line => line.deductedFromSellerNet && line.source === "model_assumption" && line.evidenceKind === "model_assumption"));
+  for (const line of [labour, weighing]) {
+    const assumption = assumptionRegistry.assumptions.find(item => item.id === line.assumptionId);
+    assert.equal(line.sourceUrl, assumption?.sourceUrl);
+    assert.match(line.sourceUrl ?? "", /financialexpress\.com/);
+    assert.match(line.basis, /2020 Khamgaon jowar/);
+  }
+  const sellerTotal = route.costLines.filter(line => line.deductedFromSellerNet).reduce((sum, line) => sum + line.amountPaise, 0);
+  assert.equal(route.totalSellerBorneCostPaise, sellerTotal);
+  assert.equal(route.netRealizationPaise, route.grossSaleValuePaise - sellerTotal);
+  assert.equal(route.economicCoverageStatus, "PROVISIONAL");
 });

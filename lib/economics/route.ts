@@ -51,7 +51,8 @@ function resolveAssumption(assumptionId: string, marketId?: string, commodityId?
 }
 
 export { HAVERSINE_EARTH_RADIUS_METRES, haversineMetres };
-export const ROUTE_ENGINE_VERSION = "1.0.0" as const;
+export const ROUTE_ENGINE_VERSION = "1.1.0" as const;
+export const SUPPORTED_ROUTE_ENGINE_VERSIONS = ["1.0.0", ROUTE_ENGINE_VERSION] as const;
 export const ROUTE_ROUNDING = "half_up" as const;
 export const MAX_ROUTE_QUANTITY_KG = 100_000_000;
 export const MAX_STORAGE_DAYS = 3_650;
@@ -211,6 +212,8 @@ export const RouteCostLineSchema = z.strictObject({
   deductedFromSellerNet: z.boolean(),
   amountPaise: paise,
   basis: nonEmptyString,
+  sourceUrl: z.httpUrl().optional(),
+  sourceTitle: nonEmptyString.optional(),
   source: z.enum([
     "market_schedule",
     "statewide_rule",
@@ -251,7 +254,7 @@ export const RouteOriginRefSchema = z.union([
 export type RouteOriginRef = z.infer<typeof RouteOriginRefSchema>;
 
 export const RouteResultSchema = z.strictObject({
-  engineVersion: z.literal(ROUTE_ENGINE_VERSION),
+  engineVersion: z.enum(SUPPORTED_ROUTE_ENGINE_VERSIONS),
   origin: RouteOriginRefSchema,
   destination: RouteMarketRefSchema,
   commodity: z.strictObject({
@@ -659,6 +662,8 @@ function toCostLine(
     deductedFromSellerNet,
     amountPaise,
     basis,
+    sourceUrl: assumption.sourceUrl,
+    sourceTitle: assumption.sourceTitle,
     source,
   };
 }
@@ -932,40 +937,33 @@ export async function calculateRouteEconomics(
     "weighing-tolai-lasalgaon",
   ] as const;
 
-  for (const assumptionId of sellerLabourAssumptionIds) {
-    const resolved = resolveAssumption(
-      assumptionId,
-      request.destinationMarketId,
-      request.commodityId,
-    );
-    if (!assumptionApplies(resolved.assumption, destinationMarket.state)) {
-      continue;
-    }
+  const labour = sellerLabourAssumptionIds.map((id) => resolveAssumption(id, request.destinationMarketId, request.commodityId));
+  const specificHandling = labour.slice(0, 3).some(item => !item.unresolved);
+  const fallbackHandling = destinationMarket.state === "Maharashtra" && !specificHandling ? resolveAssumption("labour-hamali-khamgaon-estimate") : undefined;
+  const fallbackWeighing = destinationMarket.state === "Maharashtra" && labour[3].unresolved ? resolveAssumption("weighing-tolai-khamgaon-estimate") : undefined;
+
+  function addLabourCost(resolved: ResolvedAssumption, chargeType: string): void {
+    const amount = mulDivRound(requestedKg, resolved.assumption.value, KG_PER_QUINTAL);
+    const isProxy = resolved.source === "model_assumption";
+    costLines.push(toCostLine(resolved.assumption, amount,
+      `${resolved.assumption.value} paise/quintal x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal.${isProxy ? " Estimated using a 2020 Khamgaon jowar transaction as a proxy; not a local quote." : ""}`,
+      resolved.source, chargeType));
+    usedAssumptions.push({ id: resolved.assumption.id, version: resolved.assumption.version, appliesTo: resolved.assumption.appliesTo });
+  }
+  if (fallbackHandling) addLabourCost(fallbackHandling, "hamali");
+  for (let index = 0; index < labour.length; index++) {
+    const resolved = labour[index];
+    if (!assumptionApplies(resolved.assumption, destinationMarket.state)) continue;
     if (resolved.unresolved) {
+      if ((index < 3 && fallbackHandling) || (index === 3 && fallbackWeighing)) continue;
       pushUnresolvedSellerCharge(resolved);
       continue;
     }
-    const amount = mulDivRound(
-      requestedKg,
-      resolved.assumption.value,
-      KG_PER_QUINTAL,
-    );
-    costLines.push(
-      toCostLine(
-        resolved.assumption,
-        amount,
-        `${resolved.assumption.value} paise/quintal x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal.`,
-        resolved.source,
-        chargeTypeForAssumption[assumptionId] ?? assumptionId,
-      ),
-    );
-    if (!usedAssumptions.some((entry) => entry.id === resolved.assumption.id)) {
-      usedAssumptions.push({
-        id: resolved.assumption.id,
-        version: resolved.assumption.version,
-        appliesTo: resolved.assumption.appliesTo,
-      });
-    }
+    addLabourCost(resolved, chargeTypeForAssumption[sellerLabourAssumptionIds[index]] ?? sellerLabourAssumptionIds[index]);
+  }
+  if (fallbackWeighing) addLabourCost(fallbackWeighing, "weighing");
+  if (fallbackHandling || fallbackWeighing) {
+    warnings.push("Labour estimates use a 2020 Khamgaon jowar transaction as a rough proxy, not current destination-specific rates; actual charges and packaging may differ.");
   }
 
   if (request.storageDays !== undefined && request.storageDays > 0) {
@@ -1276,7 +1274,7 @@ export async function calculateRouteEconomics(
     },
     warnings,
     economicCoverageStatus:
-      unresolvedSellerChargeTypes.length > 0
+      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing)
         ? "PROVISIONAL"
         : "COMPLETE",
     unresolvedSellerChargeTypes,
@@ -1284,7 +1282,7 @@ export async function calculateRouteEconomics(
     materialSellerChargesUnresolved:
       unresolvedSellerChargeTypes.length > 0,
     economicCoverageConfidence:
-      unresolvedSellerChargeTypes.length > 0 ? "medium" : "high",
+      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing) ? "medium" : "high",
   };
 
   const parsed = RouteResultSchema.parse(result);

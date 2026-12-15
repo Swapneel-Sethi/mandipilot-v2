@@ -4,7 +4,7 @@ import { z, ZodError } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
   type: "json",
 };
-import { assumptionRegistry } from "../economics/assumptions.ts";
+import { assumptionRegistry, LEGACY_ASSUMPTION_PROVENANCE } from "../economics/assumptions.ts";
 import {
   COMPARISON_OBJECTIVE,
   COMPARISON_TIE_BREAKER_POLICY,
@@ -25,6 +25,7 @@ import {
 } from "../economics/compare.ts";
 import {
   ROUTE_ENGINE_VERSION,
+  SUPPORTED_ROUTE_ENGINE_VERSIONS,
   ROUTE_ROUNDING,
   type RouteResult,
   type RouteCostLine,
@@ -143,7 +144,7 @@ export const DecisionEconomicsSummarySchema = z.strictObject({
   netPerTonnePaise: paise,
   distanceMetres: z.int().nonnegative(),
   calculation: z.strictObject({
-    routeEngineVersion: z.literal(ROUTE_ENGINE_VERSION),
+    routeEngineVersion: z.enum(SUPPORTED_ROUTE_ENGINE_VERSIONS),
     comparisonEngineVersion: z.literal(COMPARE_ENGINE_VERSION),
     scenarioEngineVersion: z.literal(SCENARIO_ENGINE_VERSION),
     assumptionRegistryVersion: nonEmptyString,
@@ -843,7 +844,7 @@ function verifyEconomicsSummary(
     [
       "assumptionRegistryVersion",
       summary.calculation.assumptionRegistryVersion,
-      assumptionRegistry.registryVersion,
+      route.assumptions.registryVersion,
     ],
   ];
 
@@ -890,14 +891,16 @@ function verifyProvenance(artifact: DecisionArtifact): string | undefined {
   }
 
   const assumptions = artifact.provenance.assumptions;
+  const expectedAssumptions = artifact.rankedCandidates.every(candidate => candidate.route.engineVersion === "1.0.0")
+    ? LEGACY_ASSUMPTION_PROVENANCE : assumptionRegistry;
   const assumptionComparisons: Array<[string, unknown, unknown]> = [
     [
       "registryVersion",
       assumptions.registryVersion,
-      assumptionRegistry.registryVersion,
+      expectedAssumptions.registryVersion,
     ],
-    ["publishedAt", assumptions.publishedAt, assumptionRegistry.publishedAt],
-    ["currency", assumptions.currency, assumptionRegistry.currency],
+    ["publishedAt", assumptions.publishedAt, expectedAssumptions.publishedAt],
+    ["currency", assumptions.currency, expectedAssumptions.currency],
   ];
   const assumptionMismatch = assumptionComparisons.find(
     ([, actual, expected]) => actual !== expected,

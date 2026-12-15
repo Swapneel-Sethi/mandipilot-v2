@@ -15,6 +15,7 @@ import {
 } from "../../../lib/economics/scenario.ts";
 import {
   RouteEconomicsError,
+  ROUTE_ENGINE_VERSION,
   RouteResultSchema,
   type RouteResult,
 } from "../../../lib/economics/route.ts";
@@ -706,6 +707,9 @@ async function scenarioPost(request: Request): Promise<Response> {
     }
 
     const baselineRoute = recommendedRoute.route;
+    if (baselineRoute.engineVersion !== ROUTE_ENGINE_VERSION) {
+      return errorResponse("INVALID_BASELINE", "This historical decision uses an earlier cost model. Run a new comparison to use the current scenario calculator; the historical decision remains unchanged.", 409);
+    }
     const scenarioBaseline = scenarioBaselineFromArtifact(baseline);
 
     // 4. Only now is the deterministic scenario engine invoked.

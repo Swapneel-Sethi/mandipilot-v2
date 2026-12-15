@@ -5,6 +5,7 @@ import marketLocationsJson from "../../data/market-locations.json" with {
 };
 import {
   assumptionRegistry,
+  LEGACY_ASSUMPTION_PROVENANCE,
 } from "./assumptions.ts";
 import {
   MAX_ROUTE_QUANTITY_KG,
@@ -878,6 +879,16 @@ function verifyPriceAmbiguity(
 }
 
 function verifyAssumptions(route: RouteResult): string | undefined {
+  for (const line of route.costLines) {
+    if (line.assumptionId !== "labour-hamali-khamgaon-estimate" && line.assumptionId !== "weighing-tolai-khamgaon-estimate") continue;
+    const assumption = assumptionById.get(line.assumptionId);
+    if (!assumption || line.source !== "model_assumption" || line.evidenceKind !== "model_assumption" ||
+        line.payer !== "farmer_seller" || !line.deductedFromSellerNet ||
+        line.amountPaise !== roundRatio(route.quantity.requestedKg, assumption.value, 100) ||
+        !route.assumptions.used.some(used => used.id === line.assumptionId)) {
+      return `Route ${route.destination.id} has an invalid fallback estimate ${line.assumptionId}.`;
+    }
+  }
   for (const used of route.assumptions.used) {
     const assumption = assumptionById.get(used.id);
     if (assumption === undefined) {
@@ -1247,7 +1258,7 @@ export function verifyDecisionEvidence(
     assumptionFailures.every((failure) => failure === undefined) &&
       sameJson(
         payload.provenance.assumptions,
-        assumptionProvenance(),
+        payload.candidates.every(candidate => candidate.route.engineVersion === "1.0.0") ? LEGACY_ASSUMPTION_PROVENANCE : assumptionProvenance(),
       ),
     firstFailure(assumptionFailures) ??
       "Assumption provenance metadata does not match the validated registry.",

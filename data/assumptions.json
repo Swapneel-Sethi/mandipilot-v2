@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "registryVersion": "1.0.0",
-  "publishedAt": "2026-12-11T00:00:00Z",
+  "registryVersion": "1.1.0",
+  "publishedAt": "2026-12-15T00:00:00Z",
   "currency": "INR",
   "valueConvention": {
     "money": "integer_paise",
@@ -311,6 +311,50 @@
       "effectiveDate": "2026-12-11",
       "effectiveDateNote": "PIB release based on the NABCONS 2022 study; the registry uses its adoption date.",
       "sourceRetrievedAt": "2026-12-11T00:00:00Z"
+    },
+    {
+      "id": "labour-hamali-khamgaon-estimate",
+      "category": "labour",
+      "label": "Loading / unloading / handling (combined estimate)",
+      "scopeType": "model_assumption",
+      "value": 400,
+      "unit": "paise_per_quintal",
+      "costBearer": "farmer_seller",
+      "farmerNetEffect": "deduct",
+      "evidenceKind": "model_assumption",
+      "sourceUrl": "https://www.financialexpress.com/policy/economy-why-apmc-reforms-not-helping-farmers-1813937/",
+      "sourceTitle": "Financial Express: Khamgaon farmer market charges (2020)",
+      "sourceNote": "A 2020 Financial Express report describes a Khamgaon farmer paying INR 4 per quintal for hamali, defined as loading/unloading. Used as a broad proxy for combined handling; no additional handling fee is assumed.",
+      "limitations": "Unofficial historical report of one jowar transaction in Khamgaon, extrapolated to other markets and commodities solely as a rough planning proxy. Not a current local rate or quote; packaging, commodity, payer and local practices vary. The report notes that weighing and labour may overlap in some schedules; confirm charges to avoid double counting.",
+      "jurisdiction": "Maharashtra, India",
+      "appliesTo": "Fallback proxy when a destination-specific market schedule is unavailable",
+      "defaultIncluded": true,
+      "version": "1.0.0",
+      "effectiveDate": "2020-01-06",
+      "effectiveDateNote": "Date of the news report; not a current market tariff.",
+      "sourceRetrievedAt": "2026-12-15T00:00:00Z"
+    },
+    {
+      "id": "weighing-tolai-khamgaon-estimate",
+      "category": "labour",
+      "label": "Weighing (estimated)",
+      "scopeType": "model_assumption",
+      "value": 1200,
+      "unit": "paise_per_quintal",
+      "costBearer": "farmer_seller",
+      "farmerNetEffect": "deduct",
+      "evidenceKind": "model_assumption",
+      "sourceUrl": "https://www.financialexpress.com/policy/economy-why-apmc-reforms-not-helping-farmers-1813937/",
+      "sourceTitle": "Financial Express: Khamgaon farmer market charges (2020)",
+      "sourceNote": "A 2020 Financial Express report describes a Khamgaon farmer paying INR 12 per quintal for weighing.",
+      "limitations": "Unofficial historical report of one jowar transaction in Khamgaon, extrapolated to other markets and commodities solely as a rough planning proxy. Not a current local rate or quote; packaging, commodity, payer and local practices vary. The report notes that weighing and labour may overlap in some schedules; confirm charges to avoid double counting.",
+      "jurisdiction": "Maharashtra, India",
+      "appliesTo": "Fallback proxy when a destination-specific market schedule is unavailable",
+      "defaultIncluded": true,
+      "version": "1.0.0",
+      "effectiveDate": "2020-01-06",
+      "effectiveDateNote": "Date of the news report; not a current market tariff.",
+      "sourceRetrievedAt": "2026-12-15T00:00:00Z"
     }
   ]
 }
