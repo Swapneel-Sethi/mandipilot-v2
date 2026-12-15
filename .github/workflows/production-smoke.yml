@@ -3,41 +3,48 @@ on:
   push:
     branches: ["arena/90483448-mandipilot-v2"]
     paths: [".github/workflows/production-smoke.yml"]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  smoke:
+  diagnostics:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Exercise refresh and Ask
+      - uses: actions/checkout@v4
+      - name: Diagnose upstream coverage
         run: |
           python3 - <<'PY'
-          import json, urllib.request, urllib.error, sys
-          base = 'https://mandipilot-v2.vercel.app'
-          def post(path, data):
-              req = urllib.request.Request(base + path, data=json.dumps(data).encode(), headers={'Content-Type':'application/json'}, method='POST')
+          import json, urllib.request, urllib.parse, concurrent.futures
+          base = 'https://api.dharun.dev/v1/mandi'
+          def get(params):
+              url = base + '?' + urllib.parse.urlencode(params)
+              req = urllib.request.Request(url, headers={'User-Agent':'MandiPilot/2.0','Accept':'application/json'})
+              with urllib.request.urlopen(req, timeout=20) as res: return json.load(res)
+          def part(pair):
+              state,district=pair
+              params={'state':state,'limit':1000,'utm_medium':'mandipilot'}
+              if district: params['district']=district
               try:
-                  with urllib.request.urlopen(req, timeout=110) as response: return response.status, response.read().decode()
-              except urllib.error.HTTPError as error: return error.code, error.read().decode()
-          status, text = post('/api/market-data/check-refresh', {})
-          print('::notice title=Refresh result::' + str(status) + ' ' + text.replace('%','%25').replace('\n','%0A'), flush=True)
-          status, text = post('/api/agent', {'prompt':'I have 30 tonnes of apples in Nashik. Where should I sell these?'})
-          print('AGENT_HTTP', status, flush=True)
-          events = [json.loads(line[6:]) for line in text.splitlines() if line.startswith('data: ')]
-          for event in events:
-              if event.get('type') in ('tool_result','error'):
-                  print('EVENT', json.dumps(event, ensure_ascii=False), flush=True)
-              if event.get('type') == 'completion':
-                  artifact = event.get('decisionArtifact') or {}
-                  print('COMPLETION', json.dumps({'text':event.get('text'), 'decisionId':event.get('decisionArtifactId'), 'snapshot':artifact.get('provenance', {}).get('snapshot')}), flush=True)
-          summaries = [{'tool': e.get('toolName'), 'ok': e.get('ok'), 'display': e.get('display')} for e in events if e.get('type') == 'tool_result']
-          completions = [e for e in events if e.get('type') == 'completion']
-          if completions:
-              done = completions[-1]
-              artifact = done.get('decisionArtifact') or {}
-              summary = {'id':done.get('decisionArtifactId'), 'snapshot':artifact.get('provenance',{}).get('snapshot'), 'text':done.get('text'), 'tools':[{'tool':t['tool'],'ok':t['ok']} for t in summaries]}
-              print('::notice title=Ask result::' + json.dumps(summary, ensure_ascii=True).replace('%','%25'), flush=True)
-          if not any(e.get('type') == 'completion' and e.get('decisionArtifactId') for e in events):
-              print('No verified decision artifact was returned', flush=True)
-              sys.exit(1)
+                  obj=get(params)
+                  return {'state':state,'district':district,'total':obj['meta']['total'],'count':len(obj['data']), 'version':obj['meta'].get('source',{}).get('version'), 'records':obj['data']}
+              except Exception as e:
+                  return {'state':state,'district':district,'error':repr(e)}
+          try:
+              top=get({'limit':1,'utm_medium':'mandipilot'})
+              bundled=json.load(open('data/market-snapshot.json'))
+              markets=bundled['markets']
+              states=sorted({m['state'] for m in markets})
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool: results=list(pool.map(part,[(s,None) for s in states]))
+              failures=[{k:v for k,v in r.items() if k!='records'} for r in results if r.get('error') or r['total']<=1000 and r['count']!=r['total']]
+              needs=[r['state'] for r in results if not r.get('error') and r['total']>1000]
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+                  districts=list(pool.map(part,[(s,d) for s in needs for d in sorted({m['district'] for m in markets if m['state']==s})]))
+              failures += [{k:v for k,v in r.items() if k!='records'} for r in districts if r.get('error') or r['count']!=r['total']]
+              districtTotals={s:sum(r.get('total',0) for r in districts if r['state']==s) for s in needs}
+              counts={r['state']:r['total'] for r in results if r['state'] in needs}
+              records=[x for r in results if not r.get('error') and r['total']<=1000 for x in r['records']] + [x for r in districts if not r.get('error') for x in r['records']]
+              unique=len({json.dumps(r,sort_keys=True) for r in records})
+              summary={'top':top['meta']['total'],'state_total':sum(r.get('total',0) for r in results),'large_state_totals':counts,'district_totals':districtTotals,'fetched':len(records),'unique':unique,'failures':failures[:8]}
+              print('::notice title=Mirror diagnostics::'+json.dumps(summary),flush=True)
+          except Exception as e: print('::error title=Mirror diagnostics::'+repr(e),flush=True); raise
           PY
