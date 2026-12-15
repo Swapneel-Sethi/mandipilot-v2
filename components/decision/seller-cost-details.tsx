@@ -24,7 +24,7 @@ export function SellerCostDetails({
     typeof route.destination?.id === "string" && typeof route.commodity?.id === "string" &&
     Number.isSafeInteger(route.quantity?.requestedKg) && (route.quantity?.requestedKg ?? 0) > 0 &&
     Number.isSafeInteger(route.grossSaleValuePaise) && (route.grossSaleValuePaise ?? -1) >= 0 &&
-    Number.isSafeInteger(route.netRealizationPaise) && (route.netRealizationPaise ?? -1) >= 0;
+    Number.isSafeInteger(route.netRealizationPaise);
   return (
     <details className="mt-1 text-left text-[12px] leading-[18px] text-ink-soft">
       <summary className="cursor-pointer font-medium text-action-strong hover:underline">

@@ -86,7 +86,9 @@ test("indicative overlay applies only explicit unresolved seller charges", async
     { chargeType: "commission", payer: "buyer", approximateAmountPaise: 2_000 },
   ]);
   assert.deepEqual(overlay, { totalPaise: 3_000, netPaise: 97_000, remaining: ["weighing"] });
-  assert.equal(indicativeSellerOverlay(1000, ["hamali"], [{ chargeType: "loading", payer: "seller", approximateAmountPaise: 1001 }]), null);
+  assert.deepEqual(indicativeSellerOverlay(1000, ["hamali"], [{ chargeType: "loading", payer: "seller", approximateAmountPaise: 1001 }]), { totalPaise: 1001, netPaise: -1, remaining: [] });
+  assert.deepEqual(indicativeSellerOverlay(-1000, ["hamali"], [{ chargeType: "loading", payer: "seller", approximateAmountPaise: 1001 }]), { totalPaise: 1001, netPaise: -2001, remaining: [] });
+  assert.equal(indicativeSellerOverlay(Number.MIN_SAFE_INTEGER, ["hamali"], [{ chargeType: "loading", payer: "seller", approximateAmountPaise: 1 }]), null);
 });
 
 test("payer must be explicitly established in the verbatim quote", () => {

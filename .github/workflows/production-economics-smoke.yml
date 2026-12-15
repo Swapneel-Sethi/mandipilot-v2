@@ -42,5 +42,5 @@ jobs:
             const storage = scenario.scenario.costLines.find(item => item.assumptionId === 'storage-mswc-bajari-proxy');
             assert.ok(storage && storage.amountPaise > 0 && storage.deductedFromSellerNet);
             console.log('Production comparison, estimates, buyer exclusion, net and storage verified.');
-          })().catch(error => { console.error(error); process.exit(1); });
+          })().catch(error => { console.error(error); console.log('::error::' + String(error.stack || error).replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')); process.exit(1); });
           JS

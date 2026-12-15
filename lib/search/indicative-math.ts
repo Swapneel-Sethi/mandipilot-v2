@@ -4,7 +4,7 @@ export function indicativeSellerOverlay(
   unresolvedSellerChargeTypes: readonly string[],
   estimates: readonly { chargeType: string; payer: "seller" | "buyer" | "unknown"; approximateAmountPaise: number }[],
 ): { totalPaise: number; netPaise: number; remaining: string[] } | null {
-  if (!Number.isSafeInteger(baselineNetPaise) || baselineNetPaise < 0) return null;
+  if (!Number.isSafeInteger(baselineNetPaise)) return null;
   const unresolved = new Set(unresolvedSellerChargeTypes);
   const applied = new Set<string>();
   let totalPaise = 0;
@@ -13,7 +13,7 @@ export function indicativeSellerOverlay(
     if (estimate.payer !== "seller" || !unresolved.has(chargeType) || applied.has(chargeType) ||
         !Number.isSafeInteger(estimate.approximateAmountPaise) || estimate.approximateAmountPaise < 0) continue;
     totalPaise += estimate.approximateAmountPaise;
-    if (!Number.isSafeInteger(totalPaise) || totalPaise > baselineNetPaise) return null;
+    if (!Number.isSafeInteger(totalPaise) || !Number.isSafeInteger(baselineNetPaise - totalPaise)) return null;
     applied.add(chargeType);
   }
   if (applied.size === 0) return null;
