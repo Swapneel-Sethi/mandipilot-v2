@@ -1,0 +1,45 @@
+name: One-time supplemental location verification
+on:
+  push:
+    branches: ["arena/90483448-mandipilot-v2"]
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify live locations and scenario
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const primary=require('./data/market-locations.json');
+          const supplemental=require('./data/market-locations-supplemental.json');
+          const base='https://mandipilot-v2.vercel.app';
+          const key=m=>JSON.stringify([m.state,m.district,m.canonicalMarketName??m.name]);
+          (async()=>{
+            const get=async p=>{const r=await fetch(base+p);assert.ok(r.ok,`${p}: ${r.status}`);return r.json()};
+            const post=async(p,b)=>{const r=await fetch(base+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const t=await r.text();assert.equal(r.status,200,`${p} ${r.status} ${t.slice(0,500)}`);return JSON.parse(t)};
+            const all=await get('/api/markets?limit=500');
+            const locations=new Set([...primary.locations,...supplemental.entries.map(e=>e.location)].map(key));
+            const counts=new Map();for(const m of all.markets)counts.set(key(m),(counts.get(key(m))??0)+1);
+            const missing=all.markets.filter(m=>!locations.has(key(m))||counts.get(key(m))!==1);
+            console.log(`LIVE-COVERAGE ${all.markets.length-missing.length}/${all.markets.length}; missing: ${missing.map(m=>m.district+' / '+m.name).join(' | ')}`);
+            let scenarios=0;
+            for(const {location} of supplemental.entries){
+              const market=all.markets.find(m=>key(m)===key(location));assert.ok(market,`Market missing: ${location.canonicalMarketName}`);
+              const rows=(await get('/api/markets?marketId='+encodeURIComponent(market.id)+'&limit=500')).prices;
+              let verified=false;
+              for(const row of rows){
+                const prices=(await get('/api/markets?commodityId='+encodeURIComponent(row.commodityId)+'&limit=500')).prices;
+                const other=prices.find(p=>p.marketId!==market.id&&p.grade===row.grade&&p.date===row.date&&locations.has(key(all.markets.find(m=>m.id===p.marketId)??{})));
+                if(!other)continue;
+                const c=await post('/api/compare',{originLocation:'Nashik',commodityId:row.commodityId,quantityKg:10000,quantityUnit:'kg',destinationMarketIds:[market.id,other.marketId],priceSelection:{field:'modal',date:row.date,grade:row.grade}});
+                assert.equal(c.verification.passed,true);const route=c.rankedCandidates.find(c=>c.route.destination.id===market.id).route;
+                assert.equal(route.destination.coordinateSourceUrl,location.sourceUrl);assert.equal(route.destination.coordinatePrecision,'town_centroid');
+                if(!scenarios++){const s=await post('/api/scenario',{baseline:c.decisionArtifact,overrides:{storageDays:30}});assert.equal(s.verification.passed,true)}
+                console.log(`Verified ${market.name}: ${location.sourceUrl}`);verified=true;break;
+              }
+              assert.ok(verified,`No comparable live observation for ${market.name}`);
+            }
+          })().catch(e=>{console.log('::error::'+String(e.stack||e).replaceAll('%','%25').replaceAll('\n','%0A'));process.exit(1)});
+          JS
