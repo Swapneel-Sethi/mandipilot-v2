@@ -131,6 +131,7 @@ export async function POST(request: Request): Promise<Response> {
       {
         status: "unavailable",
         code: "SEARCH_PROVIDER_UNAVAILABLE",
+        ...("httpStatus" in result && result.httpStatus ? { providerStatus: result.httpStatus } : {}),
         market: { id: market.id, name: market.name, district: market.district },
         message:
           "The search provider did not answer. No rate was inferred and nothing was changed.",

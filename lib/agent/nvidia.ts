@@ -2,7 +2,7 @@ import type { AdaptionConfig, AdaptionResponse, AdaptionResponseRequest, Adaptio
 
 /** NVIDIA NIM's OpenAI-compatible Chat Completions endpoint is stateless. */
 export const NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1";
-export const NVIDIA_DEFAULT_MODEL = "meta/llama-3.3-70b-instruct";
+export const NVIDIA_DEFAULT_MODEL = "nvidia/nemotron-3-ultra-550b-a55b";
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

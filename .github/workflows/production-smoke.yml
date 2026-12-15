@@ -23,7 +23,7 @@ jobs:
             const researchResponse = await fetch(root + '/api/market-charges', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({marketId:markets.markets[0].id, commodityId:'invalid-for-search-only', quantityKg:1000, grossSaleValuePaise:100000})});
             const research = await researchResponse.json();
             console.log('Charge research status:', researchResponse.status, research.status, 'sources:', research.sources?.length ?? 0);
-            if (!researchResponse.ok || research.status === 'unavailable' || research.status === 'unconfigured') console.error('::warning::Tavily research unavailable');
+            if (!researchResponse.ok || research.status === 'unavailable' || research.status === 'unconfigured') console.error('::warning::Tavily research unavailable, provider status: ' + research.providerStatus);
 
             const response = await fetch(root + '/api/agent', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({prompt:'I have 30 tonnes of apples in Nashik. Where should I sell them?'}) });
             if (!response.ok) throw Error('Ask status: ' + response.status);

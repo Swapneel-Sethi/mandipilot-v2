@@ -5,7 +5,7 @@ export type TavilySearchResult =
   | { status: "ok"; query: string; sources: TavilySource[] }
   | { status: "empty"; query: string }
   | { status: "unconfigured" }
-  | { status: "unavailable" };
+  | { status: "unavailable"; httpStatus?: number };
 
 export function classifyUrl(value: unknown): "government" | "unverified" | null {
   if (typeof value !== "string") return null;
@@ -25,6 +25,7 @@ export async function searchTavilyMarketCharges(
   if (!key) return { status: "unconfigured" };
   const base = `${input.marketName} ${input.district} Maharashtra APMC market charges commission hamali tolai`;
   const fetchImpl = options?.fetchImpl ?? fetch;
+  let upstreamStatus: number | undefined;
   async function run(query: string): Promise<TavilySource[] | null> {
     try {
       const response = await fetchImpl("https://api.tavily.com/search", {
@@ -32,7 +33,7 @@ export async function searchTavilyMarketCharges(
         body: JSON.stringify({ query, search_depth: "basic", max_results: 8, include_raw_content: false, include_answer: false }),
         cache: "no-store", signal: AbortSignal.timeout(12_000),
       });
-      if (!response.ok) return null;
+      if (!response.ok) { upstreamStatus = response.status; return null; }
       const payload: unknown = await response.json();
       if (typeof payload !== "object" || payload === null || !Array.isArray((payload as { results?: unknown }).results)) return null;
       const sources: TavilySource[] = [];
@@ -50,10 +51,10 @@ export async function searchTavilyMarketCharges(
   // Known validated schedules are handled before calling this function. Search
   // official domains first, then look for explicitly unverified private leads.
   const official = await run(`${base} site:gov.in`);
-  if (official === null) return { status: "unavailable" };
+  if (official === null) return { status: "unavailable", httpStatus: upstreamStatus };
   const government = official.filter(item => item.sourceType === "government");
   const wider = await run(base);
-  if (wider === null) return government.length ? { status: "ok", query: base, sources: government.slice(0, 8) } : { status: "unavailable" };
+  if (wider === null) return government.length ? { status: "ok", query: base, sources: government.slice(0, 8) } : { status: "unavailable", httpStatus: upstreamStatus };
   const combined = [...government, ...wider.filter(item => !government.some(source => source.url === item.url))];
   return combined.length ? { status: "ok", query: base, sources: combined.slice(0, 8) } : { status: "empty", query: base };
 }
