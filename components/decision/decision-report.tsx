@@ -325,6 +325,9 @@ function VerifiedReport({
               <span className="ml-1 block text-[12px] text-muted">
                 {recommended ? distanceMethodLabel(recommended.route.distance.method) : "Directly sourced"}
               </span>
+              <span className="mt-1 block text-[12px] leading-4 text-muted">
+                Location proxies may represent a wider administrative area rather than the market yard; freight and rank are estimates.
+              </span>
             </dd>
           </div>
           <div>

@@ -853,8 +853,10 @@ export default async function SourcesPage() {
             Freight rate is a benchmark assumption, not a quoted route rate.
           </li>
           <li>
-            Route distance uses validated market coordinates from the cached
-            location registry.
+            Route distance uses coordinates from the cached location registry.
+            Some legacy records labeled town centroids are actually wider
+            administrative-area centroids, not verified market premises; their
+            distance and freight estimates can be substantially less precise.
           </li>
           <li>
             Current route distance is Haversine great-circle distance. It is an
