@@ -212,18 +212,22 @@ Lasalgaon APMC market schedule values are applied only where the official schedu
 
 ## Geography
 
-Current coordinate coverage:
+Bundled snapshot coordinate coverage (the refreshed live snapshot can differ):
 
 | Scope | Markets | Resolved | Unresolved |
 |---|---:|---:|---:|
-| Full snapshot | 1,851 | 173 | 1,678 |
-| Maharashtra | 183 | 173 | 10 |
+| Full snapshot | 1,851 | 180 | 1,671 |
+| Maharashtra | 183 | 180 | 3 |
+
+Four additional reviewed locality proxies cover Malegaon, Karad, Ahilyanagar and Digras when those exact market identities occur in a refreshed snapshot. They are not verified market premises.
 
 Unresolved markets remain unresolved. The system does not guess coordinates or fabricate matches.
 
 Distance currently uses Haversine great-circle estimation over validated coordinates. It is an estimated straight-line distance, not road routing distance. No runtime routing API is called.
 
-Coordinates come from cached OpenStreetMap Nominatim geocoding. Attribution and license metadata are stored in `data/market-locations.json`. Runtime geocoding is disabled.
+Coordinates come from cached OpenStreetMap Nominatim geocoding. Attribution and license metadata are stored in `data/market-locations.json`. Runtime geocoding is disabled. Some legacy records labeled town centroids are actually administrative-boundary centroids and can be much less precise than market-yard locations.
+
+`data/market-location-history.json` pins the registration generation and content hash of each primary and supplemental location. Do not backdate a newly reviewed identity to the date its coordinates were first captured. Registry updates must preserve historical records and deliberately update the immutable generation history, provenance support, and tests; unregistered or altered records fail closed at startup.
 
 ## Decision Artifact
 
@@ -274,7 +278,7 @@ Current limitations are:
 
 - The snapshot is captured, not live.
 - Current observed price coverage is one observation date.
-- Route coordinate coverage is much smaller than price-market coverage: 173 resolved coordinates versus 1,851 snapshot markets.
+- Bundled route coordinate coverage is much smaller than price-market coverage: 180 resolved coordinates versus 1,851 snapshot markets. Refreshed coverage differs.
 - Haversine distance is not road distance.
 - Some commercial cost assumptions are model or benchmark rates.
 - Lasalgaon schedule rates are market-specific and commodity-specific; they are NOT reused for other markets.
