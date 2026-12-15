@@ -14,8 +14,11 @@ function makeRefresh() {
   // Reproduce pre-fix Blob IDs while preserving exact market identity.
   const ids = new Map(snapshot.markets.map((market, index) => [market.id, `mkt-live-${index}`]));
   snapshot.markets.forEach(market => { market.id = ids.get(market.id)!; });
+  const commodityIds = new Map(snapshot.commodities.map((item, index) => [item.id, `cmd-live-${index}`]));
+  snapshot.commodities.forEach(item => { item.id = commodityIds.get(item.id)!; });
   snapshot.priceObservations.forEach((row, index) => {
     row.marketId = ids.get(row.marketId)!;
+    row.commodityId = commodityIds.get(row.commodityId)!;
     row.id = `obs-live-${index}`;
     row.date = "2026-12-14";
     row.minPaisePerQtl += 100;
@@ -33,10 +36,12 @@ test("refreshed IDs and prices flow from search through verified decision and pr
   const refreshed = makeRefresh();
   await withEconomicsContext(refreshed, async () => {
     const search = JSON.parse((await executeAgentTool("search_markets", { state: "Maharashtra", commodityQuery: "apples", limit: 50 })).output);
-    const rows = search.rows.filter((r: { commodityId: string; marketName: string; hasValidatedCoordinates: boolean }) => r.commodityId === "cmd-apple-other-a53a765347" && r.marketName !== "APMC Nasik" && r.hasValidatedCoordinates).slice(0, 4);
+    const apple = refreshed.listCommodities().find(c => c.name === "Apple" && c.variety === "Other")!;
+    assert.ok(apple.id.startsWith("cmd-live-"));
+    const rows = search.rows.filter((r: { commodityId: string; marketName: string; hasValidatedCoordinates: boolean }) => r.commodityId === apple.id && r.marketName !== "APMC Nasik" && r.hasValidatedCoordinates).slice(0, 4);
     assert.equal(rows.length, 4);
     assert.ok(rows.every((r: { marketId: string }) => r.marketId.startsWith("mkt-live-")));
-    const result = await executeAgentTool("compare_routes", { originLocation: "Nashik", commodityId: "cmd-apple-other-a53a765347", quantityKg: 30_000, destinationMarketIds: rows.map((r: { marketId: string }) => r.marketId), priceSelection: { field: "modal", grade: "Local" } });
+    const result = await executeAgentTool("compare_routes", { originLocation: "Nashik", commodityId: apple.id, quantityKg: 30_000, destinationMarketIds: rows.map((r: { marketId: string }) => r.marketId), priceSelection: { field: "modal", grade: "Local" } });
     assert.equal(result.display?.kind, "tool", result.output);
     const artifact = result.authoritative?.decisionArtifact;
     assert.ok(artifact);
