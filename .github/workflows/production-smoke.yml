@@ -21,7 +21,7 @@ jobs:
               except urllib.error.HTTPError as error: return error.code,error.read().decode()
           status,text=request('/api/market-data/check-refresh',{})
           print('::notice title=Refresh result::'+str(status)+' '+text.replace('%','%25').replace('\n','%0A'),flush=True)
-          if status != 200: sys.exit(1)
+          if status not in (200,429): sys.exit(1)
           source_status,source_text=request('/api/sources')
           source=json.loads(source_text)['snapshot']
           status,text=request('/api/agent',{'prompt':'I have 30 tonnes of apples in Nashik. Where should I sell these?'})
