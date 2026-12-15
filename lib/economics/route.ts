@@ -51,8 +51,8 @@ function resolveAssumption(assumptionId: string, marketId?: string, commodityId?
 }
 
 export { HAVERSINE_EARTH_RADIUS_METRES, haversineMetres };
-export const ROUTE_ENGINE_VERSION = "1.1.0" as const;
-export const SUPPORTED_ROUTE_ENGINE_VERSIONS = ["1.0.0", ROUTE_ENGINE_VERSION] as const;
+export const ROUTE_ENGINE_VERSION = "1.2.0" as const;
+export const SUPPORTED_ROUTE_ENGINE_VERSIONS = ["1.0.0", "1.1.0", ROUTE_ENGINE_VERSION] as const;
 export const ROUTE_ROUNDING = "half_up" as const;
 export const MAX_ROUTE_QUANTITY_KG = 100_000_000;
 export const MAX_STORAGE_DAYS = 3_650;
@@ -968,7 +968,7 @@ export async function calculateRouteEconomics(
 
   if (request.storageDays !== undefined && request.storageDays > 0) {
     const storage = resolveAssumption(
-      "storage-cost-configurable",
+      "storage-mswc-bajari-proxy",
       request.destinationMarketId,
       request.commodityId,
     );
@@ -988,11 +988,8 @@ export async function calculateRouteEconomics(
       ),
     );
 
-    if (storage.assumption.value === 0) {
-      warnings.push(
-        "Storage cost used the registry's zero sentinel; no storage charge was applied. Override the assumption only with a dated, market-specific quote.",
-      );
-    }
+    usedAssumptions.push({ id: storage.assumption.id, version: storage.assumption.version, appliesTo: storage.assumption.appliesTo });
+    warnings.push("Storage uses an older MSWC Bajari dry-warehouse benchmark as an estimate, not a current local or cold-storage quote; actual rates and terms may differ.");
   }
 
   let shrinkageKg = 0;
@@ -1274,7 +1271,7 @@ export async function calculateRouteEconomics(
     },
     warnings,
     economicCoverageStatus:
-      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing)
+      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays)
         ? "PROVISIONAL"
         : "COMPLETE",
     unresolvedSellerChargeTypes,
@@ -1282,7 +1279,7 @@ export async function calculateRouteEconomics(
     materialSellerChargesUnresolved:
       unresolvedSellerChargeTypes.length > 0,
     economicCoverageConfidence:
-      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing) ? "medium" : "high",
+      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays) ? "medium" : "high",
   };
 
   const parsed = RouteResultSchema.parse(result);

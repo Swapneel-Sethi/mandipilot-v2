@@ -1028,15 +1028,15 @@ test("scenario warnings are preserved verbatim", async () => {
   assert.ok(Array.isArray(parsed.warnings.baseline), "baseline warnings is array");
   assert.ok(parsed.warnings.scenario.length >= 1, "scenario has warnings");
   assert.ok(
-    parsed.warnings.scenario.some((w) => /zero sentinel/i.test(w)),
-    "zero storage sentinel warning present",
+    parsed.warnings.scenario.some((w) => /benchmark.*estimate/i.test(w)),
+    "estimated storage warning present",
   );
 
   const sentinel = parsed.warnings.structured.find(
-    (warning) => warning.code === "zero_storage_sentinel",
+    (warning) => warning.code === "estimated_storage",
   );
   assert.ok(sentinel);
-  assert.match(sentinel.message, /zero sentinel/i);
+  assert.match(sentinel.message, /benchmark.*estimate/i);
 });
 
 // ---------------------------------------------------------------------------

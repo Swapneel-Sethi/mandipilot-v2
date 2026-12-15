@@ -6,6 +6,7 @@ import marketLocationsJson from "../../data/market-locations.json" with {
 import {
   assumptionRegistry,
   LEGACY_ASSUMPTION_PROVENANCE,
+  V11_ASSUMPTION_PROVENANCE,
 } from "./assumptions.ts";
 import {
   MAX_ROUTE_QUANTITY_KG,
@@ -1258,7 +1259,7 @@ export function verifyDecisionEvidence(
     assumptionFailures.every((failure) => failure === undefined) &&
       sameJson(
         payload.provenance.assumptions,
-        payload.candidates.every(candidate => candidate.route.engineVersion === "1.0.0") ? LEGACY_ASSUMPTION_PROVENANCE : assumptionProvenance(),
+        payload.candidates.every(candidate => candidate.route.engineVersion === "1.0.0") ? LEGACY_ASSUMPTION_PROVENANCE : payload.candidates.every(candidate => candidate.route.engineVersion === "1.1.0") ? V11_ASSUMPTION_PROVENANCE : assumptionProvenance(),
       ),
     firstFailure(assumptionFailures) ??
       "Assumption provenance metadata does not match the validated registry.",

@@ -4,9 +4,10 @@ import assumptionsJson from "../../data/assumptions.json" with {
 };
 
 export const ASSUMPTION_SCHEMA_VERSION = "1.0.0" as const;
-export const ASSUMPTION_REGISTRY_VERSION = "1.1.0" as const;
-// Retain metadata for artifacts created before fallback estimates were introduced.
+export const ASSUMPTION_REGISTRY_VERSION = "1.2.0" as const;
+// Historical decisions retain the metadata of the cost model that produced them.
 export const LEGACY_ASSUMPTION_PROVENANCE = { registryVersion: "1.0.0", publishedAt: "2026-12-11T00:00:00Z", currency: "INR" } as const;
+export const V11_ASSUMPTION_PROVENANCE = { registryVersion: "1.1.0", publishedAt: "2026-12-15T00:00:00Z", currency: "INR" } as const;
 
 const nonEmptyString = z
   .string()

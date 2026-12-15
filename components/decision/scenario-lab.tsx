@@ -14,6 +14,7 @@ import {
   parseRupeesToIntegerPaise,
 } from "../../lib/format-money";
 import type { RouteResult } from "../../lib/economics/route.ts";
+import { safeSourceUrl } from "../../lib/economics/seller-cost-details.ts";
 import type { ScenarioResponse } from "../../app/api/scenario/route.ts";
 import type { DecisionArtifact } from "../../lib/decision/artifact.ts";
 import { verifyStoredDecisionArtifact } from "./verify-artifact-action.ts";
@@ -63,7 +64,7 @@ function deltaLabel(value: number): string {
 const UNSUPPORTED_SHRINKAGE = "UNSUPPORTED_SHRINKAGE";
 const SNAPSHOT_INVALID = "SNAPSHOT_INVALID";
 const ENGINE_WARNING = "Engine warning:";
-const STORAGE_NOT_QUANTIFIED = "Storage cost not quantified in the current model. Scenario excludes a storage charge.";
+
 const STORAGE_NOT_SUPPORTED = "The current model does not support this storage or shrinkage combination.";
 const SNAPSHOT_INCONSISTENT = "The validated snapshot is inconsistent; no scenario result is rendered.";
 const LABEL_ATTR = 'label="Destination price override';
@@ -436,8 +437,15 @@ function ScenarioResultTable({ result }: { result: ScenarioResponse }): React.Re
           <p><strong>Route engine version:</strong> {result.scenario.engineVersion}</p>
           <p><strong>Scenario rounding:</strong> {result.scenario.rounding}</p>
           <p><strong>Delta rounding:</strong> {result.deltas.rounding}</p>
-          {ENGINE_WARNING}
-          {STORAGE_NOT_QUANTIFIED}
+          {result.warnings.structured.map((warning) => (
+            <p key={warning.code}>{ENGINE_WARNING} {warning.message}</p>
+          ))}
+          {result.scenario.costLines.filter(line => line.category === "storage").map(line => (
+            <p key={line.assumptionId}>
+              <strong>Storage estimate:</strong> ₹{formatPaiseAsRupees(line.amountPaise)} · Estimated. {line.basis}{" "}
+              {safeSourceUrl(line.sourceUrl) ? <a href={line.sourceUrl} target="_blank" rel="noreferrer" className="text-action-strong underline">Source: {line.sourceTitle ?? "View source"}</a> : null}
+            </p>
+          ))}
           <p><strong>Assumption registry version:</strong> {result.assumptions.registryVersion}</p>
           <p><strong>Grade:</strong> {result.assumptions.price.grade}</p>
           <p><strong>Price field:</strong> {result.assumptions.price.field}</p>

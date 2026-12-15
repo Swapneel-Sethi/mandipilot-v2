@@ -273,7 +273,7 @@ test("get_assumptions returns the versioned registry", async () => {
   const assumptions = parsed.assumptions as Array<Record<string, unknown>>;
 
   assert.equal(parsed.registryVersion, assumptionRegistry.registryVersion);
-  assert.equal(assumptions.length, 14);
+  assert.equal(assumptions.length, 15);
   assert.equal(
     assumptions.length,
     assumptionRegistry.assumptions.length,

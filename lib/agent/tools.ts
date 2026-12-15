@@ -785,9 +785,11 @@ async function executeRunScenario(
       ...(parsed.data.priceSelection === undefined
         ? {}
         : { priceSelection: parsed.data.priceSelection }),
-      ...(parsed.data.storageDays === undefined
-        ? {}
-        : { storageDays: parsed.data.storageDays }),
+      // Shrinkage needs a storage duration in the baseline. Otherwise days
+      // represent the what-if override only and must not affect the baseline.
+      ...(parsed.data.applyStorageShrinkage === true && parsed.data.storageDays !== undefined
+        ? { storageDays: parsed.data.storageDays }
+        : {}),
       ...(parsed.data.applyStorageShrinkage === undefined
         ? {}
         : { applyStorageShrinkage: parsed.data.applyStorageShrinkage }),

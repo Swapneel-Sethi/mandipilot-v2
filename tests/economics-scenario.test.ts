@@ -273,8 +273,8 @@ test("zero hold days removes baseline storage cost", async () => {
   assert.equal(storageLine(result), undefined);
   assert.equal(result.baseline.quantity.requestedKg, 10_000);
   assert.equal(result.scenario.quantity.requestedKg, 10_000);
-  assert.equal(result.deltas.netRealizationPaise, 0);
-  assert.equal(result.deltas.totalSellerBorneCostPaise, 0);
+  assert.equal(result.deltas.netRealizationPaise, 164_000);
+  assert.equal(result.deltas.totalSellerBorneCostPaise, -164_000);
   assert.equal(result.inputs.overrides.storageDays?.value, 0);
   assert.equal(result.inputs.overrides.storageDays?.unit, "days");
   assert.equal(result.assumptions.storage, null);
@@ -288,21 +288,21 @@ test("positive hold days adds the registry storage model without inventing rates
 
   const storage = storageLine(result);
   assert.ok(storage);
-  assert.equal(storage.assumptionId, "storage-cost-configurable");
-  assert.equal(storage.amountPaise, 0);
-  assert.match(storage.basis, /0 paise\/quintal\/month/);
+  assert.equal(storage.assumptionId, "storage-mswc-bajari-proxy");
+  assert.equal(storage.amountPaise, 328_000);
+  assert.match(storage.basis, /1640 paise\/quintal\/month/);
   assert.match(storage.basis, /2 month\(s\)/);
   assert.match(storage.basis, /ceil\(storageDays \/ 30\)/);
-  assert.equal(result.deltas.netRealizationPaise, 0);
+  assert.equal(result.deltas.netRealizationPaise, -328_000);
   assert.equal(result.assumptions.storage?.storageDays, 31);
   assert.equal(
     result.assumptions.storage?.assumptionId,
-    "storage-cost-configurable",
+    "storage-mswc-bajari-proxy",
   );
-  assert.equal(result.assumptions.storage?.registryValue, 0);
+  assert.equal(result.assumptions.storage?.registryValue, 1640);
   assert.ok(
     result.scenario.warnings.some((warning) =>
-      warning.includes("zero sentinel"),
+      warning.includes("dry-warehouse benchmark"),
     ),
   );
 });
@@ -442,9 +442,9 @@ test("keeps quantity and net unit conversions exact", async () => {
     route.netPerTonne.roundedPaise,
     roundRatio(route.netRealizationPaise, 1_000, route.quantity.requestedKg),
   );
-  assert.equal(result.deltas.netPerKgPaise, 99);
-  assert.equal(result.deltas.netPerQuintalPaise, 9_892);
-  assert.equal(result.deltas.netPerTonnePaise, 98_923);
+  assert.equal(result.deltas.netPerKgPaise, 83);
+  assert.equal(result.deltas.netPerQuintalPaise, 8_252);
+  assert.equal(result.deltas.netPerTonnePaise, 82_523);
   assert.equal(
     result.deltas.netPerKgPaise,
     roundRatio(result.deltas.netRealizationPaise, 1, 10_000),
@@ -749,15 +749,15 @@ test("conserves scenario arithmetic across price, freight, and storage overrides
   assert.equal(result.baseline.totalSellerBorneCostPaise, 263_503);
   assert.equal(result.baseline.netRealizationPaise, 20_736_497);
   assert.equal(result.scenario.grossSaleValuePaise, 22_000_000);
-  assert.equal(result.scenario.totalSellerBorneCostPaise, 274_276);
-  assert.equal(result.scenario.netRealizationPaise, 21_725_724);
+  assert.equal(result.scenario.totalSellerBorneCostPaise, 438_276);
+  assert.equal(result.scenario.netRealizationPaise, 21_561_724);
   assert.deepEqual(result.deltas, {
     grossSaleValuePaise: 1_000_000,
-    totalSellerBorneCostPaise: 10_773,
-    netRealizationPaise: 989_227,
-    netPerKgPaise: 99,
-    netPerQuintalPaise: 9_892,
-    netPerTonnePaise: 98_923,
+    totalSellerBorneCostPaise: 174_773,
+    netRealizationPaise: 825_227,
+    netPerKgPaise: 83,
+    netPerQuintalPaise: 8_252,
+    netPerTonnePaise: 82_523,
     rounding: "half_away_from_zero",
   });
 
@@ -805,7 +805,7 @@ test("conserves scenario arithmetic across price, freight, and storage overrides
 
   assert.equal(
     storageLine(result)?.amountPaise,
-    0,
+    164_000,
   );
   assert.equal(
     result.breakEven.destinationPrice.status,
@@ -813,7 +813,7 @@ test("conserves scenario arithmetic across price, freight, and storage overrides
   );
   assert.equal(
     result.breakEven.destinationPrice.paisePerQuintal,
-    210_108,
+    211_748,
   );
   assert.equal(
     result.breakEven.destinationPrice.appliedNetRealizationPaise,
@@ -824,10 +824,10 @@ test("conserves scenario arithmetic across price, freight, and storage overrides
     27,
   );
   assert.equal(result.breakEven.freightRate.status, "computed");
-  assert.equal(result.breakEven.freightRate.paisePerTonneKm, 2_420);
+  assert.equal(result.breakEven.freightRate.paisePerTonneKm, 2_085);
   assert.equal(
     result.breakEven.freightRate.appliedNetRealizationPaise,
-    20_736_550,
+    20_736_596,
   );
-  assert.equal(result.breakEven.freightRate.roundingGapPaise, 53);
+  assert.equal(result.breakEven.freightRate.roundingGapPaise, 99);
 });

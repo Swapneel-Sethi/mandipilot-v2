@@ -1290,24 +1290,24 @@ test("positive hold days add a storage line at the registry rate", async () => {
     result.assumptions.storage?.unit,
     "paise_per_quintal_per_month",
   );
-  assert.equal(result.assumptions.storage?.registryValue, 0);
+  assert.equal(result.assumptions.storage?.registryValue, 1640);
 
   const storage = result.scenario.costLines.find(
     (line) => line.category === "storage",
   );
   assert.ok(storage);
-  assert.equal(storage.amountPaise, 0);
+  assert.equal(storage.amountPaise, 164_000);
   assert.equal(
     result.scenario.grossSaleValuePaise,
     result.baseline.grossSaleValuePaise,
   );
 });
 
-test("storage sentinel warning is reported explicitly", async () => {
+test("storage estimate warning is reported explicitly", async () => {
   const result = await goldenScenario({ storageDays: 30 });
 
   assert.equal(result.scenario.warnings.length, 1);
-  assert.match(result.scenario.warnings[0] ?? "", /zero sentinel/i);
+  assert.match(result.scenario.warnings[0] ?? "", /benchmark.*estimate/i);
   assert.deepEqual(result.baseline.warnings, []);
 });
 

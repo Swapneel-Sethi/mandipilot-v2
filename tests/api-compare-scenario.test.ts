@@ -943,7 +943,7 @@ test("scenario distinguishes baseline from scenario explicitly", async () => {
   assert.equal(parsed.deltas.rounding, "half_away_from_zero");
 });
 
-test("scenario surfaces the zero storage sentinel as a structured warning", async () => {
+test("scenario surfaces the storage estimate as a structured warning", async () => {
   const artifact = await scenarioArtifact();
   const result = await postScenarioBody({
     baseline: artifact,
@@ -954,12 +954,12 @@ test("scenario surfaces the zero storage sentinel as a structured warning", asyn
   const parsed = ScenarioResponseSchema.parse(result.body);
 
   const sentinel = parsed.warnings.structured.find(
-    (warning) => warning.code === "zero_storage_sentinel",
+    (warning) => warning.code === "estimated_storage",
   );
   assert.ok(sentinel);
-  assert.match(sentinel.message, /zero sentinel/);
+  assert.match(sentinel.message, /benchmark.*estimate/i);
   assert.ok(
-    parsed.warnings.scenario.some((warning) => /zero sentinel/i.test(warning)),
+    parsed.warnings.scenario.some((warning) => /benchmark.*estimate/i.test(warning)),
   );
   assert.ok(
     Array.isArray(parsed.baseline.route.warnings),

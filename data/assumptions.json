@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "registryVersion": "1.1.0",
+  "registryVersion": "1.2.0",
   "publishedAt": "2026-12-15T00:00:00Z",
   "currency": "INR",
   "valueConvention": {
@@ -354,6 +354,28 @@
       "version": "1.0.0",
       "effectiveDate": "2020-01-06",
       "effectiveDateNote": "Date of the news report; not a current market tariff.",
+      "sourceRetrievedAt": "2026-12-15T00:00:00Z"
+    },
+    {
+      "id": "storage-mswc-bajari-proxy",
+      "category": "storage",
+      "label": "Storage (dry-warehouse benchmark estimate)",
+      "value": 1640,
+      "unit": "paise_per_quintal_per_month",
+      "costBearer": "farmer_seller",
+      "farmerNetEffect": "deduct",
+      "sourceUrl": "https://mswarehousing.com/MSwhs/tariff-b/",
+      "sourceTitle": "Maharashtra State Warehousing Corporation: Schedule 58, category B",
+      "sourceNote": "Schedule 58 lists 410 paise per 25 kg bag per month for Bajari, 1–200 units. The model assumes four full 25 kg bags per quintal at the first-slab rate, even for larger quantities, without rebates, to produce 1640 paise per quintal per month.",
+      "limitations": "Illustrative dry-warehouse benchmark for Bajari, extrapolated to other commodities and facilities. The published schedule is not necessarily current, monthly rounding and rates vary, and cold storage, handling, insurance and rebates may differ. Not a warehouse quote.",
+      "appliesTo": "Estimated storage only when storage days are requested",
+      "scopeType": "model_assumption",
+      "evidenceKind": "model_assumption",
+      "jurisdiction": "Maharashtra, India",
+      "defaultIncluded": false,
+      "version": "1.0.0",
+      "effectiveDate": "2026-12-15",
+      "effectiveDateNote": "Registry retrieval date; source does not establish current tariff.",
       "sourceRetrievedAt": "2026-12-15T00:00:00Z"
     }
   ]

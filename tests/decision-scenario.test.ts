@@ -503,17 +503,17 @@ test("unavailable break-even is rendered without inventing zero", async () => {
   assert.match(SCENARIO_SOURCE, /unavailableReason/);
 });
 
-test("zero storage sentinel warning is rendered from the engine warning", async () => {
+test("estimated storage warning is rendered from the engine warning", async () => {
   const base = await artifact();
   const result = await verifiedScenario(base, { storageDays: 30 });
   const warning = result.warnings.structured.find(
-    (item) => item.code === "zero_storage_sentinel",
+    (item) => item.code === "estimated_storage",
   );
 
   assert.ok(warning);
   assert.match(
     SCENARIO_SOURCE,
-    /Storage cost not quantified in the current model\. Scenario\s+excludes a storage charge\./,
+    /result\.warnings/,
   );
   assert.match(SCENARIO_SOURCE, /Engine warning:/);
 });

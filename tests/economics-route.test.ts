@@ -48,7 +48,7 @@ test("computes deterministic onion route with exact conservation", async () => {
   const second = await calculateRouteEconomics(baseRequest());
 
   assert.deepEqual(first, second);
-  assert.equal(first.engineVersion, "1.1.0");
+  assert.equal(first.engineVersion, "1.2.0");
   assert.equal(first.distance.method, "great_circle_fallback");
   assert.ok(first.distance.metres > 0);
   assert.match(first.distance.note, /No road-distance multiplier/i);
@@ -349,7 +349,7 @@ test("rejects routes without supported destination price evidence", async () => 
   );
 });
 
-test("applies storage only when requested and flags the zero sentinel", async () => {
+test("applies a disclosed storage estimate only when requested", async () => {
   const baseline = await calculateRouteEconomics(baseRequest());
 
   assert.equal(
@@ -363,12 +363,14 @@ test("applies storage only when requested and flags the zero sentinel", async ()
   });
 
   const storage = stored.costLines.find(
-    (line) => line.assumptionId === "storage-cost-configurable",
+    (line) => line.assumptionId === "storage-mswc-bajari-proxy",
   );
   assert.ok(storage);
-  assert.equal(storage.amountPaise, 0);
-  assert.equal(stored.warnings.length, 1);
-  assert.match(stored.warnings[0] ?? "", /zero sentinel/i);
+  assert.equal(storage.amountPaise, 164_000);
+  assert.equal(storage.source, "model_assumption");
+  assert.match(storage.sourceUrl ?? "", /mswarehousing/);
+  assert.equal(stored.netRealizationPaise, baseline.netRealizationPaise - storage.amountPaise);
+  assert.match(stored.warnings[0] ?? "", /benchmark.*estimate/i);
 });
 
 test("applies supported rice shrinkage only when explicitly requested", async () => {

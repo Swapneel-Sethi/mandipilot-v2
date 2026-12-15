@@ -4,7 +4,7 @@ import { z, ZodError } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
   type: "json",
 };
-import { assumptionRegistry, LEGACY_ASSUMPTION_PROVENANCE } from "../economics/assumptions.ts";
+import { assumptionRegistry, LEGACY_ASSUMPTION_PROVENANCE, V11_ASSUMPTION_PROVENANCE } from "../economics/assumptions.ts";
 import {
   COMPARISON_OBJECTIVE,
   COMPARISON_TIE_BREAKER_POLICY,
@@ -892,7 +892,7 @@ function verifyProvenance(artifact: DecisionArtifact): string | undefined {
 
   const assumptions = artifact.provenance.assumptions;
   const expectedAssumptions = artifact.rankedCandidates.every(candidate => candidate.route.engineVersion === "1.0.0")
-    ? LEGACY_ASSUMPTION_PROVENANCE : assumptionRegistry;
+    ? LEGACY_ASSUMPTION_PROVENANCE : artifact.rankedCandidates.every(candidate => candidate.route.engineVersion === "1.1.0") ? V11_ASSUMPTION_PROVENANCE : assumptionRegistry;
   const assumptionComparisons: Array<[string, unknown, unknown]> = [
     [
       "registryVersion",

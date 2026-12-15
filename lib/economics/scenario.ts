@@ -590,7 +590,7 @@ export async function calculateScenario(
     scenarioRequest.storageDays ?? 0;
   const storageAssumption =
     storageDays > 0
-      ? getAssumption("storage-cost-configurable")
+      ? getAssumption("storage-mswc-bajari-proxy")
       : null;
   const usedAssumptions = [
     ...baseline.assumptions.used,

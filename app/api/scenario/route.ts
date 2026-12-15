@@ -67,6 +67,7 @@ export type ScenarioApiRequest = z.infer<
 export const ScenarioWarningSchema = z.strictObject({
   code: z.enum([
     "zero_storage_sentinel",
+    "estimated_storage",
     "buyer_borne_excluded",
     "distance_estimated",
   ]),
@@ -527,6 +528,13 @@ function structuredWarnings(
       code: "zero_storage_sentinel",
       message:
         "Storage cost used the registry's zero sentinel; no storage charge was applied.",
+    });
+  }
+
+  if (result.assumptions.storage?.assumptionId === "storage-mswc-bajari-proxy") {
+    warnings.push({
+      code: "estimated_storage",
+      message: "Storage uses an older MSWC Bajari dry-warehouse benchmark as an estimate, not a current local or cold-storage quote.",
     });
   }
 
