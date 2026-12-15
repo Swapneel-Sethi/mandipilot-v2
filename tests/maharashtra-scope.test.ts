@@ -65,3 +65,17 @@ test("legacy capture-time fallback is not carried into scoped provenance", () =>
   assert.equal(scoped.metadata.sha256, computeSnapshotSha256(scoped));
   assert.equal(raw.metadata.sourceUpdatedAt, raw.metadata.capturedAt);
 });
+
+test("geographic and market route boundaries reject out-of-state origins", async () => {
+  const { resolveOriginLocation } = await import("../lib/geo/origin.ts");
+  const { calculateRouteEconomics } = await import("../lib/economics/route.ts");
+  const resolved = resolveOriginLocation("Nashik");
+  assert.equal(resolved.status, "resolved");
+  if (resolved.status !== "resolved") return;
+  await assert.rejects(calculateRouteEconomics({
+    origin: { ...resolved.origin, state: "Gujarat" },
+    destinationMarketId: "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+    commodityId: "cmd-onion-red-4d86651905", quantityKg: 10_000,
+    priceSelection: { field: "modal", grade: "Local" },
+  }), /Only Maharashtra origins/);
+});

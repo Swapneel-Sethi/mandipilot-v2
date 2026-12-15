@@ -19,6 +19,7 @@ const chargeWords: Record<z.infer<typeof CandidateSchema>["chargeType"], RegExp>
 export type ChargeEstimate = {
   chargeType: z.infer<typeof CandidateSchema>["chargeType"];
   rate: string;
+  payer: "seller" | "buyer" | "unknown";
   approximateAmountPaise: number;
   source: TavilySource;
   quote: string;
@@ -66,7 +67,12 @@ export function validateChargeCandidates(input: {
       : roundRatio(input.quantityKg, rate, 100);
     if (amount === null) continue;
     if (result.some(item => item.chargeType === candidate.chargeType)) continue;
-    result.push({ chargeType: candidate.chargeType, rate: percent.length ? `${numeric}% of gross sale value` : `₹${numeric} per quintal`, approximateAmountPaise: amount, source, quote: candidate.quote });
+    const quote = candidate.quote.toLowerCase();
+    const negated = /\b(?:not|never|no)\b/.test(quote);
+    const seller = /\b(?:paid by (?:the )?(?:farmer|seller)s?|(?:farmer|seller)s? (?:pay|pays|bear|bears)|deducted from (?:the )?(?:farmer|seller))\b/.test(quote);
+    const buyer = /\b(?:paid by (?:the )?(?:buyer|trader)s?|(?:buyer|trader)s? (?:pay|pays|bear|bears))\b/.test(quote);
+    const payer = !negated && seller !== buyer ? (seller ? "seller" : "buyer") : "unknown";
+    result.push({ chargeType: candidate.chargeType, rate: percent.length ? `${numeric}% of gross sale value` : `₹${numeric} per quintal`, payer, approximateAmountPaise: amount, source, quote: candidate.quote });
   }
   return result;
 }

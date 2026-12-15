@@ -39,7 +39,7 @@ const STEPS = [
   {
     step: "4",
     title: "Deterministic engine decides",
-    body: "Prices, freight, commission, market fee, labour and distance are combined in integer paise. Ranking is by seller net realization.",
+    body: "Observed prices and available costs are combined in integer paise. Unknown charges are disclosed, not silently treated as known zeroes.",
   },
   {
     step: "5",
@@ -63,9 +63,9 @@ export function OverviewNarrative({
             </h2>
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-ink-soft">
               A farmer sees a headline price per quintal and picks that mandi.
-              But freight grows with distance, and commission, market fee,
-              loading and unloading are deducted before the seller is paid. The
-              market quoting the most can return the least.
+              Freight and seller-borne handling costs can reduce what the farmer
+              receives. Buyer-borne fees are tracked separately. The market
+              quoting the most can return the least.
             </p>
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-muted">
               Price portals show price. They leave the seller borne costs to the
@@ -81,7 +81,8 @@ export function OverviewNarrative({
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-ink-soft">
               MandiPilot answers one question — where do I sell? — by comparing
               candidate markets on <strong>seller net realization</strong>: gross
-              sale value minus every seller borne cost, in integer paise.
+              sale value minus available seller-borne cost estimates, in integer
+              paise. Unknown charges are disclosed and not included.
             </p>
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-muted">
               The agent is the interface, not the authority. It selects
@@ -123,8 +124,8 @@ export function OverviewNarrative({
           Real ground data. Zero synthetic prices.
         </h2>
         <p className="mt-2 max-w-[80ch] text-[13px] leading-[20px] text-ink-soft">
-          Every price in MandiPilot is an observation recorded by the Government
-          of India. Nothing is simulated, estimated, interpolated or invented.
+          Market prices come from the Government of India mandi dataset, sometimes
+          delivered through a mirror. Prices are not simulated or interpolated.
           If the official feed has no observation for a market, that market is
           simply not a candidate.
         </p>

@@ -394,6 +394,8 @@ function VerifiedReport({
               commodityId={recommended.route.commodity.id}
               quantityKg={recommended.route.quantity.requestedKg}
               grossSaleValuePaise={recommended.route.grossSaleValuePaise}
+              baselineNetPaise={recommended.route.netRealizationPaise}
+              unresolvedSellerChargeTypes={recommended.route.unresolvedSellerChargeTypes}
             />
           </Panel>
           <ScenarioLab artifact={artifact} route={recommended.route} className="mb-4" />

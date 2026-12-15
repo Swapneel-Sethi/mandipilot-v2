@@ -7,7 +7,7 @@ export type TavilySearchResult =
   | { status: "unconfigured" }
   | { status: "unavailable" };
 
-function classifyUrl(value: unknown): "government" | "unverified" | null {
+export function classifyUrl(value: unknown): "government" | "unverified" | null {
   if (typeof value !== "string") return null;
   try {
     const url = new URL(value);

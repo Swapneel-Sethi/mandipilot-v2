@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
 import { searchMarketChargeSources } from "../../../lib/search/langsearch.ts";
-import { searchTavilyMarketCharges, type TavilySource } from "../../../lib/search/tavily.ts";
+import { classifyUrl, searchTavilyMarketCharges, type TavilySource } from "../../../lib/search/tavily.ts";
 import { findIndicativeChargeEstimates } from "../../../lib/search/charge-estimates.ts";
 import { contextFor } from "../../../lib/economics/context.ts";
 import { knownChargeSchedule } from "../../../lib/economics/known-charge-schedules.ts";
@@ -144,7 +144,7 @@ export async function POST(request: Request): Promise<Response> {
     try {
       const commodity = repository.getCommodityById(estimateInput.commodityId);
       const sources: TavilySource[] = result.sources.map(source => ({
-        ...source, sourceType: "sourceType" in source && (source.sourceType === "government" || source.sourceType === "unverified") ? source.sourceType : "unverified",
+        ...source, sourceType: "sourceType" in source && (source.sourceType === "government" || source.sourceType === "unverified") ? source.sourceType : (classifyUrl(source.url) ?? "unverified"),
       }));
       estimates = await findIndicativeChargeEstimates({ sources, marketName: market.name, commodityName: commodity.name, quantityKg: estimateInput.quantityKg, grossSaleValuePaise: estimateInput.grossSaleValuePaise });
     } catch { /* No speculative estimate when the commodity cannot be resolved. */ }
@@ -160,7 +160,7 @@ export async function POST(request: Request): Promise<Response> {
       sources: [
         ...(known ? [{ title: known.title, url: known.url, snippet: "", sourceType: "published" }] : []),
         ...(result.status === "ok" ? result.sources.filter(source => source.url !== known?.url).map(source => ({
-          ...source, sourceType: "sourceType" in source ? source.sourceType : "unverified",
+          ...source, sourceType: "sourceType" in source ? source.sourceType : (classifyUrl(source.url) ?? "unverified"),
         })) : []),
       ],
       message:

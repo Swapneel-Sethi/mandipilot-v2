@@ -76,3 +76,25 @@ test("charge lookup combines Tavily discovery and NVIDIA estimates without chang
     if (originalNvidia === undefined) delete process.env.NVIDIA_API_KEY; else process.env.NVIDIA_API_KEY = originalNvidia;
   }
 });
+
+test("indicative overlay applies only explicit unresolved seller charges", async () => {
+  const { indicativeSellerOverlay } = await import("../lib/search/indicative-math.ts");
+  const overlay = indicativeSellerOverlay(100_000, ["hamali", "weighing"], [
+    { chargeType: "loading", payer: "seller", approximateAmountPaise: 3_000 },
+    { chargeType: "loading", payer: "seller", approximateAmountPaise: 5_000 },
+    { chargeType: "weighing", payer: "unknown", approximateAmountPaise: 1_000 },
+    { chargeType: "commission", payer: "buyer", approximateAmountPaise: 2_000 },
+  ]);
+  assert.deepEqual(overlay, { totalPaise: 3_000, netPaise: 97_000, remaining: ["weighing"] });
+  assert.equal(indicativeSellerOverlay(1000, ["hamali"], [{ chargeType: "loading", payer: "seller", approximateAmountPaise: 1001 }]), null);
+});
+
+test("payer must be explicitly established in the verbatim quote", () => {
+  const text = "Pune onion loading hamali is ₹3.40 per quintal paid by the farmer";
+  const source = [{ ...sources[0], snippet: text }];
+  const payload = { candidates: [{ sourceIndex: 0, chargeType: "loading", quote: text }] };
+  const found = validateChargeCandidates({ ...args, sources: source, payload });
+  assert.equal(found[0]?.payer, "seller");
+  const negated = `${text} not refundable`;
+  assert.equal(validateChargeCandidates({ ...args, sources: [{ ...sources[0], snippet: negated }], payload: { candidates: [{ ...payload.candidates[0], quote: negated }] } })[0]?.payer, "unknown");
+});

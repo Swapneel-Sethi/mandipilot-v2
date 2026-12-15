@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { indicativeSellerOverlay } from "@/lib/search/indicative-math";
 import { formatPaiseAsRupees } from "@/lib/format-money";
 import { Button } from "@/components/ui/button";
 
-type Estimate = { chargeType: string; rate: string; approximateAmountPaise: number; quote: string; source: Source };
+type Estimate = { chargeType: string; rate: string; payer: "seller" | "buyer" | "unknown"; approximateAmountPaise: number; quote: string; source: Source };
 type Source = { title: string; url: string; snippet: string; sourceType?: "government" | "unverified" | "published" };
 
 type LookupState =
@@ -18,6 +19,8 @@ type ChargeSourceLookupProps = {
   commodityId: string;
   quantityKg: number;
   grossSaleValuePaise: number;
+  baselineNetPaise: number;
+  unresolvedSellerChargeTypes: string[];
 };
 
 /**
@@ -31,6 +34,8 @@ export function ChargeSourceLookup({
   commodityId,
   quantityKg,
   grossSaleValuePaise,
+  baselineNetPaise,
+  unresolvedSellerChargeTypes,
 }: ChargeSourceLookupProps) {
   const [state, setState] = useState<LookupState>({ kind: "idle" });
 
@@ -66,6 +71,7 @@ export function ChargeSourceLookup({
     }
   }
 
+  const overlay = state.kind === "done" ? indicativeSellerOverlay(baselineNetPaise, unresolvedSellerChargeTypes, state.estimates) : null;
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
@@ -97,10 +103,11 @@ export function ChargeSourceLookup({
                     <span className="font-medium text-ink">{estimate.chargeType.replaceAll("_", " ")} · {estimate.rate} · approximately ₹{formatPaiseAsRupees(estimate.approximateAmountPaise)}</span>
                     <span className="block">“{estimate.quote}”</span>
                     <a className="break-all text-action-strong hover:underline" href={estimate.source.url} target="_blank" rel="noreferrer">{estimate.source.title}</a>
-                    <span> · {estimate.source.sourceType === "government" ? "Government domain" : "Unofficial source"}; publication date unconfirmed</span>
+                    <span> · {estimate.source.sourceType === "government" ? "Government domain" : "Unofficial source"}; payer {estimate.payer}; publication date unconfirmed</span>
                   </li>
                 ))}
               </ul>
+              {overlay ? <p className="mt-3 text-[12px] text-ink">Indicative what-if: ₹{formatPaiseAsRupees(baselineNetPaise)} baseline less ₹{formatPaiseAsRupees(overlay.totalPaise)} in unverified seller charges ≈ ₹{formatPaiseAsRupees(overlay.netPaise)}. {overlay.remaining.length ? `Still unknown: ${overlay.remaining.join(", ")}.` : "Verify all rates and applicability."} This does not change the verified result or ranking.</p> : null}
               {state.searchedAt ? <p className="mt-2 text-[12px] text-muted">Searched {state.searchedAt}</p> : null}
             </div>
           ) : null}
