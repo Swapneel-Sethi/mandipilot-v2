@@ -30,7 +30,7 @@ jobs:
             const text = await response.text();
             const events = text.split(/\r?\n\r?\n/).map(block => block.split(/\r?\n/).find(line => line.startsWith('data:'))).filter(Boolean).map(line => JSON.parse(line.slice(5)));
             const done = events.find(event => event.type === 'completion');
-            if (!done?.decisionArtifact || !done.decisionArtifactId) { console.log('Ask events:', events.map(e => ({ type:e.type, code:e.code, message:e.message }))); throw Error('Ask did not produce a verified decision'); }
+            if (!done?.decisionArtifact || !done.decisionArtifactId) { console.log('Ask events:', events.map(e => ({ type:e.type, code:e.code, message:e.message }))); throw Error('Ask failed: ' + events.filter(e=>e.type==='error').map(e=>String(e.code)+':'+String(e.message)).join(';'));  }
             if (done.decisionArtifact.provenance.snapshot.sha256 !== sources.snapshot.sha256) throw Error('Ask snapshot mismatch');
             if (done.decisionArtifact.rankedCandidates.some(c => c.route.destination.state !== 'Maharashtra')) throw Error('Ask returned out-of-state candidate');
             console.log('Ask produced verified decision with', done.decisionArtifact.rankedCandidates.length, 'Maharashtra candidates');
