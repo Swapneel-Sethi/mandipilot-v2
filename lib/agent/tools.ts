@@ -409,6 +409,7 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
         .filter((name) => commodityQuery === name || commodityQuery === `${name}s` || commodityQuery === `${name}es`),
     );
     const matches = observations.filter((observation) => {
+      if (observation.market.state.trim().toLowerCase() !== "maharashtra") return false;
       if (query !== undefined && ![
         observation.market.name,
         observation.market.district,

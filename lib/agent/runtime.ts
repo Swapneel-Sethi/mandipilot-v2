@@ -1,3 +1,4 @@
+import { NVIDIA_BASE_URL, NVIDIA_DEFAULT_MODEL, streamNvidiaResponse } from "./nvidia.ts";
 import {
   AGENT_TOOL_NAMES,
   executeAgentTool,
@@ -95,6 +96,7 @@ export type AgentEvent =
 export type AgentRunRequest = {
   prompt: string;
   previousResponseId?: string;
+  conversation?: Array<{ prompt: string; text: string }>;
   previousDecisionArtifact?: unknown;
 };
 
@@ -280,7 +282,11 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
 
   emit({ type: "request_started", requestId });
 
-  const configResult = resolveAdaptionConfig(options.env ?? process.env);
+  const environment = options.env ?? process.env;
+  const nvidiaKey = environment.NVIDIA_API_KEY?.trim();
+  const configResult = nvidiaKey
+    ? { status: "ready" as const, config: { apiKey: nvidiaKey, baseUrl: NVIDIA_BASE_URL, model: environment.NVIDIA_MODEL?.trim() || NVIDIA_DEFAULT_MODEL } }
+    : resolveAdaptionConfig(environment);
   if (configResult.status !== "ready") {
     if (configResult.status === "missing_api_key") {
       return failure(
@@ -292,7 +298,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
     return failure(emit, "Agent runtime configuration is invalid", "INVALID_CONFIG");
   }
 
-  const client = options.client ?? streamAdaptionResponse;
+  const client = options.client ?? (nvidiaKey ? streamNvidiaResponse : streamAdaptionResponse);
   const maxToolSteps = options.maxToolSteps ?? AGENT_MAX_TOOL_STEPS;
   const tools = listAgentTools();
 
@@ -333,7 +339,16 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
     decisionLink = `/decision/${parsedArtifact.decisionId}`;
   }
 
-  const history: unknown[] = [{ role: "user", content: prompt }];
+  // NVIDIA is stateless: a bounded client transcript supplies conversational
+  // context only. It is not evidence; authoritative values still require tools.
+  const prior = nvidiaKey ? (options.conversation ?? []).slice(-4) : [];
+  const history: unknown[] = [
+    ...prior.flatMap(turn => [
+      { role: "user", content: turn.prompt.slice(0, 1000) },
+      { role: "assistant", content: turn.text.slice(0, 4000) },
+    ]),
+    { role: "user", content: prompt },
+  ];
 
   // Runtime enforcement state for deterministic termination.
   // The model must not be allowed to keep calling tools after a verified

@@ -323,7 +323,7 @@ async function main(): Promise<void> {
       reject(result.reason, result.detail);
       continue;
     }
-    rows.push(result.row);
+    if (result.row.state.trim().toLowerCase() === "maharashtra") rows.push(result.row);
   }
 
   rows.sort(compareRows);

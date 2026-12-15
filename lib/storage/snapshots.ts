@@ -285,6 +285,21 @@ export function buildSnapshotActivation(input: {
   return { manifest, ref, snapshotId };
 }
 
+/** Persist a scoped transition snapshot for later artifact verification,
+ * without changing which snapshot is active. */
+export async function archiveSnapshot(snapshot: MarketSnapshot, observationDate: string): Promise<void> {
+  const { ref, snapshotId } = buildSnapshotActivation({
+    snapshot, observationDate, capturedAt: snapshot.metadata.capturedAt,
+    sizeBytes: Buffer.byteLength(JSON.stringify(snapshot, null, 2)), triggeredBy: "manual",
+  });
+  await put(ref.blobPath, JSON.stringify(snapshot, null, 2), {
+    access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true,
+  });
+  await put(snapshotRefPath(snapshotId), JSON.stringify(ref, null, 2), {
+    access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true,
+  });
+}
+
 /**
  * Validates a candidate snapshot, writes it as an immutable Blob object,
  * records its reference, then activates it through the manifest.

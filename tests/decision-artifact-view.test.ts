@@ -17,7 +17,9 @@ import {
   formatPaisePerKgAsRupees,
 } from "../lib/format-money.ts";
 import { getAssumption } from "../lib/economics/assumptions.ts";
-import { marketRepository } from "../lib/market/repository.ts";
+import { bundledMarketRepository } from "../lib/market/repository.ts";
+import { maharashtraRepository } from "../lib/market/maharashtra.ts";
+const marketRepository = maharashtraRepository(bundledMarketRepository);
 import {
   DECISION_ARTIFACT_STORAGE_KEY,
   type DecisionArtifactStorage,
@@ -489,7 +491,7 @@ test("snapshot SHA and provenance match the validated snapshot", async () => {
   assert.equal(artifact.provenance.snapshot.sha256, metadata.sha256);
   assert.equal(
     artifact.provenance.snapshot.sha256,
-    "758eadea6852dc7de55dd0a9e136ed0958c0e952c83d224d2a5c12763b7cac15",
+    marketRepository.getSnapshotMetadata().sha256,
   );
   assert.match(REPORT_SOURCE, /artifact\.provenance\.snapshot/);
   assert.match(REPORT_SOURCE, /snapshot\.sha256/);

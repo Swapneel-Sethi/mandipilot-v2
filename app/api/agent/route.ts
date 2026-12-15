@@ -7,6 +7,7 @@ import { runAgentTurn } from "../../../lib/agent/runtime.ts";
 const AgentRequestBodySchema = z.strictObject({
   prompt: z.string().trim().min(1).max(1000),
   previousResponseId: z.string().min(1).max(200).optional(),
+  conversation: z.array(z.strictObject({ prompt: z.string().max(1000), text: z.string().max(4000) })).max(4).optional(),
   // Transport-only field. The agent runtime verifies it before any authoritative use.
   previousDecisionArtifact: z.record(z.string(), z.unknown()).optional(),
 });
@@ -18,6 +19,7 @@ function eventFrame(event: unknown): string {
 export async function POST(request: Request): Promise<Response> {
   let prompt = "";
   let previousResponseId: string | undefined;
+  let conversation: Array<{ prompt: string; text: string }> | undefined;
   let previousDecisionArtifact: Record<string, unknown> | undefined;
 
   try {
@@ -28,6 +30,7 @@ export async function POST(request: Request): Promise<Response> {
     }
     prompt = parsed.data.prompt;
     previousResponseId = parsed.data.previousResponseId;
+    conversation = parsed.data.conversation;
     previousDecisionArtifact = parsed.data.previousDecisionArtifact;
   } catch {
     return new Response(
@@ -73,6 +76,7 @@ export async function POST(request: Request): Promise<Response> {
           if (repository === null) throw new Error("Artifact snapshot is unavailable");
           await withEconomicsContext(repository, () => runAgentTurn({
             prompt,
+            ...(conversation === undefined ? {} : { conversation }),
             ...(previousResponseId === undefined
               ? {}
               : { previousResponseId }),

@@ -30,7 +30,7 @@ import {
   SCENARIO_ENGINE_VERSION,
   SCENARIO_ROUNDING,
 } from "../../lib/economics/scenario.ts";
-import { marketRepository } from "../../lib/market/repository.ts";
+import { contextFor } from "../../lib/economics/context.ts";
 import { ensureRuntimeRepository } from "../../lib/market/runtime-repository.ts";
 import { parseMarketLocationRegistry } from "../../lib/geo/market-locations.ts";
 import {
@@ -238,7 +238,8 @@ export default async function SourcesPage() {
   // Sources renders the active verified snapshot and its observation date, so
   // it is resolved per request rather than baked at build time.
   await connection();
-  await ensureRuntimeRepository();
+  const marketRepository = await ensureRuntimeRepository();
+  const { locationByMarketId } = contextFor(marketRepository);
 
   const snapshot = marketRepository.getSnapshotMetadata();
   const source = marketRepository.getSourceMetadata();
@@ -391,12 +392,8 @@ export default async function SourcesPage() {
   const maharashtraMarkets = markets.filter(
     (market) => market.state === "Maharashtra",
   );
-  const resolvedMaharashtra = locationRegistry.locations.filter(
-    (location) => location.state === "Maharashtra",
-  );
-  const unresolvedMaharashtra = locationRegistry.coverage.unresolvedMarkets.filter(
-    (market) => market.state === "Maharashtra",
-  );
+  const resolvedMaharashtra = maharashtraMarkets.filter(market => locationByMarketId.has(market.id));
+  const unresolvedMaharashtra = maharashtraMarkets.filter(market => !locationByMarketId.has(market.id));
   const sourceMetadata = locationRegistry.sourceMetadata;
 
   return (
@@ -449,7 +446,7 @@ export default async function SourcesPage() {
           <dd className="text-[13px] text-ink">{snapshot.capturedAt}</dd>
           <dt className="type-meta text-muted">Source updatedAt</dt>
           <dd className="text-[13px] text-ink">
-            {snapshot.sourceUpdatedAt ?? "Not recorded in source metadata"}
+            {source.publishedOrUpdatedAt ?? "Not recorded in source metadata"}
           </dd>
           <dt className="type-meta text-muted">Source URL</dt>
           <dd className="break-all text-[13px] text-ink">
@@ -998,20 +995,6 @@ export default async function SourcesPage() {
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b border-border">
-                <th scope="row" className="py-2 pr-3 text-left font-normal text-ink">
-                  Full snapshot
-                </th>
-                <td className="tnum py-2 pr-3 text-right text-ink">
-                  {formatCount(locationRegistry.coverage.snapshotMarketCount)}
-                </td>
-                <td className="tnum py-2 pr-3 text-right text-ink">
-                  {formatCount(locationRegistry.coverage.resolvedMarketCount)}
-                </td>
-                <td className="tnum py-2 pr-3 text-right text-ink">
-                  {formatCount(locationRegistry.coverage.unresolvedMarketCount)}
-                </td>
-              </tr>
               <tr>
                 <th scope="row" className="py-2 pr-3 text-left font-normal text-ink">
                   Maharashtra scope
@@ -1031,7 +1014,7 @@ export default async function SourcesPage() {
         </div>
 
         <p className="mt-4 text-[13px] leading-[18px] text-ink-soft">
-          Scope: {locationRegistry.coverage.scope}
+          Scope: Maharashtra markets in the active snapshot; coordinates use exact registry identity matches.
         </p>
         <p className="mt-2 text-[13px] leading-[18px] text-ink-soft">
           Geocoding attribution: {sourceMetadata.publisher} ·{" "}
@@ -1049,11 +1032,10 @@ export default async function SourcesPage() {
           <ul className="border-t border-border px-4 py-3">
             {unresolvedMaharashtra.map((market) => (
               <li
-                key={market.marketId}
+                key={market.id}
                 className="py-1 text-[12px] leading-4 text-ink-soft"
               >
-                {market.canonicalMarketName} · {market.district} ·{" "}
-                {market.reason}
+                {market.name} · {market.district} · No validated coordinate match
               </li>
             ))}
           </ul>

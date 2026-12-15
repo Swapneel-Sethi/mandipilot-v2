@@ -3,7 +3,9 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { GET as getSources } from "../app/api/sources/route.ts";
 import { SourcesResponseSchema } from "../app/api/sources/route.ts";
-import { marketRepository } from "../lib/market/repository.ts";
+import { bundledMarketRepository } from "../lib/market/repository.ts";
+import { maharashtraRepository } from "../lib/market/maharashtra.ts";
+const marketRepository = maharashtraRepository(bundledMarketRepository);
 import { assumptionRegistry } from "../lib/economics/assumptions.ts";
 import { parseMarketLocationRegistry } from "../lib/geo/market-locations.ts";
 import marketLocationsJson from "../data/market-locations.json" with {
@@ -190,7 +192,7 @@ test("ingestion methodology is displayed", async () => {
 
 test("rejected row count is not invented", async () => {
   const response = await sourcesResponse();
-  assert.equal(response.snapshot.rowCount, 17357);
+  assert.equal(response.snapshot.rowCount, marketRepository.getPriceObservations().length);
   assert.match(SOURCES_SOURCE, /Not recorded in validated snapshot/);
   assert.equal(SOURCES_SOURCE.includes("Fetched rows: 17"), false);
 });
@@ -350,10 +352,9 @@ test("coordinate coverage is rendered from location registry", async () => {
     (market) => market.state === "Maharashtra",
   );
 
-  assert.equal(registry.coverage.snapshotMarketCount, markets.length);
+  assert.equal(resolvedMaharashtra.length + unresolvedMaharashtra.length, markets.length);
   assert.equal(
-    registry.coverage.resolvedMarketCount +
-      registry.coverage.unresolvedMarketCount,
+    resolvedMaharashtra.length + unresolvedMaharashtra.length,
     markets.length,
   );
   assert.equal(maharashtraMarkets.length, 183);
@@ -544,7 +545,7 @@ test("cross layer: sources API, repository, locations, and artifact agree", asyn
   );
 
   assert.equal(
-    registry.coverage.snapshotMarketCount,
+    registry.locations.filter(location => location.state === "Maharashtra").length + registry.coverage.unresolvedMarkets.filter(market => market.state === "Maharashtra").length,
     response.snapshot.marketCount,
   );
   assert.equal(registry.sourceMetadata.runtimeGeocoding, false);

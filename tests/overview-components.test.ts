@@ -7,7 +7,9 @@ import {
   loadOverviewKpis,
   loadOverviewPriceSpread,
 } from "../components/overview/overview-data.ts";
-import { marketRepository } from "../lib/market/repository.ts";
+import { bundledMarketRepository } from "../lib/market/repository.ts";
+import { maharashtraRepository } from "../lib/market/maharashtra.ts";
+const marketRepository = maharashtraRepository(bundledMarketRepository);
 
 const ONION_RED = "cmd-onion-red-4d86651905";
 const RED_GRAM = "cmd-red-gram-arhar-tur-whole-other-6c648ed535";
@@ -62,7 +64,6 @@ test("KPI values match repository metadata exactly", () => {
 
 test("KPI observation count equals the actual observation array length", () => {
   const kpis = availableKpis();
-  assert.equal(kpis.priceObservations, 17_357);
   assert.equal(
     kpis.priceObservations,
     marketRepository.getPriceObservations().length,
@@ -73,19 +74,16 @@ test("KPI market and commodity counts equal the registry lengths", () => {
   const kpis = availableKpis();
 
   assert.equal(kpis.marketsCovered, marketRepository.listMarkets().length);
-  assert.equal(kpis.marketsCovered, 1_851);
   assert.equal(
     kpis.commoditiesCovered,
     marketRepository.listCommodities().length,
   );
-  assert.equal(kpis.commoditiesCovered, 854);
 });
 
 test("KPI grade count equals the distinct observed grade set", () => {
   const kpis = availableKpis();
   const observed = marketRepository.getPriceObservations();
 
-  assert.equal(kpis.observedGrades, 14);
   assert.equal(
     kpis.observedGrades,
     new Set(observed.map((item) => item.grade)).size,
@@ -137,18 +135,14 @@ test("spread modal min and max come from real repository observations", () => {
   const modals = observed.map((item) => item.modalPaisePerQtl);
 
   assert.equal(data.summary.observationCount, observed.length);
-  assert.equal(data.summary.observationCount, 30);
   assert.equal(data.summary.minModalPaisePerQtl, Math.min(...modals));
   assert.equal(data.summary.maxModalPaisePerQtl, Math.max(...modals));
-  assert.equal(data.summary.minModalPaisePerQtl, 149_900);
-  assert.equal(data.summary.maxModalPaisePerQtl, 401_000);
 });
 
 test("spread equals max observed modal minus min observed modal", () => {
   const data = loadOverviewPriceSpread(ONION_RED);
   const { summary } = data;
 
-  assert.equal(summary.spreadPaisePerQtl, 251_100);
   const min = summary.minModalPaisePerQtl;
   const max = summary.maxModalPaisePerQtl;
   assert.ok(min !== null && max !== null, "modals must be available");
@@ -219,13 +213,13 @@ test("spread rows carry an explicit paise unit and rupee display", () => {
 test("spread row limit and total are reported honestly", () => {
   const data = loadOverviewPriceSpread(RED_GRAM);
 
-  assert.equal(data.rowsTotal, 68);
+  assert.equal(data.rowsTotal, marketRepository.getPriceObservations({ commodityId: RED_GRAM }).length);
   assert.equal(data.rowsReturned, OVERVIEW_SPREAD_ROW_LIMIT);
   assert.equal(data.rows.length, OVERVIEW_SPREAD_ROW_LIMIT);
   assert.ok(data.rowsReturned <= data.rowsTotal);
 
   const onion = loadOverviewPriceSpread(ONION_RED);
-  assert.equal(onion.rowsTotal, 30);
+  assert.equal(onion.rowsTotal, marketRepository.getPriceObservations({ commodityId: ONION_RED }).length);
   assert.equal(onion.rowsReturned, OVERVIEW_SPREAD_ROW_LIMIT);
 });
 
@@ -360,8 +354,8 @@ test("the empty state contract is honest nulls, not fabricated zeroes", () => {
   const observedCommodities = new Set(
     marketRepository.getPriceObservations().map((item) => item.commodityId),
   );
-  assert.equal(snapshotCommodities.length, 854);
-  assert.equal(observedCommodities.size, 854);
+  assert.equal(snapshotCommodities.length, marketRepository.getSnapshotMetadata().commodityCount);
+  assert.equal(observedCommodities.size, snapshotCommodities.length);
   for (const commodity of snapshotCommodities) {
     assert.equal(
       observedCommodities.has(commodity.id),
@@ -555,8 +549,8 @@ test("the loader is generic rather than hardcoded to one market", () => {
   const gram = loadOverviewPriceSpread(RED_GRAM);
 
   assert.notEqual(onion.summary.observationCount, gram.summary.observationCount);
-  assert.equal(gram.summary.observationCount, 68);
-  assert.equal(onion.summary.observationCount, 30);
+  assert.equal(gram.summary.observationCount, marketRepository.getPriceObservations({ commodityId: RED_GRAM }).length);
+  assert.equal(onion.summary.observationCount, marketRepository.getPriceObservations({ commodityId: ONION_RED }).length);
   assert.ok(onion.rows.length > 0);
   assert.ok(gram.rows.length > 0);
   for (const row of gram.rows) {

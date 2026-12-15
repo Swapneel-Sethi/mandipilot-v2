@@ -1,3 +1,4 @@
+import { maharashtraRepository } from "../lib/market/maharashtra.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { executeAgentTool } from "../lib/agent/tools.ts";
@@ -42,7 +43,7 @@ test("Ask search and route comparison use one verified snapshot even if runtime 
     assert.equal(result.display?.kind, "tool", result.output);
     assert.ok(result.authoritative?.decisionArtifact);
     assert.equal(verifyDecisionArtifact(result.authoritative.decisionArtifact).passed, true);
-    assert.equal((JSON.parse((await executeAgentTool("get_provenance", {})).output)).snapshot.sha256, bundledMarketRepository.getSnapshotMetadata().sha256);
+    assert.equal((JSON.parse((await executeAgentTool("get_provenance", {})).output)).snapshot.sha256, maharashtraRepository(bundledMarketRepository).getSnapshotMetadata().sha256);
   } finally {
     setActiveMarketRepository(bundledMarketRepository);
   }

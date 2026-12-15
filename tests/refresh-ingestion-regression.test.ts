@@ -67,3 +67,39 @@ test("refresh recovers unseen districts via complete commodity partitions and re
   await assert.rejects(recoverMirrorStateByCommodity("Example", 2, async () => ["Apple", "Apple"], read), /ambiguous/);
   await assert.rejects(recoverMirrorStateByCommodity("Example", 2, index, async () => ({ total: 2, records: [rows[0]] })), /Incomplete/);
 });
+
+test("refresh does not claim capture time as a source update", async () => {
+  const row = normalizeRefreshRow(input);
+  assert.equal(row.ok, true);
+  if (!row.ok) return;
+  const capturedAt = "2026-12-15T00:00:00.000Z";
+  const missing = await buildSnapshotFromRows([row.row], undefined, capturedAt);
+  assert.ok(missing);
+  assert.equal(missing.snapshot.metadata.sourceUpdatedAt, undefined);
+  assert.equal(missing.snapshot.sources[0].publishedOrUpdatedAt, undefined);
+  const reported = "2026-12-14T12:00:00.000Z";
+  const available = await buildSnapshotFromRows([row.row], reported, capturedAt);
+  assert.ok(available);
+  assert.equal(available.snapshot.metadata.sourceUpdatedAt, reported);
+  assert.equal(available.snapshot.sources[0].publishedOrUpdatedAt, reported);
+});
+
+test("mirror completeness compares Maharashtra partitions to Maharashtra total", async () => {
+  const { fetchMirrorLatestData } = await import("../lib/market/refresh-service.ts");
+  const original = globalThis.fetch;
+  const seen: URL[] = [];
+  const rows = [{ state: "Maharashtra", market: "Pune" }, { state: "Maharashtra", market: "Nasik" }];
+  globalThis.fetch = async (url) => {
+    const parsed = new URL(String(url));
+    seen.push(parsed);
+    assert.equal(parsed.searchParams.get("state"), "Maharashtra");
+    return Response.json({ data: parsed.searchParams.get("limit") === "1" ? rows.slice(0, 1) : rows,
+      meta: { total: 2, source: { retrieved: "2026-12-15T00:00:00Z" } } });
+  };
+  try {
+    const result = await fetchMirrorLatestData();
+    assert.equal(result.records.length, 2);
+    assert.equal(result.sourceUpdatedAt, undefined);
+    assert.ok(seen.length >= 2);
+  } finally { globalThis.fetch = original; }
+});

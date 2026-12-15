@@ -8,6 +8,7 @@ import { ensureRuntimeRepository } from "./runtime-repository.ts";
 const MIN_COVERAGE_RATIO = 0.9;
 import {
   appendRefreshHistory,
+  archiveSnapshot,
   createAndActivateSnapshot,
   getActiveManifest,
 } from "../storage/snapshots.ts";
@@ -399,6 +400,7 @@ export async function fetchMirrorLatestData(): Promise<{
 
   const overviewUrl = new URL(getMarketDataFallbackUrl());
   overviewUrl.searchParams.set("limit", "1");
+  overviewUrl.searchParams.set("state", "Maharashtra");
   overviewUrl.searchParams.set("utm_medium", "mandipilot");
 
   const overviewResponse = await fetch(overviewUrl, {
@@ -422,7 +424,8 @@ export async function fetchMirrorLatestData(): Promise<{
   }
 
   const mirrorTotal = overview.data.meta.total;
-  let sourceUpdatedAt = overview.data.meta.source?.retrieved;
+  // Mirror "retrieved" is a fetch time, not the upstream publication/update time.
+  const sourceUpdatedAt: string | undefined = undefined;
 
   const states = [
     ...new Set(marketRepository.searchMarkets().map((market) => market.state)),
@@ -465,9 +468,6 @@ export async function fetchMirrorLatestData(): Promise<{
     );
     for (const { state, result } of results) {
       stateResults.set(state, result);
-      if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
-        sourceUpdatedAt = result.retrieved;
-      }
     }
   }
 
@@ -522,9 +522,6 @@ export async function fetchMirrorLatestData(): Promise<{
           );
         }
         stateRecords.push(...result.records);
-        if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
-          sourceUpdatedAt = result.retrieved;
-        }
       }
     }
     const completeState = stateRecords.length === stateResult.total
@@ -779,7 +776,7 @@ export async function buildSnapshotFromRows(
     metadata: {
       schemaVersion: "1.0.0",
       capturedAt,
-      sourceUpdatedAt: sourceUpdatedAt ?? capturedAt,
+      ...(sourceUpdatedAt === undefined ? {} : { sourceUpdatedAt }),
       sha256: "",
       rowCount: allObservations.length,
       marketCount: allMarkets.length,
@@ -1049,13 +1046,13 @@ export async function performRefresh(
     const rows: NormalizedRow[] = [];
     for (const record of records) {
       const result = normalizeRefreshRow(record);
-      if (result.ok) rows.push(result.row);
+      if (result.ok && result.row.state.trim().toLowerCase() === "maharashtra") rows.push(result.row);
     }
 
     if (rows.length === 0) {
       throw new RefreshError(
         "VALIDATION_FAILED",
-        "No valid observations from the market data source",
+        "No valid Maharashtra observations from the market data source",
         422,
       );
     }
@@ -1086,8 +1083,7 @@ export async function performRefresh(
     // Step 8: Protect against partial official pulls. The live fallback verifies
     // complete source coverage itself, and daily reporting counts legitimately vary.
     await ensureRuntimeRepository();
-    const baseline =
-      currentManifest?.activeSnapshot ?? marketRepository.getSnapshotMetadata();
+    const baseline = marketRepository.getSnapshotMetadata();
     const shouldApplyBaselineCoverageGuard = source.method === "official_api";
     if (
       shouldApplyBaselineCoverageGuard &&
@@ -1121,6 +1117,13 @@ export async function performRefresh(
         previousSnapshotId: currentManifest?.activeSnapshot.id,
         message: "No newer official market data available",
       };
+    }
+
+    // The pre-migration active Blob can be national while its served view is a
+    // separately hashed Maharashtra subset. Archive that exact served view
+    // before switching, so its decisions remain verifiable after refresh.
+    if (currentManifest && currentManifest.activeSnapshot.sha256 !== baseline.sha256) {
+      await archiveSnapshot(marketRepository.getSnapshot(), baselineObservationDate);
     }
 
     // Steps 10-12: Persist the snapshot Blob, persist the snapshot reference,

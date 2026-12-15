@@ -117,6 +117,7 @@ function buildOriginIndexes(
 ): OriginIndexes {
   const marketByName = new Map<string, MarketLocation[]>();
   for (const location of marketLocations) {
+    if (location.state.trim().toLowerCase() !== "maharashtra") continue;
     const key = normalizeOriginQuery(location.canonicalMarketName);
     if (key.length === 0) {
       continue;
@@ -131,6 +132,7 @@ function buildOriginIndexes(
 
   const localityByName = new Map<string, ResolvedOrigin>();
   for (const locality of localities) {
+    if (locality.state.trim().toLowerCase() !== "maharashtra") continue;
     const resolved: ResolvedOrigin = {
       originKind: "geographic",
       resolvedLabel: locality.label,
@@ -191,6 +193,7 @@ function suggestionsFor(query: string): string[] {
     return [];
   }
   const labels = originLocationRegistry.locations
+    .filter((location) => location.state.trim().toLowerCase() === "maharashtra")
     .map((location) => location.label)
     .filter((label) => normalizeOriginQuery(label).startsWith(key))
     .sort();

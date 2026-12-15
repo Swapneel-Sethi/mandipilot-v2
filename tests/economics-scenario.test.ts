@@ -1,3 +1,4 @@
+import { economicsContext } from "../lib/economics/context.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ZodError } from "zod";
@@ -652,7 +653,7 @@ test("reconciles provenance and every assumption reference", async () => {
 
   assert.equal(
     result.provenance.snapshot.sha256,
-    marketSnapshotJson.metadata.sha256,
+    economicsContext().snapshot.metadata.sha256,
   );
   assert.equal(
     result.provenance.snapshot.capturedAt,

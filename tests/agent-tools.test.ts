@@ -11,7 +11,9 @@ import { calculateRouteEconomics } from "../lib/economics/route.ts";
 import { calculateScenario } from "../lib/economics/scenario.ts";
 import { compareRouteDestinations } from "../lib/economics/compare.ts";
 import { assumptionRegistry } from "../lib/economics/assumptions.ts";
-import { marketRepository } from "../lib/market/repository.ts";
+import { bundledMarketRepository } from "../lib/market/repository.ts";
+import { maharashtraRepository } from "../lib/market/maharashtra.ts";
+const marketRepository = maharashtraRepository(bundledMarketRepository);
 import { parseMarketLocationRegistry } from "../lib/geo/market-locations.ts";
 import marketLocationsJson from "../data/market-locations.json" with {
   type: "json",
@@ -24,7 +26,7 @@ const LASALGAON = "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b";
 const ONION_RED = "cmd-onion-red-4d86651905";
 const RED_GRAM = "cmd-red-gram-arhar-tur-whole-other-6c648ed535";
 const SNAPSHOT_HASH =
-  "758eadea6852dc7de55dd0a9e136ed0958c0e952c83d224d2a5c12763b7cac15";
+  marketRepository.getSnapshotMetadata().sha256;
 
 function parseOutput(execution: { output: string }): Record<string, unknown> {
   return JSON.parse(execution.output) as Record<string, unknown>;

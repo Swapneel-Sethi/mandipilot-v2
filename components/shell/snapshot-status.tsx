@@ -23,7 +23,7 @@ export async function SnapshotStatusBadge({ className }: SnapshotStatusBadgeProp
   return (
     <SnapshotBadge
       capturedAt={metadata.capturedAt}
-      sourceUpdatedAt={metadata.sourceUpdatedAt}
+      sourceUpdatedAt={source.publishedOrUpdatedAt}
       sha256={metadata.sha256}
       source={{
         id: source.id,

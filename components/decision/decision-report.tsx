@@ -385,12 +385,15 @@ function VerifiedReport({
           <CostComposition route={recommended.route} className="mb-4" />
           <Panel
             title="Charge schedule sources"
-            description="The charges above come from the assumption registry. Where a market publishes its own schedule, verify that rate at the source; MandiPilot never takes a cost from a search result."
+            description="The verified comparison uses registry charges. Research estimates below are separate and must be checked at the source."
             className="mb-4"
           >
             <ChargeSourceLookup
               marketId={artifact.recommendation.destinationMarketId}
               marketName={artifact.recommendation.destinationMarketName}
+              commodityId={recommended.route.commodity.id}
+              quantityKg={recommended.route.quantity.requestedKg}
+              grossSaleValuePaise={recommended.route.grossSaleValuePaise}
             />
           </Panel>
           <ScenarioLab artifact={artifact} route={recommended.route} className="mb-4" />

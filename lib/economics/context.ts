@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import marketLocationsJson from "../../data/market-locations.json" with { type: "json" };
+import { maharashtraRepository } from "../market/maharashtra.ts";
 import { parseMarketLocationRegistry } from "../geo/market-locations.ts";
 import { bundledMarketRepository, type MarketRepository } from "../market/repository.ts";
 
@@ -82,7 +83,7 @@ export type EconomicsContext = ReturnType<typeof createEconomicsContext>;
 const contexts = new WeakMap<MarketRepository, EconomicsContext>();
 const storage = new AsyncLocalStorage<EconomicsContext>();
 export function economicsContext(): EconomicsContext {
-  return storage.getStore() ?? contextFor(bundledMarketRepository);
+  return storage.getStore() ?? contextFor(maharashtraRepository(bundledMarketRepository));
 }
 export function contextFor(repository: MarketRepository): EconomicsContext {
   let context = contexts.get(repository);

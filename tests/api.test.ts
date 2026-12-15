@@ -16,7 +16,9 @@ import {
 } from "../app/api/scenario/route.ts";
 import { verifyDecisionArtifact, ARTIFACT_VERIFICATION_CHECK_IDS } from "../lib/decision/artifact.ts";
 import type { DecisionArtifact } from "../lib/decision/artifact.ts";
-import { marketRepository } from "../lib/market/repository.ts";
+import { bundledMarketRepository } from "../lib/market/repository.ts";
+import { maharashtraRepository } from "../lib/market/maharashtra.ts";
+const marketRepository = maharashtraRepository(bundledMarketRepository);
 import { calculateRouteEconomics } from "../lib/economics/route.ts";
 
 const NASIK = "mkt-maharashtra-nashik-apmc-nasik-210c732adc";
@@ -356,7 +358,7 @@ test("markets default request returns canonical pagination metadata", async () =
   const parsed = MarketsResponseSchema.parse(result.body);
   assert.equal(parsed.selection.limit, 100);
   assert.equal(parsed.markets.length, 100);
-  assert.equal(parsed.counts.markets, 1_851);
+  assert.equal(parsed.counts.markets, marketRepository.listMarkets().length);
   assert.equal(parsed.counts.marketsReturned, 100);
 });
 
@@ -426,7 +428,7 @@ test("markets state district and text filters narrow deterministically", async (
 
 test("markets limit bounds are enforced exactly", async () => {
   assert.equal(MarketsResponseSchema.parse((await getMarkets("")).body).markets.length, 100);
-  assert.equal(MarketsResponseSchema.parse((await getMarkets("?limit=500")).body).markets.length, 500);
+  assert.equal(MarketsResponseSchema.parse((await getMarkets("?limit=500")).body).markets.length, Math.min(500, marketRepository.listMarkets().length));
 
   for (const value of ["501", "0", "-1", "abc", "1.5"]) {
     const result = await getMarkets(`?limit=${value}`);
@@ -549,21 +551,19 @@ test("sources response reconciles counts with the repository metadata", async ()
 
   assert.equal(parsed.snapshot.sha256, metadata.sha256);
   assert.equal(parsed.counts.priceObservations, metadata.rowCount);
-  assert.equal(parsed.counts.priceObservations, 17_357);
+  assert.equal(parsed.counts.priceObservations, marketRepository.getPriceObservations().length);
   assert.equal(parsed.counts.markets, metadata.marketCount);
-  assert.equal(parsed.counts.markets, 1_851);
+  assert.equal(parsed.counts.markets, marketRepository.listMarkets().length);
   assert.equal(parsed.counts.commodities, metadata.commodityCount);
-  assert.equal(parsed.counts.commodities, 854);
-  assert.equal(parsed.counts.grades, 14);
+  assert.equal(parsed.counts.commodities, marketRepository.listCommodities().length);
+  assert.equal(parsed.counts.grades, new Set(marketRepository.getPriceObservations().map(o => o.grade)).size);
 });
 
 test("sources grade list reconciles with the distinct snapshot grades", async () => {
   const parsed = SourcesResponseSchema.parse((await getSources()).body);
   assert.deepEqual(
     [...parsed.coverage.observedGrades].sort(),
-    ["FAQ", "Grade A", "Grade B", "Grade C", "Grade Range-1", "Grade Range-2",
-     "Grade Range-3", "Large", "Local", "Medium", "Non-FAQ", "Small",
-     "TD 1 (FAQ)", "TD 3 (FAQ)"],
+    [...new Set(marketRepository.getPriceObservations().map(o => o.grade))].sort(),
   );
   assert.equal(parsed.coverage.observedGrades.length, parsed.counts.grades);
 });

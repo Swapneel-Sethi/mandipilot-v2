@@ -1,4 +1,5 @@
-﻿import { MarketSnapshotSchema } from "./snapshot-schema.ts";
+﻿import { maharashtraRepository } from "./maharashtra.ts";
+import { MarketSnapshotSchema } from "./snapshot-schema.ts";
 import {
   bundledMarketRepository,
   createMarketRepository,
@@ -41,7 +42,8 @@ export function getRuntimeSnapshotState(): RuntimeSnapshotState {
 }
 
 function fallbackToBundled(reason: string): MarketRepository {
-  setActiveMarketRepository(bundledMarketRepository);
+  const scoped = maharashtraRepository(bundledMarketRepository);
+  setActiveMarketRepository(scoped);
   state = {
     source: "bundled",
     snapshotId: null,
@@ -50,7 +52,7 @@ function fallbackToBundled(reason: string): MarketRepository {
     reason,
   };
   loadedAt = Date.now();
-  return bundledMarketRepository;
+  return scoped;
 }
 
 async function loadActiveSnapshot(): Promise<MarketRepository> {
@@ -85,7 +87,7 @@ async function loadActiveSnapshot(): Promise<MarketRepository> {
 
     // Re-running the full validated repository load proves the canonical hash,
     // schema, and every identity reference before the swap happens.
-    const repository = createMarketRepository(parsed.data);
+    const repository = maharashtraRepository(createMarketRepository(parsed.data));
 
     setActiveMarketRepository(repository);
     state = {

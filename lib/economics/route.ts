@@ -455,6 +455,10 @@ function resolveMarket(
     );
   }
 
+  if (market.state.trim().toLowerCase() !== "maharashtra") {
+    throw new RouteEconomicsError("UNKNOWN_MARKET", `Only Maharashtra markets are supported`, { role, marketId });
+  }
+
   const location = economicsContext().locationByMarketId.get(marketId);
   if (location === undefined) {
     throw new RouteEconomicsError(
@@ -681,6 +685,9 @@ function resolveRouteOrigin(request: ParsedRouteRequest): {
   origin: LatLon;
 } {
   if (request.origin !== undefined) {
+    if (request.origin.state.trim().toLowerCase() !== "maharashtra") {
+      throw new RouteEconomicsError("ORIGIN_UNAVAILABLE", "Only Maharashtra origins are supported");
+    }
     invariant(
       request.originMarketId === undefined,
       "Route request must supply exactly one origin, not both originMarketId and a geographic origin",

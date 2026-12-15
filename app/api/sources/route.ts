@@ -174,9 +174,9 @@ export async function GET(): Promise<Response> {
       snapshot: {
         schemaVersion: metadata.schemaVersion,
         capturedAt: metadata.capturedAt,
-        ...(metadata.sourceUpdatedAt === undefined
+        ...(source.publishedOrUpdatedAt === undefined
           ? {}
-          : { sourceUpdatedAt: metadata.sourceUpdatedAt }),
+          : { sourceUpdatedAt: source.publishedOrUpdatedAt }),
         sha256: metadata.sha256,
         rowCount: metadata.rowCount,
         marketCount: metadata.marketCount,

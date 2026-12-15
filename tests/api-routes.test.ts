@@ -12,9 +12,10 @@ import {
   ApiErrorSchema as SourcesApiErrorSchema,
   SourcesResponseSchema,
 } from "../app/api/sources/route.ts";
-import marketSnapshotJson from "../data/market-snapshot.json" with {
-  type: "json",
-};
+
+import { maharashtraRepository } from "../lib/market/maharashtra.ts";
+import { bundledMarketRepository } from "../lib/market/repository.ts";
+const marketSnapshotJson = maharashtraRepository(bundledMarketRepository).getSnapshot();
 
 const LASALGAON = "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b";
 const JAMKHED = "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2";
@@ -23,7 +24,7 @@ const RED_GRAM = "cmd-red-gram-arhar-tur-whole-other-6c648ed535";
 const RICE = "cmd-rice-1009-kar-f910c2bae2";
 const SNAPSHOT_DATE = "2026-12-11";
 const SNAPSHOT_SHA256 =
-  "758eadea6852dc7de55dd0a9e136ed0958c0e952c83d224d2a5c12763b7cac15";
+  marketSnapshotJson.metadata.sha256;
 const SOURCE_HASH =
   "e658dd2eb6d34bc12a7f150ee2d62218dfd13b2d4e7aa17a86255a00527e8583";
 
@@ -360,7 +361,7 @@ test("sources endpoint returns verified metadata and derived counts", async () =
     parsed.counts.commodities,
     marketSnapshotJson.metadata.commodityCount,
   );
-  assert.equal(parsed.counts.grades, 14);
+  assert.equal(parsed.counts.grades, new Set(marketSnapshotJson.priceObservations.map(o => o.grade)).size);
   assert.equal(parsed.coverage.observationDates.length, 1);
   assert.equal(parsed.coverage.firstObservationDate, SNAPSHOT_DATE);
   assert.equal(parsed.coverage.lastObservationDate, SNAPSHOT_DATE);

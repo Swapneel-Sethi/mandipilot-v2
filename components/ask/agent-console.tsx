@@ -377,6 +377,7 @@ export function AgentConsole() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           prompt: trimmed,
+          conversation: runs.slice(0, 4).reverse().map(({ prompt, text }) => ({ prompt, text: text.slice(0, 4000) })),
           ...(previousResponseId === null ? {} : { previousResponseId }),
           ...(previousDecisionArtifact === null
             ? {}

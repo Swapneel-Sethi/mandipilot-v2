@@ -96,7 +96,7 @@ async function renderOverview() {
       <OverviewNarrative
         snapshot={{
           capturedAt: metadata.capturedAt,
-          sourceUpdatedAt: metadata.sourceUpdatedAt,
+          sourceUpdatedAt: source.publishedOrUpdatedAt,
           rowCount: metadata.rowCount,
           marketCount: metadata.marketCount,
           commodityCount: metadata.commodityCount,

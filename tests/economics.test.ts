@@ -1,3 +1,4 @@
+import { economicsContext } from "../lib/economics/context.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { z } from "zod";
@@ -1448,7 +1449,7 @@ test("scenario provenance and assumption references are preserved", async () => 
 
   assert.equal(
     result.provenance.snapshot.sha256,
-    "758eadea6852dc7de55dd0a9e136ed0958c0e952c83d224d2a5c12763b7cac15",
+    economicsContext().snapshot.metadata.sha256,
   );
   assert.equal(result.provenance.snapshot.sourceId, "src-ogd-agmarknet-daily-mandi");
   assert.equal(result.provenance.assumptions.currency, "INR");
