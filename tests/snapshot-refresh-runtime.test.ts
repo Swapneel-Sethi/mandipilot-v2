@@ -351,10 +351,10 @@ test("every fetched page is validated by the same envelope schema", () => {
   assert.ok(pageFunction, "fetchPage must exist");
   assert.match(
     pageFunction[0],
-    /ENVELOPE_SCHEMA\.safeParse\(payload\)/,
-    "a later page is never trusted more than the first page",
+    /validateOfficialPage\(payload, offset, total\)/,
+    "every page must pass the shared pagination validator",
   );
-  assert.match(pageFunction[0], /if \(!envelope\.success\) return null;/);
+  assert.match(REFRESH_SERVICE_SOURCE, /ENVELOPE_SCHEMA\.safeParse\(payload\)/);
 });
 
 test("a missing key falls back to the live mirror", () => {

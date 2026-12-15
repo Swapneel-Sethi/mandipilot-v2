@@ -1,8 +1,6 @@
+import { economicsContext } from "./context.ts";
 import { z } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
-  type: "json",
-};
-import marketSnapshotJson from "../../data/market-snapshot.json" with {
   type: "json",
 };
 import {
@@ -257,7 +255,7 @@ export const ScenarioResultSchema = z.strictObject({
 
 export type ScenarioResult = z.infer<typeof ScenarioResultSchema>;
 
-const snapshotSource = marketSnapshotJson.sources[0];
+
 
 function invariant(
   condition: boolean,
@@ -497,15 +495,16 @@ async function findBreakEvenFreight(
 }
 
 function snapshotProvenance() {
+  const snapshotSource = economicsContext().snapshot.sources[0];
   invariant(
     snapshotSource !== undefined,
     "Snapshot must include at least one official source",
   );
 
   return {
-    schemaVersion: marketSnapshotJson.schemaVersion,
-    capturedAt: marketSnapshotJson.metadata.capturedAt,
-    sha256: marketSnapshotJson.metadata.sha256,
+    schemaVersion: economicsContext().snapshot.schemaVersion,
+    capturedAt: economicsContext().snapshot.metadata.capturedAt,
+    sha256: economicsContext().snapshot.metadata.sha256,
     sourceId: snapshotSource.id,
     sourceUrl: snapshotSource.url,
   };

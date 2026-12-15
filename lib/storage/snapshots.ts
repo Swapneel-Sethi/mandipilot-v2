@@ -290,7 +290,14 @@ export async function createAndActivateSnapshot(
   }
 
   const snapshot = validation.snapshot;
-  const blobPath = snapshotKey(observationDate, computeSnapshotSha256(snapshot));
+  // Validate the content identity and activation metadata before writing any
+  // object, so malformed candidates never leave orphan snapshot blobs.
+  buildSnapshotActivation({
+    snapshot, observationDate, capturedAt, sizeBytes: 0, triggeredBy,
+    ...(sourceUpdatedAt === undefined ? {} : { sourceUpdatedAt }),
+    ...(previousSnapshotIdParam === undefined ? {} : { previousSnapshotId: previousSnapshotIdParam }),
+  });
+  const blobPath = snapshotKey(observationDate, snapshot.metadata.sha256);
 
   // The path is content addressed, so re-writing an existing path writes
   // identical bytes. Allowing the overwrite keeps a repeat refresh of the same

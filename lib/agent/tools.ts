@@ -1,10 +1,10 @@
+import { economicsContext } from "../economics/context.ts";
 import { z } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
   type: "json",
 };
 import {
   MarketRepositoryError,
-  bundledMarketRepository,
 } from "../market/repository.ts";
 import { parseMarketLocationRegistry } from "../geo/market-locations.ts";
 import { resolveOriginLocation } from "../geo/origin.ts";
@@ -154,9 +154,6 @@ const getProvenanceArgumentsSchema = z.strictObject({
 // Search, provenance, and comparisons must use that same immutable dataset, even
 // when a newer runtime repository has been activated for the overview.
 const locationRegistry = parseMarketLocationRegistry(marketLocationsJson);
-const resolvedMarketIds = new Set(
-  locationRegistry.locations.map((location) => location.marketId),
-);
 
 const emptyArgumentsSchema = z.strictObject({});
 
@@ -398,16 +395,16 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
 
   try {
     if (args.commodityId !== undefined) {
-      bundledMarketRepository.getCommodityById(args.commodityId);
+      economicsContext().repository.getCommodityById(args.commodityId);
     }
 
-    const observations = bundledMarketRepository.getPriceObservations();
+    const observations = economicsContext().repository.getPriceObservations();
     const query = args.query?.trim().toLowerCase();
     const commodityQuery = args.commodityQuery?.trim().toLowerCase();
     // Resolve exact commodity names across the snapshot before applying other
     // filters, so a location with only pineapple cannot match an apple query.
     const exactCommodityNames = new Set(
-      commodityQuery === undefined ? [] : bundledMarketRepository.listCommodities()
+      commodityQuery === undefined ? [] : economicsContext().repository.listCommodities()
         .map((commodity) => commodity.name.toLowerCase())
         .filter((name) => commodityQuery === name || commodityQuery === `${name}s` || commodityQuery === `${name}es`),
     );
@@ -484,7 +481,7 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
       modalPaisePerQtl: observation.modalPaisePerQtl,
       maxPaisePerQtl: observation.maxPaisePerQtl,
       sourceId: observation.sourceId,
-      hasValidatedCoordinates: resolvedMarketIds.has(observation.marketId),
+      hasValidatedCoordinates: economicsContext().locationByMarketId.has(observation.marketId),
     }));
 
     return {
@@ -611,7 +608,7 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
       );
     }
 
-    const createdAt = bundledMarketRepository.getSnapshotMetadata().capturedAt;
+    const createdAt = economicsContext().repository.getSnapshotMetadata().capturedAt;
     const decisionArtifact = createDecisionArtifact({ comparison, createdAt });
     const artifactVerification = verifyDecisionArtifact(decisionArtifact);
     if (!artifactVerification.passed) {
@@ -914,8 +911,8 @@ function executeGetProvenance(
   const artifact = includeArtifact ? context.lastComparison ?? null : null;
 
   const result = getProvenanceResultSchema.parse({
-    snapshot: bundledMarketRepository.getSnapshotMetadata(),
-    source: bundledMarketRepository.getSourceMetadata(),
+    snapshot: economicsContext().repository.getSnapshotMetadata(),
+    source: economicsContext().repository.getSourceMetadata(),
     snapshotHashVerifiedAtLoad: true,
     sourcePayloadHashVerifiedAtLoad: true,
     assumptionRegistry: {

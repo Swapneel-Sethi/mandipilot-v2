@@ -1,3 +1,6 @@
+import { withEconomicsContext } from "../../../lib/economics/context.ts";
+import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
+import { repositoryForArtifact } from "../../../lib/market/artifact-repository.ts";
 import { z } from "zod";
 import { runAgentTurn } from "../../../lib/agent/runtime.ts";
 
@@ -63,7 +66,12 @@ export async function POST(request: Request): Promise<Response> {
 
       void (async () => {
         try {
-          await runAgentTurn({
+          const active = await ensureRuntimeRepository();
+          const repository = previousDecisionArtifact === undefined
+            ? active
+            : await repositoryForArtifact(previousDecisionArtifact, active);
+          if (repository === null) throw new Error("Artifact snapshot is unavailable");
+          await withEconomicsContext(repository, () => runAgentTurn({
             prompt,
             ...(previousResponseId === undefined
               ? {}
@@ -73,7 +81,7 @@ export async function POST(request: Request): Promise<Response> {
               : { previousDecisionArtifact }),
             emit: send,
             env: process.env,
-          });
+          }));
         } catch {
           send({
             type: "error",

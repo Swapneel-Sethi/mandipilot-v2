@@ -1,10 +1,5 @@
+import { economicsContext } from "./context.ts";
 import { z } from "zod";
-import marketLocationsJson from "../../data/market-locations.json" with {
-  type: "json",
-};
-import marketSnapshotJson from "../../data/market-snapshot.json" with {
-  type: "json",
-};
 import marketEconomicsJson from "../../data/market-economics.json" with {
   type: "json",
 };
@@ -14,10 +9,8 @@ import type {
   PriceObservation,
   SourceRef,
 } from "../market/snapshot-schema.ts";
-import { MarketSnapshotSchema } from "../market/snapshot-schema.ts";
 import {
   type MarketLocation,
-  parseMarketLocationRegistry,
 } from "../geo/market-locations.ts";
 import { ResolvedOriginSchema } from "../geo/origin.ts";
 import {
@@ -28,7 +21,7 @@ import {
   getAssumption,
 } from "./assumptions.ts";
 import {
-  resolveAssumption,
+  resolveAssumption as resolveRegistryAssumption,
   type ResolvedAssumption,
 } from "../market/market-charge-resolution.ts";
 import {
@@ -48,6 +41,15 @@ import {
   createRoutingCache,
 } from "../routing/routing-cache.ts";
 
+function resolveAssumption(assumptionId: string, marketId?: string, commodityId?: string): ResolvedAssumption {
+  const context = economicsContext();
+  return resolveRegistryAssumption(
+    assumptionId,
+    marketId === undefined ? undefined : context.scheduleMarketIds.get(marketId) ?? marketId,
+    commodityId === undefined ? undefined : context.scheduleCommodityIds.get(commodityId) ?? commodityId,
+  );
+}
+
 export { HAVERSINE_EARTH_RADIUS_METRES, haversineMetres };
 export const ROUTE_ENGINE_VERSION = "1.0.0" as const;
 export const ROUTE_ROUNDING = "half_up" as const;
@@ -61,7 +63,6 @@ const KG_PER_TONNE = 1_000;
 const QUINTALS_PER_TONNE = 10;
 const METRES_PER_KILOMETRE = 1_000;
 
-const snapshot = MarketSnapshotSchema.parse(marketSnapshotJson);
 
 /**
  * Road routing adapter cache keyed by configured ROUTING_BASE_URL.
@@ -70,6 +71,7 @@ const snapshot = MarketSnapshotSchema.parse(marketSnapshotJson);
  */
 const routingCache = createRoutingCache({ ttlMs: 24 * 60 * 60 * 1000 });
 let cachedRoutingBaseUrl: string | undefined;
+let cachedRoutingSnapshotTime: string | undefined;
 let cachedRoadRoutingAdapter:
   | ReturnType<typeof createRoadRoutingAdapter>
   | undefined;
@@ -84,9 +86,11 @@ function getRoadRoutingAdapter():
   }
   if (
     cachedRoadRoutingAdapter === undefined ||
-    cachedRoutingBaseUrl !== baseUrl
+    cachedRoutingBaseUrl !== baseUrl ||
+    cachedRoutingSnapshotTime !== economicsContext().snapshot.metadata.capturedAt
   ) {
     cachedRoutingBaseUrl = baseUrl;
+    cachedRoutingSnapshotTime = economicsContext().snapshot.metadata.capturedAt;
     cachedRoadRoutingAdapter = createRoadRoutingAdapter({
       osrm: {
         baseUrl,
@@ -95,21 +99,11 @@ function getRoadRoutingAdapter():
       },
       cache: routingCache,
       allowFallback: true,
-      fallbackRetrievedAt: snapshot.metadata.capturedAt,
+      fallbackRetrievedAt: economicsContext().snapshot.metadata.capturedAt,
     });
   }
   return cachedRoadRoutingAdapter;
 }
-const locationRegistry = parseMarketLocationRegistry(marketLocationsJson);
-const marketById = new Map(snapshot.markets.map((market) => [market.id, market]));
-const commodityById = new Map(
-  snapshot.commodities.map((commodity) => [commodity.id, commodity]),
-);
-const sourceById = new Map(snapshot.sources.map((source) => [source.id, source]));
-const locationByMarketId = new Map(
-  locationRegistry.locations.map((location) => [location.marketId, location]),
-);
-
 export const ROUTE_PRICE_FIELDS = ["modal", "min", "max"] as const;
 
 const nonEmptyString = z
@@ -437,7 +431,7 @@ async function roadDistance(
       origin.longitude,
       destination.latitude,
       destination.longitude,
-      snapshot.metadata.capturedAt,
+      economicsContext().snapshot.metadata.capturedAt,
     );
   }
   return adapter.routeDistance(
@@ -452,7 +446,7 @@ function resolveMarket(
   marketId: string,
   role: "origin" | "destination",
 ): { market: Market; location: MarketLocation } {
-  const market = marketById.get(marketId);
+  const market = economicsContext().marketById.get(marketId);
   if (market === undefined) {
     throw new RouteEconomicsError(
       "UNKNOWN_MARKET",
@@ -461,7 +455,7 @@ function resolveMarket(
     );
   }
 
-  const location = locationByMarketId.get(marketId);
+  const location = economicsContext().locationByMarketId.get(marketId);
   if (location === undefined) {
     throw new RouteEconomicsError(
       "UNRESOLVED_MARKET",
@@ -499,7 +493,7 @@ function resolveMarket(
 }
 
 function resolveCommodity(commodityId: string): Commodity {
-  const commodity = commodityById.get(commodityId);
+  const commodity = economicsContext().commodityById.get(commodityId);
   if (commodity === undefined) {
     throw new RouteEconomicsError(
       "UNKNOWN_COMMODITY",
@@ -519,7 +513,7 @@ function resolvePrice(
     date: undefined,
     grade: undefined,
   };
-  const candidates = snapshot.priceObservations.filter(
+  const candidates = economicsContext().snapshot.priceObservations.filter(
     (observation) =>
       observation.marketId === destinationMarketId &&
       observation.commodityId === request.commodityId,
@@ -581,7 +575,7 @@ function resolvePrice(
   const observation = selected[0];
   invariant(observation !== undefined, "Selected price must exist");
 
-  const source = sourceById.get(observation.sourceId);
+  const source = economicsContext().sourceById.get(observation.sourceId);
   if (source === undefined) {
     throw new RouteEconomicsError(
       "UNSUPPORTED_PRICE_EVIDENCE",

@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import snapshotJson from "../data/market-snapshot.json" with { type: "json" };
+import { createMarketRepository, bundledMarketRepository } from "../lib/market/repository.ts";
+import { computeSnapshotSha256 } from "../lib/market/snapshot-hash.ts";
+import { MarketSnapshotSchema } from "../lib/market/snapshot-schema.ts";
+import { withEconomicsContext, contextFor } from "../lib/economics/context.ts";
+import { executeAgentTool } from "../lib/agent/tools.ts";
+import { verifyDecisionArtifact } from "../lib/decision/artifact.ts";
+import { repositoryForArtifact } from "../lib/market/artifact-repository.ts";
+
+function makeRefresh() {
+  const snapshot = MarketSnapshotSchema.parse(structuredClone(snapshotJson));
+  // Reproduce pre-fix Blob IDs while preserving exact market identity.
+  const ids = new Map(snapshot.markets.map((market, index) => [market.id, `mkt-live-${index}`]));
+  snapshot.markets.forEach(market => { market.id = ids.get(market.id)!; });
+  snapshot.priceObservations.forEach((row, index) => {
+    row.marketId = ids.get(row.marketId)!;
+    row.id = `obs-live-${index}`;
+    row.date = "2026-12-14";
+    row.minPaisePerQtl += 100;
+    row.modalPaisePerQtl += 100;
+    row.maxPaisePerQtl += 100;
+  });
+  snapshot.metadata.capturedAt = "2026-12-14T13:20:06.721Z";
+  snapshot.metadata.sourceUpdatedAt = "2026-12-14T11:01:22Z";
+  snapshot.sources[0].capturedAt = snapshot.metadata.capturedAt;
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
+  return createMarketRepository(snapshot);
+}
+
+test("refreshed IDs and prices flow from search through verified decision and provenance", async () => {
+  const refreshed = makeRefresh();
+  await withEconomicsContext(refreshed, async () => {
+    const search = JSON.parse((await executeAgentTool("search_markets", { state: "Maharashtra", commodityQuery: "apples", limit: 50 })).output);
+    const rows = search.rows.filter((r: { commodityId: string; marketName: string; hasValidatedCoordinates: boolean }) => r.commodityId === "cmd-apple-other-a53a765347" && r.marketName !== "APMC Nasik" && r.hasValidatedCoordinates).slice(0, 4);
+    assert.equal(rows.length, 4);
+    assert.ok(rows.every((r: { marketId: string }) => r.marketId.startsWith("mkt-live-")));
+    const result = await executeAgentTool("compare_routes", { originLocation: "Nashik", commodityId: "cmd-apple-other-a53a765347", quantityKg: 30_000, destinationMarketIds: rows.map((r: { marketId: string }) => r.marketId), priceSelection: { field: "modal", grade: "Local" } });
+    assert.equal(result.display?.kind, "tool", result.output);
+    const artifact = result.authoritative?.decisionArtifact;
+    assert.ok(artifact);
+    assert.equal(artifact.provenance.snapshot.sha256, refreshed.getSnapshotMetadata().sha256);
+    assert.ok(artifact.rankedCandidates.every(c => c.route.price.date === "2026-12-14"));
+    assert.equal(verifyDecisionArtifact(artifact).passed, true);
+    assert.equal(await repositoryForArtifact(artifact, refreshed), refreshed);
+    assert.equal(withEconomicsContext(bundledMarketRepository, () => verifyDecisionArtifact(artifact).passed), false);
+  });
+});
+
+test("concurrent requests pin their own immutable snapshot context", async () => {
+  const refreshed = makeRefresh();
+  const [live, bundled] = await Promise.all([refreshed, bundledMarketRepository].map(repo => withEconomicsContext(repo, async () => {
+    await new Promise(resolve => setTimeout(resolve, 10));
+    return JSON.parse((await executeAgentTool("get_provenance", {})).output).snapshot.sha256;
+  })));
+  assert.equal(live, refreshed.getSnapshotMetadata().sha256);
+  assert.equal(bundled, bundledMarketRepository.getSnapshotMetadata().sha256);
+});
+
+test("unmatched and ambiguous market identities never inherit coordinates", () => {
+  const snapshot = MarketSnapshotSchema.parse(structuredClone(snapshotJson));
+  const first = snapshot.markets.find(m => m.id === "mkt-maharashtra-pune-apmc-pune-7a29569517")!;
+  snapshot.markets.push({ ...first, id: "mkt-duplicate-identity" });
+  snapshot.metadata.marketCount = snapshot.markets.length;
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
+  const context = contextFor(createMarketRepository(snapshot));
+  assert.equal(context.locationByMarketId.has(first.id), false);
+  assert.equal(context.locationByMarketId.has("mkt-duplicate-identity"), false);
+});

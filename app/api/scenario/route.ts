@@ -1,3 +1,5 @@
+import { economicsContext, withEconomicsContext } from "../../../lib/economics/context.ts";
+import { repositoryForArtifact } from "../../../lib/market/artifact-repository.ts";
 import { z } from "zod";
 import {
   DecisionArtifactSchema,
@@ -26,7 +28,6 @@ import {
 } from "../../../lib/economics/compare.ts";
 import {
   MarketRepositoryError,
-  marketRepository,
 } from "../../../lib/market/repository.ts";
 import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
 
@@ -467,19 +468,19 @@ function verifyScenarioResult(
     // A geographic origin has no market identity, so only a market origin is
     // looked up in the snapshot here.
     if (!("originKind" in scenario.origin)) {
-      marketRepository.getMarketById(scenario.origin.id);
+      economicsContext().repository.getMarketById(scenario.origin.id);
     }
-    marketRepository.getMarketById(scenario.destination.id);
+    economicsContext().repository.getMarketById(scenario.destination.id);
   } catch (error) {
     marketFailure = `Market reference could not be resolved: ${String(error)}`;
   }
   try {
-    marketRepository.getCommodityById(scenario.commodity.id);
+    economicsContext().repository.getCommodityById(scenario.commodity.id);
   } catch (error) {
     commodityFailure = `Commodity reference could not be resolved: ${String(error)}`;
   }
   try {
-    const observations = marketRepository.getPriceObservations({
+    const observations = economicsContext().repository.getPriceObservations({
       marketId: scenario.destination.id,
       commodityId: scenario.commodity.id,
       date: scenario.price.date,
@@ -566,10 +567,24 @@ async function readJsonBody(request: Request): Promise<unknown> {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const active = await ensureRuntimeRepository();
+  let repository = active;
   try {
-    // Resolve the active snapshot before reading, so a refreshed snapshot is
-    // served by this instance instead of the build-time bundle.
-    await ensureRuntimeRepository();
+    const body: unknown = await request.clone().json();
+    const parsed = ScenarioApiRequestSchema.safeParse(body);
+    if (parsed.success) {
+      const resolved = await repositoryForArtifact(parsed.data.baseline, active);
+      if (resolved === null) {
+        return errorResponse("BASELINE_VERIFICATION_FAILED", "The snapshot needed to verify this decision is unavailable", 422, { failedCheckIds: ["snapshot_unavailable"] });
+      }
+      repository = resolved;
+    }
+  } catch { /* The normal request parser returns the structured error. */ }
+  return withEconomicsContext(repository, () => scenarioPost(request));
+}
+
+async function scenarioPost(request: Request): Promise<Response> {
+  try {
 
     const body = await readJsonBody(request);
 
@@ -622,11 +637,11 @@ export async function POST(request: Request): Promise<Response> {
 
     try {
       if (!("originKind" in recommendedRoute.route.origin)) {
-        marketRepository.getMarketById(recommendedRoute.route.origin.id);
+        economicsContext().repository.getMarketById(recommendedRoute.route.origin.id);
       }
-      marketRepository.getMarketById(recommendedRoute.route.destination.id);
-      marketRepository.getCommodityById(recommendedRoute.route.commodity.id);
-      const observation = marketRepository
+      economicsContext().repository.getMarketById(recommendedRoute.route.destination.id);
+      economicsContext().repository.getCommodityById(recommendedRoute.route.commodity.id);
+      const observation = economicsContext().repository
         .getPriceObservations({
           marketId: recommendedRoute.route.destination.id,
           commodityId: recommendedRoute.route.commodity.id,

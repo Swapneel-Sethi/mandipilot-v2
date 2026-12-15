@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import marketLocationsJson from "../../data/market-locations.json" with {
@@ -404,7 +405,7 @@ export default async function SourcesPage() {
         title="Sources"
         subtitle="Provenance, market snapshot, assumptions, methodology, and limitations."
         support="Every displayed price and calculated value must trace back to validated snapshot evidence or a named, versioned assumption."
-        badge={<SnapshotStatusBadge className="lg:hidden" />}
+        badge={<Suspense fallback={null}><SnapshotStatusBadge className="lg:hidden" /></Suspense>}
       />
 
       <Panel

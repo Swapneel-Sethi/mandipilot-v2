@@ -135,11 +135,11 @@ function normalizeText(value: unknown): string | null {
 }
 
 function toPaise(value: unknown): number | null {
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value).trim());
   if (!match) return null;
   const paise = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
-  return Number.isSafeInteger(paise) ? paise : null;
+  return Number.isSafeInteger(paise) && paise > 0 ? paise : null;
 }
 
 function toIsoDate(value: unknown): string | null {
@@ -196,7 +196,7 @@ function requireText(value: unknown, field: string): string {
   return text;
 }
 
-function normalizeRow(record: unknown): RowResult {
+export function normalizeRefreshRow(record: unknown): RowResult {
   if (record === null || typeof record !== "object" || Array.isArray(record)) {
     return { ok: false, reason: "not_an_object", detail: typeof record };
   }
@@ -497,12 +497,27 @@ async function fetchMirrorLatestData(): Promise<{
   return { records, sourceUpdatedAt };
 }
 
+/** Validate the complete pagination envelope, never accepting a truncated feed. */
+export function validateOfficialPage(
+  payload: unknown,
+  offset: number,
+  previousTotal: number | undefined,
+): { total: number; records: unknown[] } | null {
+  const envelope = ENVELOPE_SCHEMA.safeParse(payload);
+  if (!envelope.success) return null;
+  const { total, count, records } = envelope.data;
+  if (total > OFFICIAL_MAX_ROWS || (previousTotal !== undefined && previousTotal !== total)) return null;
+  const expected = Math.min(OFFICIAL_PAGE_SIZE, total - offset);
+  if (expected <= 0 || count !== records.length || records.length !== expected) return null;
+  return { total, records };
+}
+
 async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
   const apiKey = process.env.DATA_GOV_IN_API_KEY?.trim();
 
   if (apiKey) {
     const officialApiKey: string = apiKey;
-    let total = OFFICIAL_MAX_ROWS;
+    let total: number | undefined;
 
     async function fetchPage(offset: number): Promise<unknown[] | null> {
       const requestUrl = new URL(RESOURCE_URL);
@@ -548,11 +563,10 @@ async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
         return null;
       }
 
-      const envelope = ENVELOPE_SCHEMA.safeParse(payload);
-      if (!envelope.success) return null;
-
-      total = Math.min(envelope.data.total, OFFICIAL_MAX_ROWS);
-      return envelope.data.records;
+      const page = validateOfficialPage(payload, offset, total);
+      if (page === null) return null;
+      total = page.total;
+      return page.records;
     }
 
     const firstRecords = await fetchPage(0);
@@ -561,7 +575,7 @@ async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
 
       for (
         let offset = OFFICIAL_PAGE_SIZE;
-        offset < total && records.length < OFFICIAL_MAX_ROWS;
+        offset < (total ?? 0) && records.length < OFFICIAL_MAX_ROWS;
         offset += OFFICIAL_PAGE_SIZE
       ) {
         const nextRecords = await fetchPage(offset);
@@ -591,7 +605,7 @@ async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
           }
         }
 
-        if (records.length >= Math.min(total, OFFICIAL_MAX_ROWS)) {
+        if (total !== undefined && records.length === total) {
           return {
             status: "ok",
             records,
@@ -628,7 +642,7 @@ async function fetchLatestOfficialData(): Promise<OfficialFetchOutcome> {
   }
 }
 
-async function buildSnapshotFromRows(
+export async function buildSnapshotFromRows(
   rows: NormalizedRow[],
   sourceUpdatedAt: string | undefined,
   capturedAt: string,
@@ -646,7 +660,7 @@ async function buildSnapshotFromRows(
   const observations: PriceObservation[] = [];
 
   for (const row of rows) {
-    const marketKey = `${row.state}|${row.district}|${row.market}`;
+    const marketKey = JSON.stringify([row.state, row.district, row.market]);
     let market = marketMap.get(marketKey);
     if (!market) {
       market = {
@@ -658,7 +672,7 @@ async function buildSnapshotFromRows(
       marketMap.set(marketKey, market);
     }
 
-    const commodityKey = `${row.commodity}|${row.variety}`;
+    const commodityKey = JSON.stringify([row.commodity, row.variety]);
     let commodity = commodityMap.get(commodityKey);
     if (!commodity) {
       commodity = {
@@ -670,9 +684,12 @@ async function buildSnapshotFromRows(
       commodityMap.set(commodityKey, commodity);
     }
 
-    const obsKey = `${market.id}|${commodity.id}|${row.grade}|${row.date}`;
+    const obsKey = JSON.stringify([
+      row.state, row.district, row.market, row.commodity, row.variety,
+      row.grade, row.date, row.minPaise, row.modalPaise, row.maxPaise,
+    ]);
     observations.push({
-      id: stableId("obs", obsKey, `${market.id}-${commodity.id}-${row.grade}-${row.date}`),
+      id: `obs-${sha256hex(obsKey).slice(0, 20)}`,
       marketId: market.id,
       commodityId: commodity.id,
       date: row.date,
@@ -915,6 +932,20 @@ export async function calculateRouteEconomics(
   return (await import("../economics/route.ts")).calculateRouteEconomics(input);
 }
 
+/** Never let an older feed silently replace a newer active snapshot. */
+export function assertNonRegressingObservationDate(
+  observationDate: string,
+  activeObservationDate: string | undefined,
+): void {
+  if (activeObservationDate !== undefined && observationDate < activeObservationDate) {
+    throw new RefreshError(
+      "VALIDATION_FAILED",
+      "The market data feed is older than the active snapshot; the active snapshot was kept.",
+      409,
+    );
+  }
+}
+
 export async function performRefresh(
   trigger: "manual" | "scheduled",
   previousSnapshotId?: string,
@@ -961,7 +992,7 @@ export async function performRefresh(
     // Step 2: Normalize records. Step 3: Reject invalid records (skipped silently).
     const rows: NormalizedRow[] = [];
     for (const record of records) {
-      const result = normalizeRow(record);
+      const result = normalizeRefreshRow(record);
       if (result.ok) rows.push(result.row);
     }
 
@@ -1017,6 +1048,10 @@ export async function performRefresh(
     }
 
     // Step 9: Check whether the observation date is unchanged.
+    const baselineObservationDate = currentObservationDate ?? marketRepository
+      .getPriceObservations()
+      .reduce((latest, item) => item.date > latest ? item.date : latest, "");
+    assertNonRegressingObservationDate(observationDate, baselineObservationDate);
     if (observationDate === currentObservationDate) {
       return {
         status: "unchanged",

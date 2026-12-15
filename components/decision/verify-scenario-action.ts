@@ -1,5 +1,9 @@
 "use server";
 
+import { ensureRuntimeRepository } from "../../lib/market/runtime-repository.ts";
+import { repositoryForArtifact } from "../../lib/market/artifact-repository.ts";
+import { withEconomicsContext } from "../../lib/economics/context.ts";
+
 import {
   DecisionArtifactSchema,
   verifyDecisionArtifact,
@@ -68,7 +72,10 @@ export async function verifyScenarioResponse(
   }
 
   const baseline = baselineParse.data;
-  const baselineVerification = verifyDecisionArtifact(baseline);
+  const active = await ensureRuntimeRepository();
+  const repository = await repositoryForArtifact(baseline, active);
+  if (repository === null) return rejected("The snapshot needed to verify this decision is unavailable", ["snapshot_unavailable"]);
+  const baselineVerification = withEconomicsContext(repository, () => verifyDecisionArtifact(baseline));
   if (!baselineVerification.passed) {
     return rejected(
       "Scenario baseline artifact failed artifact verification",

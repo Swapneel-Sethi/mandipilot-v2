@@ -1,3 +1,4 @@
+import { economicsContext, withEconomicsContext } from "../../../lib/economics/context.ts";
 import { z } from "zod";
 import { resolveOriginLocation } from "../../../lib/geo/origin.ts";
 import {
@@ -28,7 +29,6 @@ import {
 } from "../../../lib/economics/route.ts";
 import {
   MarketRepositoryError,
-  marketRepository,
 } from "../../../lib/market/repository.ts";
 import { ensureRuntimeRepository } from "../../../lib/market/runtime-repository.ts";
 
@@ -240,11 +240,11 @@ function assertReferencesExist(request: ComparisonRequest): void {
     // A geographic origin carries its own validated coordinates and is not a
     // snapshot market, so it is not looked up here.
     if (request.origin === undefined) {
-      marketRepository.getMarketById(request.originMarketId ?? "");
+      economicsContext().repository.getMarketById(request.originMarketId ?? "");
     }
-    marketRepository.getCommodityById(request.commodityId);
+    economicsContext().repository.getCommodityById(request.commodityId);
     for (const destinationMarketId of request.destinationMarketIds) {
-      marketRepository.getMarketById(destinationMarketId);
+      economicsContext().repository.getMarketById(destinationMarketId);
     }
   } catch (error) {
     if (error instanceof MarketRepositoryError) {
@@ -361,10 +361,12 @@ function mapRouteError(error: RouteEconomicsError): {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const repository = await ensureRuntimeRepository();
+  return withEconomicsContext(repository, () => comparePost(request));
+}
+
+async function comparePost(request: Request): Promise<Response> {
   try {
-    // Resolve the active snapshot before reading, so a refreshed snapshot is
-    // served by this instance instead of the build-time bundle.
-    await ensureRuntimeRepository();
 
     const body = await readJsonBody(request);
 
@@ -418,7 +420,7 @@ export async function POST(request: Request): Promise<Response> {
 
     // Creation metadata is display-only and is derived from the validated
     // snapshot capture time so identical logical inputs stay byte-identical.
-    const createdAt = marketRepository.getSnapshotMetadata().capturedAt;
+    const createdAt = economicsContext().repository.getSnapshotMetadata().capturedAt;
 
     let artifact: DecisionArtifact;
     try {

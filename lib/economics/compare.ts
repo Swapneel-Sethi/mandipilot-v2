@@ -1,8 +1,6 @@
+import { economicsContext } from "./context.ts";
 import { z } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
-  type: "json",
-};
-import marketSnapshotJson from "../../data/market-snapshot.json" with {
   type: "json",
 };
 import {
@@ -113,27 +111,6 @@ const nonEmptyString = z
 
 const paise = z.int().nonnegative();
 
-const snapshotMarketById = new Map(
-  marketSnapshotJson.markets.map((market) => [market.id, market]),
-);
-const commodityById = new Map(
-  marketSnapshotJson.commodities.map((commodity) => [commodity.id, commodity]),
-);
-const observationById = new Map(
-  marketSnapshotJson.priceObservations.map((observation) => [
-    observation.id,
-    observation,
-  ]),
-);
-const sourceById = new Map(
-  marketSnapshotJson.sources.map((source) => [source.id, source]),
-);
-const locationByMarketId = new Map(
-  marketLocationsJson.locations.map((location) => [location.marketId, location]),
-);
-const unresolvedMarketIds = new Set(
-  marketLocationsJson.coverage.unresolvedMarkets.map((market) => market.marketId),
-);
 const assumptionById = new Map(
   assumptionRegistry.assumptions.map((assumption) => [
     assumption.id,
@@ -251,7 +228,7 @@ export const ComparisonProvenanceSchema = z.strictObject({
   snapshot: z.strictObject({
     schemaVersion: nonEmptyString,
     capturedAt: z.iso.datetime({ offset: true }),
-    sourceUpdatedAt: z.iso.datetime({ offset: true }),
+    sourceUpdatedAt: z.iso.datetime({ offset: true }).optional(),
     sha256: z.hash("sha256"),
     rowCount: z.int().nonnegative(),
     marketCount: z.int().nonnegative(),
@@ -424,20 +401,20 @@ export function buildEvidenceGrade(
 }
 
 function snapshotProvenance() {
-  const source = marketSnapshotJson.sources[0];
+  const source = economicsContext().snapshot.sources[0];
   invariant(
     source !== undefined,
     "Snapshot must include at least one official source",
   );
 
   return {
-    schemaVersion: marketSnapshotJson.schemaVersion,
-    capturedAt: marketSnapshotJson.metadata.capturedAt,
-    sourceUpdatedAt: marketSnapshotJson.metadata.sourceUpdatedAt,
-    sha256: marketSnapshotJson.metadata.sha256,
-    rowCount: marketSnapshotJson.metadata.rowCount,
-    marketCount: marketSnapshotJson.metadata.marketCount,
-    commodityCount: marketSnapshotJson.metadata.commodityCount,
+    schemaVersion: economicsContext().snapshot.schemaVersion,
+    capturedAt: economicsContext().snapshot.metadata.capturedAt,
+    sourceUpdatedAt: economicsContext().snapshot.metadata.sourceUpdatedAt,
+    sha256: economicsContext().snapshot.metadata.sha256,
+    rowCount: economicsContext().snapshot.metadata.rowCount,
+    marketCount: economicsContext().snapshot.metadata.marketCount,
+    commodityCount: economicsContext().snapshot.metadata.commodityCount,
     sourceId: source.id,
     sourceUrl: source.url,
     sourceDataset: source.dataset,
@@ -590,7 +567,7 @@ function verifyObservation(
   route: RouteResult,
   request: ParsedComparisonRequest,
 ): string | undefined {
-  const observation = observationById.get(route.price.observationId);
+  const observation = economicsContext().observationById.get(route.price.observationId);
   if (observation === undefined) {
     return `Observation ${route.price.observationId} is not in the validated snapshot.`;
   }
@@ -611,7 +588,7 @@ function verifyObservation(
   if (request.priceSelection?.date === undefined) {
     const latestDate = [
       ...new Set(
-        marketSnapshotJson.priceObservations
+        economicsContext().snapshot.priceObservations
           .filter(
             (item) =>
               item.marketId === observation.marketId &&
@@ -642,7 +619,7 @@ function verifyObservation(
     return `Observation ${observation.id} source id does not match the route.`;
   }
 
-  const source = sourceById.get(observation.sourceId);
+  const source = economicsContext().sourceById.get(observation.sourceId);
   if (source === undefined) {
     return `Observation ${observation.id} references unknown source ${observation.sourceId}.`;
   }
@@ -819,7 +796,7 @@ function verifyCoordinateProvenance(
     return `${role} market reference is missing a market identity.`;
   }
 
-  const location = locationByMarketId.get(market.id);
+  const location = economicsContext().locationByMarketId.get(market.id);
 
   if (location === undefined) {
     return `${role} market ${market.id} has no validated coordinate record.`;
@@ -863,13 +840,13 @@ function verifyPriceAmbiguity(
   request: ParsedComparisonRequest,
 ): string | undefined {
   const route = candidate.route;
-  const observation = observationById.get(route.price.observationId);
+  const observation = economicsContext().observationById.get(route.price.observationId);
   if (observation === undefined) {
     return undefined;
   }
 
   const grades = new Set(
-    marketSnapshotJson.priceObservations
+    economicsContext().snapshot.priceObservations
       .filter(
         (item) =>
           item.marketId === observation.marketId &&
@@ -1042,7 +1019,7 @@ function originRequestFailure(
     return "Request origin is missing.";
   }
 
-  return snapshotMarketById.has(originMarketId)
+  return economicsContext().marketById.has(originMarketId)
     ? undefined
     : `Request origin ${originMarketId} is not in the snapshot.`;
 }
@@ -1124,11 +1101,11 @@ export function verifyDecisionEvidence(
   });
   const requestMarketFailures = [
     originRequestFailure(payload.request),
-    commodityById.has(payload.request.commodityId)
+    economicsContext().commodityById.has(payload.request.commodityId)
       ? undefined
       : `Request commodity ${payload.request.commodityId} is not in the snapshot.`,
     ...payload.request.destinationMarketIds.map((marketId) =>
-      snapshotMarketById.has(marketId)
+      economicsContext().marketById.has(marketId)
         ? undefined
         : `Requested destination ${marketId} is not in the snapshot.`,
     ),
@@ -1306,18 +1283,17 @@ export function verifyDecisionEvidence(
 
   const unresolvedFailures = [
     ...payload.request.destinationMarketIds.map((marketId) =>
-      locationByMarketId.has(marketId) && !unresolvedMarketIds.has(marketId)
+      economicsContext().locationByMarketId.has(marketId)
         ? undefined
         : `Destination ${marketId} is unresolved and cannot be compared.`,
     ),
     payload.request.origin === undefined
-      ? locationByMarketId.has(payload.request.originMarketId ?? "")
+      ? economicsContext().locationByMarketId.has(payload.request.originMarketId ?? "")
         ? undefined
         : `Origin ${payload.request.originMarketId} is unresolved.`
       : undefined,
     ...payload.candidates.map((candidate) =>
-      locationByMarketId.has(candidate.route.destination.id) &&
-      !unresolvedMarketIds.has(candidate.route.destination.id)
+      economicsContext().locationByMarketId.has(candidate.route.destination.id)
         ? undefined
         : `Candidate destination ${candidate.route.destination.id} is unresolved.`,
     ),

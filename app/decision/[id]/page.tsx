@@ -26,7 +26,7 @@ export default async function DecisionPage({ params }: DecisionPageProps) {
 
   return (
     <Suspense fallback={<DecisionLoading />}>
-      <DecisionReport id={id} headerBadge={<SnapshotStatusBadge className="lg:hidden" />} />
+      <DecisionReport id={id} headerBadge={<Suspense fallback={null}><SnapshotStatusBadge className="lg:hidden" /></Suspense>} />
     </Suspense>
   );
 }

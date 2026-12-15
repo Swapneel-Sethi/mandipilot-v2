@@ -480,8 +480,8 @@ test("no economics logic was added to the selection model", () => {
 });
 
 test("coordinate eligibility uses the validated location registry", () => {
-  assert.match(MODEL_SOURCE, /parseMarketLocationRegistry/);
-  assert.match(MODEL_SOURCE, /marketLocationsJson/);
+  assert.match(MODEL_SOURCE, /contextFor/);
+  assert.match(MODEL_SOURCE, /locationByMarketId/);
   // Availability is never fabricated.
   assert.equal(MODEL_SOURCE.includes("hasValidatedCoordinates: true"), false);
 });

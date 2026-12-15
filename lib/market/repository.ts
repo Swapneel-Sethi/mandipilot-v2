@@ -5,6 +5,7 @@ import marketSnapshotJson from "../../data/market-snapshot.json" with {
 import {
   type Commodity,
   type Market,
+  type MarketSnapshot,
   MarketSchema,
   MarketSnapshotSchema,
   type PriceObservation,
@@ -133,6 +134,7 @@ export type RepositoryPriceObservation = z.infer<
 >;
 
 export type MarketRepository = {
+  getSnapshot(): MarketSnapshot;
   getSnapshotMetadata(): SnapshotMetadata;
   listMarkets(): Market[];
   getMarketById(marketId: string): Market;
@@ -425,6 +427,9 @@ export function createMarketRepository(input: unknown): MarketRepository {
   }
 
   return {
+    getSnapshot(): MarketSnapshot {
+      return clone(snapshot);
+    },
     getSnapshotMetadata(): SnapshotMetadata {
       return clone(snapshot.metadata);
     },
@@ -705,6 +710,7 @@ export function setActiveMarketRepository(
  * snapshot is active on this server instance.
  */
 export const marketRepository: MarketRepository = {
+  getSnapshot: () => activeMarketRepository.getSnapshot(),
   getSnapshotMetadata: () => activeMarketRepository.getSnapshotMetadata(),
   listMarkets: () => activeMarketRepository.listMarkets(),
   getMarketById: (marketId) => activeMarketRepository.getMarketById(marketId),

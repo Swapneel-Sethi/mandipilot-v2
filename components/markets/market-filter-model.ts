@@ -1,11 +1,9 @@
 import { z } from "zod";
-import marketLocationsJson from "../../data/market-locations.json" with {
-  type: "json",
-};
-import { parseMarketLocationRegistry } from "../../lib/geo/market-locations.ts";
+import { contextFor } from "../../lib/economics/context.ts";
 import {
   MarketRepositoryError,
   marketRepository,
+  getActiveMarketRepository,
 } from "../../lib/market/repository.ts";
 import {
   MAX_ROUTE_QUANTITY_KG,
@@ -530,17 +528,9 @@ export function loadMarketFilterOptions(
   };
 }
 
-let locationIdCache: Set<string> | null = null;
-
-/** Whether a market has a validated coordinate record. */
+/** Whether the active snapshot has a uniquely matched validated coordinate. */
 function marketLocationsInclude(marketId: string): boolean {
-  if (locationIdCache === null) {
-    const registry = parseMarketLocationRegistry(marketLocationsJson);
-    locationIdCache = new Set(
-      registry.locations.map((location) => location.marketId),
-    );
-  }
-  return locationIdCache.has(marketId);
+  return contextFor(getActiveMarketRepository()).locationByMarketId.has(marketId);
 }
 
 // ---------------------------------------------------------------------------

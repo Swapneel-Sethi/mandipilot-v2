@@ -1,4 +1,5 @@
-import { marketRepository } from "@/lib/market/repository.ts";
+import { ensureRuntimeRepository } from "@/lib/market/runtime-repository.ts";
+import { connection } from "next/server";
 import { SnapshotBadge } from "@/components/shell/snapshot-badge";
 
 type SnapshotStatusBadgeProps = {
@@ -13,9 +14,11 @@ type SnapshotStatusBadgeProps = {
  * No `Date.now()` is called here: the badge derives its freshness state after
  * hydration, which keeps the prerendered output stable and reproducible.
  */
-export function SnapshotStatusBadge({ className }: SnapshotStatusBadgeProps) {
-  const metadata = marketRepository.getSnapshotMetadata();
-  const source = marketRepository.getSourceMetadata();
+export async function SnapshotStatusBadge({ className }: SnapshotStatusBadgeProps) {
+  await connection();
+  const repository = await ensureRuntimeRepository();
+  const metadata = repository.getSnapshotMetadata();
+  const source = repository.getSourceMetadata();
 
   return (
     <SnapshotBadge

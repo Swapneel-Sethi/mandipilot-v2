@@ -1,3 +1,4 @@
+import { economicsContext } from "../economics/context.ts";
 import { createHash } from "node:crypto";
 import { z, ZodError } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
@@ -36,7 +37,6 @@ import {
 } from "../economics/scenario.ts";
 import {
   MarketRepositoryError,
-  bundledMarketRepository,
 } from "../market/repository.ts";
 import { resolveOriginLocation } from "../geo/origin.ts";
 
@@ -657,7 +657,7 @@ function verifyMarketReference(
   }
 
   try {
-    const stored = bundledMarketRepository.getMarketById(market.id);
+    const stored = economicsContext().repository.getMarketById(market.id);
     if (
       stored.name !== market.name ||
       stored.district !== market.district ||
@@ -675,7 +675,7 @@ function verifyCommodityReference(
   commodity: RouteResult["commodity"],
 ): string | undefined {
   try {
-    const stored = bundledMarketRepository.getCommodityById(commodity.id);
+    const stored = economicsContext().repository.getCommodityById(commodity.id);
     if (
       stored.name !== commodity.name ||
       stored.variety !== commodity.variety ||
@@ -693,7 +693,7 @@ function verifyPriceReference(
   route: RouteResult,
 ): string | undefined {
   try {
-    const observations = bundledMarketRepository.getPriceObservations({
+    const observations = economicsContext().repository.getPriceObservations({
       marketId: route.destination.id,
       commodityId: route.commodity.id,
       date: route.price.date,
@@ -858,10 +858,10 @@ function verifyEconomicsSummary(
 }
 
 function verifyProvenance(artifact: DecisionArtifact): string | undefined {
-  const metadata = bundledMarketRepository.getSnapshotMetadata();
+  const metadata = economicsContext().repository.getSnapshotMetadata();
   let source;
   try {
-    source = bundledMarketRepository.getSourceMetadata();
+    source = economicsContext().repository.getSourceMetadata();
   } catch (error) {
     return `Snapshot source metadata cannot be read: ${String(error)}`;
   }
@@ -1343,11 +1343,9 @@ export function verifyDecisionArtifact(
     provenanceFailure,
   );
 
-  let snapshotMetadata: ReturnType<
-    typeof bundledMarketRepository.getSnapshotMetadata
-  >;
+  let snapshotMetadata: import("../market/snapshot-schema.ts").SnapshotMetadata;
   try {
-    snapshotMetadata = bundledMarketRepository.getSnapshotMetadata();
+    snapshotMetadata = economicsContext().repository.getSnapshotMetadata();
   } catch (error) {
     collector.add(
       "snapshot_provenance",

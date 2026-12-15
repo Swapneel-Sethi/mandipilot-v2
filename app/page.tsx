@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import marketLocationsJson from "../data/market-locations.json" with {
   type: "json",
@@ -91,7 +92,7 @@ export default async function OverviewPage() {
         title="MandiPilot"
         subtitle="Agricultural commerce intelligence"
         support="Compare market routes on net realization, not headline price."
-        badge={<SnapshotStatusBadge className="lg:hidden" />}
+        badge={<Suspense fallback={null}><SnapshotStatusBadge className="lg:hidden" /></Suspense>}
       />
 
       <OverviewNarrative

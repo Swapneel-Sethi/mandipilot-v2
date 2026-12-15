@@ -1,5 +1,9 @@
 "use server";
 
+import { ensureRuntimeRepository } from "../../lib/market/runtime-repository.ts";
+import { repositoryForArtifact } from "../../lib/market/artifact-repository.ts";
+import { withEconomicsContext } from "../../lib/economics/context.ts";
+
 import { DecisionArtifactSchema, type DecisionArtifact, verifyDecisionArtifact } from "../../lib/decision/artifact.ts";
 
 export type VerifyDecisionArtifactInput = {
@@ -37,7 +41,10 @@ export async function verifyStoredDecisionArtifact(
   }
 
   const artifact = parsed.data;
-  const verification = verifyDecisionArtifact(artifact);
+  const active = await ensureRuntimeRepository();
+  const repository = await repositoryForArtifact(artifact, active);
+  if (repository === null) return rejected(["snapshot_unavailable"]);
+  const verification = withEconomicsContext(repository, () => verifyDecisionArtifact(artifact));
 
   if (!verification.passed) {
     return rejected(verification.failedCheckIds);

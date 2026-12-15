@@ -27,7 +27,7 @@ export function TopNav() {
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
-          <SnapshotStatusBadge />
+          <Suspense fallback={null}><SnapshotStatusBadge /></Suspense>
           {/* One global refresh control, rendered by the shell so it is
               reachable from every page without duplicating the behaviour. */}
           <RefreshMarketData variant="compact" currentObservationDate={null} />
