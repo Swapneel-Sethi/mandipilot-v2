@@ -44,7 +44,7 @@ export async function streamNvidiaResponse(
   const response = await fetchImpl(`${NVIDIA_BASE_URL}/chat/completions`, {
     method: "POST",
     headers: { authorization: `Bearer ${config.apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: config.model, messages: nvidiaMessages(request.instructions, request.input), tools, stream: false, temperature: 0 }),
+    body: JSON.stringify({ model: config.model, messages: nvidiaMessages(request.instructions, request.input), tools, stream: false, temperature: 0.1 }),
     cache: "no-store",
     signal: AbortSignal.timeout(60_000),
   });
