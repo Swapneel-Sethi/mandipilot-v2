@@ -36,14 +36,6 @@ type AgentStreamEvent = {
   code?: string;
 };
 
-type RunSummary = {
-  id: number;
-  prompt: string;
-  text: string;
-  decisionArtifactId: string | null;
-  decisionLink: string | null;
-};
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -177,17 +169,11 @@ function answerPlaceholder(comparisonDisplay: Record<string, unknown> | null): s
 
 export function AgentConsole() {
   const [prompt, setPrompt] = useState("");
-  // The question currently being answered. A ref is used because the completion
-  // handler runs from a stream callback where `prompt` state may already have
-  // been replaced by a newer question.
-  const activePrompt = useRef("");
   const latestComparisonDisplay = useRef<Record<string, unknown> | null>(null);
   const [state, setState] = useState<ConsoleState>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
-  const [filledAnswer, setFilledAnswer] = useState("");
   const [trace, setTrace] = useState<AgentTraceItem[]>([]);
-  const [runs, setRuns] = useState<RunSummary[]>([]);
   const [previousResponseId, setPreviousResponseId] = useState<string | null>(null);
   const [previousDecisionArtifact, setPreviousDecisionArtifact] = useState<
     Record<string, unknown> | null
@@ -204,7 +190,6 @@ export function AgentConsole() {
     string,
     unknown
   > | null>(null);
-  const runCounter = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
 
   const parseEvents = useCallback((chunk: string): AgentStreamEvent[] => {
@@ -302,8 +287,6 @@ export function AgentConsole() {
     }
 
     if (event.type === "completion") {
-      runCounter.current += 1;
-
       const eventComparison =
         extractComparisonDisplay(event.authoritativeDisplays) ??
         latestComparisonDisplay.current;
@@ -315,20 +298,10 @@ export function AgentConsole() {
       const rendered = renderAgentAnswer(event.text ?? "", eventComparison);
       const finalAnswer = rendered.ok ? rendered.text : event.text ?? "";
 
-      const run: RunSummary = {
-        id: runCounter.current,
-        prompt: activePrompt.current,
-        text: finalAnswer,
-        decisionArtifactId: event.decisionArtifactId ?? null,
-        decisionLink: event.decisionLink ?? null,
-      };
-
-      setRuns((current) => [run, ...current]);
       setState("complete");
       setMessage(null);
       setPreviousResponseId(event.previousResponseId ?? null);
       setAnswer(finalAnswer);
-      setFilledAnswer(finalAnswer);
 
       if (isRecord(event.decisionArtifact)) {
         setPreviousDecisionArtifact(event.decisionArtifact);
@@ -367,7 +340,6 @@ export function AgentConsole() {
   }
 
   async function submitPrompt(trimmed: string) {
-    activePrompt.current = trimmed;
     resetRun();
 
     let response: Response;
@@ -377,7 +349,6 @@ export function AgentConsole() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           prompt: trimmed,
-          conversation: runs.slice(0, 4).reverse().map(({ prompt, text }) => ({ prompt, text: text.slice(0, 4000) })),
           ...(previousResponseId === null ? {} : { previousResponseId }),
           ...(previousDecisionArtifact === null
             ? {}
@@ -537,7 +508,7 @@ export function AgentConsole() {
             </p>
           ) : (
             <ul className="max-h-[420px] space-y-2 overflow-y-auto text-[13px] leading-[18px] text-ink">
-              {filledAnswer
+              {answer
                 .split(/\r?\n/)
                 .map((line) =>
                   line
@@ -872,31 +843,7 @@ export function AgentConsole() {
           </Panel>
         )}
 
-        {runs.length === 0 ? null : (
-          <Panel
-            title="Ask history"
-            description="Current browser session only. No economics are stored locally."
-          >
-            <ul className="divide-y divide-border">
-              {runs.map((run) => (
-                <li key={run.id} className="py-3 first:pt-0 last:pb-0">
-                  <p className="text-[12px] leading-4 text-muted">{run.prompt}</p>
-                  <p className="mt-1 whitespace-pre-wrap text-[13px] leading-[18px] text-ink">
-                    {run.text.trim().length === 0 ? "No text returned" : run.text}
-                  </p>
-                  {run.decisionLink === null ? null : (
-                    <Link
-                      href={run.decisionLink}
-                      className="mt-1 inline-block text-[12px] font-medium text-action-strong hover:underline"
-                    >
-                      Decision artifact {run.decisionArtifactId ?? ""}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
+
       </div>
 
       <div className="min-[1200px]:col-span-4 min-[1200px]:row-span-2">
