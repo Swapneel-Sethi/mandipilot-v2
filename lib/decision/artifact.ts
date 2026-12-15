@@ -36,7 +36,7 @@ import {
 } from "../economics/scenario.ts";
 import {
   MarketRepositoryError,
-  marketRepository,
+  bundledMarketRepository,
 } from "../market/repository.ts";
 import { resolveOriginLocation } from "../geo/origin.ts";
 
@@ -657,7 +657,7 @@ function verifyMarketReference(
   }
 
   try {
-    const stored = marketRepository.getMarketById(market.id);
+    const stored = bundledMarketRepository.getMarketById(market.id);
     if (
       stored.name !== market.name ||
       stored.district !== market.district ||
@@ -675,7 +675,7 @@ function verifyCommodityReference(
   commodity: RouteResult["commodity"],
 ): string | undefined {
   try {
-    const stored = marketRepository.getCommodityById(commodity.id);
+    const stored = bundledMarketRepository.getCommodityById(commodity.id);
     if (
       stored.name !== commodity.name ||
       stored.variety !== commodity.variety ||
@@ -693,7 +693,7 @@ function verifyPriceReference(
   route: RouteResult,
 ): string | undefined {
   try {
-    const observations = marketRepository.getPriceObservations({
+    const observations = bundledMarketRepository.getPriceObservations({
       marketId: route.destination.id,
       commodityId: route.commodity.id,
       date: route.price.date,
@@ -858,10 +858,10 @@ function verifyEconomicsSummary(
 }
 
 function verifyProvenance(artifact: DecisionArtifact): string | undefined {
-  const metadata = marketRepository.getSnapshotMetadata();
+  const metadata = bundledMarketRepository.getSnapshotMetadata();
   let source;
   try {
-    source = marketRepository.getSourceMetadata();
+    source = bundledMarketRepository.getSourceMetadata();
   } catch (error) {
     return `Snapshot source metadata cannot be read: ${String(error)}`;
   }
@@ -1344,10 +1344,10 @@ export function verifyDecisionArtifact(
   );
 
   let snapshotMetadata: ReturnType<
-    typeof marketRepository.getSnapshotMetadata
+    typeof bundledMarketRepository.getSnapshotMetadata
   >;
   try {
-    snapshotMetadata = marketRepository.getSnapshotMetadata();
+    snapshotMetadata = bundledMarketRepository.getSnapshotMetadata();
   } catch (error) {
     collector.add(
       "snapshot_provenance",

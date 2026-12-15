@@ -4,7 +4,7 @@ import marketLocationsJson from "../../data/market-locations.json" with {
 };
 import {
   MarketRepositoryError,
-  marketRepository,
+  bundledMarketRepository,
 } from "../market/repository.ts";
 import { parseMarketLocationRegistry } from "../geo/market-locations.ts";
 import { resolveOriginLocation } from "../geo/origin.ts";
@@ -150,6 +150,9 @@ const getProvenanceArgumentsSchema = z.strictObject({
   includeDecisionArtifact: z.boolean().optional(),
 });
 
+// The route and artifact verifiers use the bundled snapshot and location registry.
+// Search, provenance, and comparisons must use that same immutable dataset, even
+// when a newer runtime repository has been activated for the overview.
 const locationRegistry = parseMarketLocationRegistry(marketLocationsJson);
 const resolvedMarketIds = new Set(
   locationRegistry.locations.map((location) => location.marketId),
@@ -395,11 +398,19 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
 
   try {
     if (args.commodityId !== undefined) {
-      marketRepository.getCommodityById(args.commodityId);
+      bundledMarketRepository.getCommodityById(args.commodityId);
     }
 
-    const observations = marketRepository.getPriceObservations();
+    const observations = bundledMarketRepository.getPriceObservations();
     const query = args.query?.trim().toLowerCase();
+    const commodityQuery = args.commodityQuery?.trim().toLowerCase();
+    // Resolve exact commodity names across the snapshot before applying other
+    // filters, so a location with only pineapple cannot match an apple query.
+    const exactCommodityNames = new Set(
+      commodityQuery === undefined ? [] : bundledMarketRepository.listCommodities()
+        .map((commodity) => commodity.name.toLowerCase())
+        .filter((name) => commodityQuery === name || commodityQuery === `${name}s` || commodityQuery === `${name}es`),
+    );
     const matches = observations.filter((observation) => {
       if (query !== undefined && ![
         observation.market.name,
@@ -409,25 +420,26 @@ function executeSearchMarkets(raw: unknown): AgentToolExecution {
       ].some((value) => matchesSearchText(value.toLowerCase(), query))) {
         return false;
       }
-      if (args.state !== undefined && observation.market.state !== args.state) {
+      if (args.state !== undefined && observation.market.state.toLowerCase() !== args.state.trim().toLowerCase()) {
         return false;
       }
       if (
         args.district !== undefined &&
-        observation.market.district !== args.district
+        observation.market.district.toLowerCase() !== args.district.trim().toLowerCase()
       ) {
         return false;
       }
       if (args.commodityId !== undefined && observation.commodityId !== args.commodityId) {
         return false;
       }
-      const commodityQuery = args.commodityQuery?.trim().toLowerCase();
       if (
         commodityQuery !== undefined &&
-        ![
-          observation.commodity.name,
-          observation.commodity.variety ?? "",
-        ].some((value) => matchesSearchText(value.toLowerCase(), commodityQuery))
+        (exactCommodityNames.size > 0
+          ? !exactCommodityNames.has(observation.commodity.name.toLowerCase())
+          : ![
+              observation.commodity.name,
+              observation.commodity.variety ?? "",
+            ].some((value) => matchesSearchText(value.toLowerCase(), commodityQuery)))
       ) {
         return false;
       }
@@ -599,7 +611,7 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
       );
     }
 
-    const createdAt = marketRepository.getSnapshotMetadata().capturedAt;
+    const createdAt = bundledMarketRepository.getSnapshotMetadata().capturedAt;
     const decisionArtifact = createDecisionArtifact({ comparison, createdAt });
     const artifactVerification = verifyDecisionArtifact(decisionArtifact);
     if (!artifactVerification.passed) {
@@ -902,8 +914,8 @@ function executeGetProvenance(
   const artifact = includeArtifact ? context.lastComparison ?? null : null;
 
   const result = getProvenanceResultSchema.parse({
-    snapshot: marketRepository.getSnapshotMetadata(),
-    source: marketRepository.getSourceMetadata(),
+    snapshot: bundledMarketRepository.getSnapshotMetadata(),
+    source: bundledMarketRepository.getSourceMetadata(),
     snapshotHashVerifiedAtLoad: true,
     sourcePayloadHashVerifiedAtLoad: true,
     assumptionRegistry: {

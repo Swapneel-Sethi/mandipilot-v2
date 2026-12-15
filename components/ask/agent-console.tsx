@@ -274,7 +274,7 @@ export function AgentConsole() {
           item.id === callId
             ? {
                 ...item,
-                status: event.ok === false ? "failed" : "done",
+                status: event.ok === false || displayKind === "unavailable" ? "failed" : "done",
                 detail,
               }
             : item,

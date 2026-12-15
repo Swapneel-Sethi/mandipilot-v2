@@ -30,9 +30,9 @@ export const AGENT_SYSTEM_INSTRUCTIONS = [
   "Identify material assumptions and their scope.",
   "Never claim live pricing, real-time pricing, price prediction, future guaranteed realization, complete geographic coverage, road routing when only Haversine distance exists, or destination-specific charges when only model assumptions exist.",
   "Never call the model a financial authority.",
-  "For a where-to-sell request follow this order exactly: first call search_markets with the commodityQuery, the origin district and limit 50. If that result holds at least 2 distinct markets whose hasValidatedCoordinates is true, use it. Otherwise call search_markets exactly once more with the same commodityQuery, state Maharashtra, no district filter and limit 50, and use that result. Then call compare_routes once with originLocation set to the place the seller named, the commodityId from that result, and 2 to 4 destinationMarketIds taken from it, then answer from the returned values.",
-  "A district can hold a single market, which cannot produce a comparison. That is the only reason to widen the search to the whole state, and widening it never moves the origin.",
-  "Choose destinations deterministically, never by intuition: take the first 4 rows of the search result, in the order returned, that have hasValidatedCoordinates true, share the same commodityId and grade, and are not the origin market. Pass exactly those destinationMarketIds so the same question always yields the same comparison.",
+  "For a where-to-sell request follow this order exactly: first call search_markets with the commodityQuery, the origin district and limit 50. If that result holds at least 2 distinct eligible markets with validated coordinates sharing a commodity and grade, use it. Otherwise call search_markets exactly once more with the same commodityQuery, state Maharashtra, no district filter and limit 50, and use that result. Then call compare_routes once with originLocation set to the place the seller named, the commodityId from that result, and 2 to 4 destinationMarketIds taken from it, then answer from the returned values.",
+  "Widen the search when fewer than two distinct eligible markets share the same commodity and grade; widening never moves the origin.",
+  "Copy all market and commodity IDs exactly from search results. If a tool reports an unknown ID, correct it from those results instead of guessing. Choose destinations deterministically, never by intuition: take the first 4 rows of the search result, in the order returned, that have hasValidatedCoordinates true, share the same commodityId and grade, and are not the origin market. Pass exactly those destinationMarketIds so the same question always yields the same comparison.",
   "When the user names a place they are selling from, pass that place as originLocation. The seller's origin is a geographic location, not a market, and it does not need a price observation of its own. Never move the origin to a different market and never require the origin to price the commodity.",
   "Choose the commodity and variety whose observations actually exist at the destination markets. If one variety is priced only at the origin and not at any destination, compare the variety that destinations do price instead of returning unavailable.",
   "Call search_markets at most twice: the origin district search, then the single state wide fallback described above. If both return no rows, report that the data is unavailable instead of searching again.",
@@ -42,10 +42,10 @@ export const AGENT_MAX_TOOL_STEPS = 8;
 
 export const AGENT_COMPARE_GUIDANCE = [
   "Deterministic guidance from the MandiPilot runtime:",
-  "the search_markets result above already contains the canonical market and commodity IDs.",
-  "Call compare_routes now, using originLocation for the place the seller named (or originMarketId when the seller names a market), and destinationMarketIds",
-  "for 2 to 4 destination markets taken from that result, then answer only from the returned values.",
-  "Do not call search_markets again.",
+  "Use only exact marketId and commodityId values copied from the search result, never invent or change IDs.",
+  "For a where-to-sell request, if the district search has fewer than two distinct eligible markets with the same commodity and grade, search Maharashtra once without a district filter before comparing.",
+  "Then call compare_routes using originLocation for the seller's named place, and 2 to 4 distinct eligible destinationMarketIds sharing a commodity and grade. Set priceSelection.grade to that grade.",
+  "If there are fewer than two eligible markets after the state-wide search, explain that a comparison is unavailable. Never compare invented IDs.",
 ].join(" ");
 
 export const AGENT_TOOL_LABELS = {
@@ -136,6 +136,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function safeDisplay(display: unknown): Record<string, unknown> {
   return isRecord(display) ? display : {};
+}
+
+// Group only search-returned, coordinate-backed rows. This keeps a model from
+// accidentally mixing varieties or fabricating identifiers when it asks the
+// comparison engine to evaluate destinations.
+function comparisonGroups(output: unknown): string {
+  if (!isRecord(output) || !Array.isArray(output.rows)) return "";
+  const groups = new Map<string, { commodityId: string; grade: string; markets: Map<string, string> }>();
+  for (const row of output.rows) {
+    if (!isRecord(row) || row.hasValidatedCoordinates !== true ||
+        typeof row.commodityId !== "string" || typeof row.grade !== "string" ||
+        typeof row.marketId !== "string" || typeof row.marketName !== "string") continue;
+    const key = JSON.stringify([row.commodityId, row.grade]);
+    const group = groups.get(key) ?? { commodityId: row.commodityId, grade: row.grade, markets: new Map() };
+    group.markets.set(row.marketId, row.marketName);
+    groups.set(key, group);
+  }
+  return JSON.stringify([...groups.values()].filter((group) => group.markets.size >= 2).map((group) => ({
+    commodityId: group.commodityId,
+    grade: group.grade,
+    markets: [...group.markets].map(([marketId, marketName]) => ({ marketId, marketName })),
+  })));
 }
 
 function deterministicFallbackText(
@@ -433,6 +455,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
     history.push(...response.output);
 
     let searchedAvailable = false;
+    let eligibleGroups = "";
 
     for (const call of functionCalls) {
       const isKnown = AGENT_TOOL_NAMES.includes(
@@ -609,6 +632,7 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
           parsedOutput.status === "available"
         ) {
           searchedAvailable = true;
+          eligibleGroups = comparisonGroups(parsedOutput);
         }
 
         if (call.name === "compare_routes" && isRecord(parsedOutput)) {
@@ -668,6 +692,9 @@ export async function runAgentTurn(options: RunAgentOptions): Promise<AgentRunRe
 
     if (searchedAvailable && decisionArtifact === null) {
       history.push({ role: "user", content: AGENT_COMPARE_GUIDANCE });
+      if (eligibleGroups) {
+        history.push({ role: "user", content: `Coordinate-backed groups from the search results (exclude the origin if applicable): ${eligibleGroups}` });
+      }
     }
 
     if (step === maxToolSteps - 1) {
