@@ -3,7 +3,7 @@ import { get, put, head } from "@vercel/blob";
 import { performRefresh, RefreshError } from "../../../../lib/market/refresh-service.ts";
 
 // A refresh mutation needs more wall clock time than a page render.
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 // data.gov.in is reached from the Mumbai region; keep the public refresh path there too.
 export const preferredRegion = "bom1";

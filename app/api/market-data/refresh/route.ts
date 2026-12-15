@@ -3,7 +3,7 @@ import { performRefresh, RefreshError } from "@/lib/market/refresh-service.ts";
 
 // A refresh reads the whole official dataset in pages and then validates it,
 // so the function needs more wall clock time than a page render.
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 // The official data.gov.in endpoint is only reliably reachable from an Indian
 // region, so the refresh runs in Mumbai rather than the default region.

@@ -283,12 +283,15 @@ const MIRROR_TIMEOUT_MS = 15_000;
 const MIRROR_MAX_ROWS = 100_000;
 
 async function fetchMirrorPartition(
-  params: { state: string; district?: string },
+  params: { state: string; district?: string; commodity?: string },
 ): Promise<{ records: unknown[]; total: number; retrieved?: string }> {
   const requestUrl = new URL(getMarketDataFallbackUrl());
   requestUrl.searchParams.set("state", params.state);
   if (params.district !== undefined) {
     requestUrl.searchParams.set("district", params.district);
+  }
+  if (params.commodity !== undefined) {
+    requestUrl.searchParams.set("commodity", params.commodity);
   }
   requestUrl.searchParams.set("limit", String(MIRROR_PAGE_LIMIT));
   requestUrl.searchParams.set("utm_medium", "mandipilot");
@@ -340,7 +343,55 @@ async function fetchMirrorPartition(
     : new Error("Mirror request failed");
 }
 
-async function fetchMirrorLatestData(): Promise<{
+/** Recover a complete state from the mirror's current commodity index when
+ * yesterday's district registry no longer covers all of today's rows. */
+export async function recoverMirrorStateByCommodity(
+  state: string,
+  expectedTotal: number,
+  readCommodities: (state: string) => Promise<string[]>,
+  readPartition: (params: { state: string; commodity: string }) => Promise<{ records: unknown[]; total: number }>,
+): Promise<unknown[]> {
+  const commodities = await readCommodities(state);
+  if (commodities.length === 0 || new Set(commodities).size !== commodities.length) {
+    throw new Error("Mirror commodity index is empty or ambiguous");
+  }
+  const result: unknown[] = [];
+  for (let i = 0; i < commodities.length; i += MIRROR_STATE_BATCH_SIZE) {
+    const batch = commodities.slice(i, i + MIRROR_STATE_BATCH_SIZE);
+    const partitions = await Promise.all(batch.map(async commodity => ({
+      commodity, ...await readPartition({ state, commodity }),
+    })));
+    for (const partition of partitions) {
+      if (partition.total > MIRROR_PAGE_LIMIT || partition.records.length !== partition.total ||
+          partition.records.some(row => row === null || typeof row !== "object" ||
+            (row as Record<string, unknown>).state !== state ||
+            (row as Record<string, unknown>).commodity !== partition.commodity)) {
+        throw new Error(`Incomplete or mismatched mirror commodity partition: ${state}/${partition.commodity}`);
+      }
+      result.push(...partition.records);
+    }
+  }
+  if (result.length !== expectedTotal || new Set(result.map(row => JSON.stringify(row))).size !== result.length) {
+    throw new Error(`Mirror commodity coverage mismatch for ${state}: ${result.length} of ${expectedTotal}`);
+  }
+  return result;
+}
+
+async function fetchMirrorCommodities(state: string): Promise<string[]> {
+  const url = new URL(getMarketDataFallbackUrl().replace(/\/$/, "") + "/commodities");
+  url.searchParams.set("state", state);
+  url.searchParams.set("utm_medium", "mandipilot");
+  const response = await fetch(url, {
+    headers: { accept: "application/json", "user-agent": "MandiPilot/2.0" },
+    signal: AbortSignal.timeout(MIRROR_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`Mirror commodity index returned HTTP ${response.status}`);
+  const parsed = z.object({ data: z.array(z.object({ commodity: z.string().min(1) })) }).safeParse(await response.json());
+  if (!parsed.success) throw new Error("Mirror commodity index has an invalid format");
+  return parsed.data.data.map(item => item.commodity);
+}
+
+export async function fetchMirrorLatestData(): Promise<{
   records: unknown[];
   sourceUpdatedAt: string | undefined;
 }> {
@@ -449,6 +500,7 @@ async function fetchMirrorLatestData(): Promise<{
       );
     }
 
+    const stateRecords: unknown[] = [];
     for (let index = 0; index < districts.length; index += MIRROR_STATE_BATCH_SIZE) {
       const batch = districts.slice(index, index + MIRROR_STATE_BATCH_SIZE);
       const districtResults = await Promise.all(
@@ -469,13 +521,17 @@ async function fetchMirrorLatestData(): Promise<{
             `Mirror returned ${result.records.length} of ${result.total} rows for ${state}/${district}`,
           );
         }
-        partitionRowCount += result.total;
+        stateRecords.push(...result.records);
         if (result.retrieved !== undefined && sourceUpdatedAt === undefined) {
           sourceUpdatedAt = result.retrieved;
         }
-        appendRecords(result.records);
       }
     }
+    const completeState = stateRecords.length === stateResult.total
+      ? stateRecords
+      : await recoverMirrorStateByCommodity(state, stateResult.total, fetchMirrorCommodities, fetchMirrorPartition);
+    partitionRowCount += completeState.length;
+    appendRecords(completeState);
   }
 
   if (partitionRowCount !== mirrorTotal) {

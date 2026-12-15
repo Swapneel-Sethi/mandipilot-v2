@@ -50,3 +50,20 @@ test("official pagination rejects changing totals, missing rows, and oversized f
   assert.equal(validateOfficialPage({ total: 100_001, count: 1000, records }, 0, undefined), null);
   assert.equal(validateOfficialPage({ total: 1001, count: 999, records }, 0, undefined), null);
 });
+
+test("refresh recovers unseen districts via complete commodity partitions and rejects incomplete feeds", async () => {
+  const { recoverMirrorStateByCommodity } = await import("../lib/market/refresh-service.ts");
+  const rows = [
+    { state: "Example", district: "Old", commodity: "Apple" },
+    { state: "Example", district: "New", commodity: "Onion" },
+  ];
+  const index = async () => ["Apple", "Onion"];
+  const read = async ({ commodity }: { state: string; commodity: string }) => {
+    const records = rows.filter(row => row.commodity === commodity);
+    return { total: records.length, records };
+  };
+  assert.deepEqual(await recoverMirrorStateByCommodity("Example", 2, index, read), rows);
+  await assert.rejects(recoverMirrorStateByCommodity("Example", 3, index, read), /coverage mismatch/);
+  await assert.rejects(recoverMirrorStateByCommodity("Example", 2, async () => ["Apple", "Apple"], read), /ambiguous/);
+  await assert.rejects(recoverMirrorStateByCommodity("Example", 2, index, async () => ({ total: 2, records: [rows[0]] })), /Incomplete/);
+});

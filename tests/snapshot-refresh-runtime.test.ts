@@ -331,7 +331,7 @@ test("the official refresh pages the dataset instead of requesting limit=all", (
     false,
     "limit=all is reset by the upstream and must not be used",
   );
-  assert.match(REFRESH_ROUTE_SOURCE, /export const maxDuration = 60;/);
+  assert.match(REFRESH_ROUTE_SOURCE, /export const maxDuration = 180;/);
   assert.match(
     REFRESH_SERVICE_SOURCE,
     /requestUrl\.searchParams\.set\("limit", String\(OFFICIAL_PAGE_SIZE\)\)/,
