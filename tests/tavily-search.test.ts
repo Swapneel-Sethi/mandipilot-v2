@@ -22,3 +22,11 @@ test("Tavily prioritizes government leads while also looking for alternatives", 
   assert.equal(result.status, "ok");
   assert.equal(calls, 2);
 });
+
+test("provider failures report only the HTTP status, never credentials", async () => {
+  const result = await searchTavilyMarketCharges({ marketName: "Pune", district: "Pune" }, {
+    env: { TAVILY_API_KEY: "test-secret" },
+    fetchImpl: async () => new Response("private provider details", { status: 401 }),
+  });
+  assert.deepEqual(result, { status: "unavailable", httpStatus: 401 });
+});
