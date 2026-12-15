@@ -1318,3 +1318,18 @@ test("all twelve scenario checks are declared in the id list", () => {
   assert.equal(SCENARIO_VERIFICATION_CHECK_IDS.length, 12);
   assert.equal(new Set(expected).size, expected.length);
 });
+
+test("scenario preserves geographic origin from the comparison artifact", async () => {
+  const comparison = await postCompareBody({
+    originLocation: "Nashik", commodityId: ONION_RED, quantityKg: 10_000, quantityUnit: "kg",
+    destinationMarketIds: [LASALGAON, SINNER], priceSelection: { field: "modal", grade: "Local" },
+  });
+  assert.equal(comparison.status, 200, comparison.raw);
+  const baseline = asRecord(comparison.body).decisionArtifact;
+  const scenario = await postScenarioBody({ baseline, overrides: { storageDays: 30 } });
+  assert.equal(scenario.status, 200, scenario.raw);
+  const parsed = ScenarioResponseSchema.parse(scenario.body);
+  assert.equal(parsed.verification.passed, true, JSON.stringify(parsed.verification.failedCheckIds));
+  assert.ok("originKind" in parsed.scenario.origin);
+  assert.match(parsed.scenario.origin.resolvedLabel, /nashik/i);
+});

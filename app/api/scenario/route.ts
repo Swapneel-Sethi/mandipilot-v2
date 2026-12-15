@@ -331,7 +331,9 @@ function scenarioBaselineFromArtifact(artifact: DecisionArtifact) {
   const request = ComparisonRequestSchema.parse(artifact.request);
 
   return {
-    originMarketId: request.originMarketId,
+    ...(request.origin === undefined
+      ? { originMarketId: request.originMarketId }
+      : { origin: request.origin }),
     destinationMarketId: recommended.route.destination.id,
     commodityId: request.commodityId,
     quantityKg: request.quantityKg,
