@@ -4,7 +4,7 @@ import { z, ZodError } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
   type: "json",
 };
-import { assumptionRegistry, LEGACY_ASSUMPTION_PROVENANCE, V11_ASSUMPTION_PROVENANCE } from "../economics/assumptions.ts";
+import { assumptionRegistry, LEGACY_ASSUMPTION_PROVENANCE, V11_ASSUMPTION_PROVENANCE, V12_ASSUMPTION_PROVENANCE } from "../economics/assumptions.ts";
 import {
   COMPARISON_OBJECTIVE,
   COMPARISON_TIE_BREAKER_POLICY,
@@ -138,10 +138,10 @@ export const DecisionEconomicsSummarySchema = z.strictObject({
   grossSaleValuePaise: paise,
   totalSellerBorneCostPaise: paise,
   totalBuyerBorneCostPaise: paise,
-  netRealizationPaise: paise,
-  netPerKgPaise: paise,
-  netPerQuintalPaise: paise,
-  netPerTonnePaise: paise,
+  netRealizationPaise: z.int(),
+  netPerKgPaise: z.int(),
+  netPerQuintalPaise: z.int(),
+  netPerTonnePaise: z.int(),
   distanceMetres: z.int().nonnegative(),
   calculation: z.strictObject({
     routeEngineVersion: z.enum(SUPPORTED_ROUTE_ENGINE_VERSIONS),
@@ -616,10 +616,10 @@ function roundRatio(
   multiplier: number,
   divisor: number,
 ): number {
-  return Number(
-    (BigInt(value) * BigInt(multiplier) + BigInt(divisor) / BigInt(2)) /
-      BigInt(divisor),
-  );
+  const numerator = BigInt(value) * BigInt(multiplier);
+  const absolute = numerator < BigInt(0) ? -numerator : numerator;
+  const rounded = (absolute + BigInt(divisor) / BigInt(2)) / BigInt(divisor);
+  return Number(numerator < BigInt(0) ? -rounded : rounded);
 }
 
 function verifyMarketReference(
@@ -892,7 +892,7 @@ function verifyProvenance(artifact: DecisionArtifact): string | undefined {
 
   const assumptions = artifact.provenance.assumptions;
   const expectedAssumptions = artifact.rankedCandidates.every(candidate => candidate.route.engineVersion === "1.0.0")
-    ? LEGACY_ASSUMPTION_PROVENANCE : artifact.rankedCandidates.every(candidate => candidate.route.engineVersion === "1.1.0") ? V11_ASSUMPTION_PROVENANCE : assumptionRegistry;
+    ? LEGACY_ASSUMPTION_PROVENANCE : artifact.rankedCandidates.every(candidate => candidate.route.engineVersion === "1.1.0") ? V11_ASSUMPTION_PROVENANCE : artifact.rankedCandidates.every(candidate => candidate.route.engineVersion === "1.2.0") ? V12_ASSUMPTION_PROVENANCE : assumptionRegistry;
   const assumptionComparisons: Array<[string, unknown, unknown]> = [
     [
       "registryVersion",

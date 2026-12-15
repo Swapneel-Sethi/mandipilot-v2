@@ -90,9 +90,8 @@ test("market economics registry covers every Maharashtra market", () => {
 // ---------------------------------------------------------------------------
 
 test("no market silently inherits Lasalgaon commission rate", async () => {
-  // SINNER has no market-specific override, so commission should NOT be
-  // applied as a Lasalgaon-derived value. Commission is buyer-borne per
-  // current law and unresolved for SINNER.
+  // SINNER has no market-specific override; a clearly identified buyer proxy
+  // must not be represented as an official SINNER rate.
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: SINNER,
@@ -103,10 +102,8 @@ test("no market silently inherits Lasalgaon commission rate", async () => {
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
   assert.ok(!commission, "Commission must not be applied for SINNER");
-  assert.ok(
-    route.unresolvedBuyerChargeTypes.includes("commission"),
-    "Commission must be unresolved for SINNER",
-  );
+  assert.ok(route.costLines.some(line => line.assumptionId === "buyer-commission-onion-proxy" && line.source === "model_assumption" && !line.deductedFromSellerNet));
+  assert.ok(!route.unresolvedBuyerChargeTypes.includes("commission"));
   assert.ok(route.costLines.some(line => line.assumptionId === "labour-hamali-khamgaon-estimate" && line.source === "model_assumption"));
   assert.equal(route.economicCoverageStatus, "PROVISIONAL");
 });
@@ -126,7 +123,7 @@ test("Lasalgaon keeps exact market schedule, not used as fallback", async () => 
   assert.equal(lasalgaonCommission.payer, "buyer_trader");
   assert.equal(lasalgaonCommission.deductedFromSellerNet, false);
 
-  // A different market (YEOLA) must not have commission applied at all
+  // YEOLA must not receive the official Lasalgaon rate as a local schedule.
   const yeolaRoute = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: YEOLA,
@@ -137,10 +134,8 @@ test("Lasalgaon keeps exact market schedule, not used as fallback", async () => 
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
   assert.ok(!yeolaCommission, "Yeola must not inherit Lasalgaon commission");
-  assert.ok(
-    yeolaRoute.unresolvedBuyerChargeTypes.includes("commission"),
-    "Yeola commission must be unresolved",
-  );
+  assert.ok(yeolaRoute.costLines.some(line => line.assumptionId === "buyer-commission-onion-proxy" && line.source === "model_assumption" && !line.deductedFromSellerNet));
+  assert.ok(!yeolaRoute.unresolvedBuyerChargeTypes.includes("commission"));
 });
 
 // ---------------------------------------------------------------------------
@@ -220,7 +215,7 @@ test("Lasalgaon onion: commission 400 bps (onion_betel_leaves), labour applies",
   assert.equal(hamali.amountPaise, 340 * 100);
 });
 
-test("Lasalgaon maize: commission 300 bps (foodgrains), onion labour unresolved", async () => {
+test("Lasalgaon maize: official commission and packed handling", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
@@ -250,12 +245,11 @@ test("Lasalgaon maize: commission 300 bps (foodgrains), onion labour unresolved"
   );
   assert.ok(!weighing, "Weighing must NOT apply for maize at Lasalgaon");
 
-  // Warai and unloading cover foodgrains - MUST apply for maize
+  // Packed unloading and loose warai are alternatives, not additive.
   const warai = route.costLines.find(
     (line) => line.assumptionId === "handling-warai-lasalgaon",
   );
-  assert.ok(warai, "Warai must apply for maize (foodgrains covered)");
-  assert.equal(warai.source, "market_schedule");
+  assert.ok(!warai, "Loose warai must not be added to packed unloading for maize (foodgrains covered)");
 
   const unloading = route.costLines.find(
     (line) => line.assumptionId === "unloading-utarai-lasalgaon",
@@ -264,7 +258,7 @@ test("Lasalgaon maize: commission 300 bps (foodgrains), onion labour unresolved"
   assert.equal(unloading.source, "market_schedule");
 });
 
-test("Lasalgaon wheat: commission 300 bps (foodgrains), onion labour unresolved", async () => {
+test("Lasalgaon wheat: official commission and packed handling", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
@@ -292,12 +286,11 @@ test("Lasalgaon wheat: commission 300 bps (foodgrains), onion labour unresolved"
   );
   assert.ok(!weighing, "Weighing must NOT apply for wheat at Lasalgaon");
 
-  // Warai and unloading cover foodgrains - MUST apply for wheat
+  // Packed unloading and loose warai are alternatives, not additive.
   const warai = route.costLines.find(
     (line) => line.assumptionId === "handling-warai-lasalgaon",
   );
-  assert.ok(warai, "Warai must apply for wheat (foodgrains covered)");
-  assert.equal(warai.source, "market_schedule");
+  assert.ok(!warai, "Loose warai must not be added to packed unloading for wheat (foodgrains covered)");
 
   const unloading = route.costLines.find(
     (line) => line.assumptionId === "unloading-utarai-lasalgaon",
@@ -306,14 +299,14 @@ test("Lasalgaon wheat: commission 300 bps (foodgrains), onion labour unresolved"
   assert.equal(unloading.source, "market_schedule");
 });
 
-test("Lasalgaon soybean: commission UNRESOLVED (not foodgrains), warai/unloading resolved", async () => {
+test("Lasalgaon soybean: commission estimate and packed handling", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
     commodityId: SOYABEAN_OTHER,
   });
 
-  // Soybean is oilseed, NOT foodgrains - commission must be unresolved
+  // Soybean lacks an exact commission schedule; the proxy remains distinct.
   const commission = route.costLines.find(
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
@@ -321,17 +314,14 @@ test("Lasalgaon soybean: commission UNRESOLVED (not foodgrains), warai/unloading
     !commission,
     "Commission must NOT exist for soybean (oilseed not foodgrains)",
   );
-  assert.ok(
-    route.unresolvedBuyerChargeTypes.includes("commission"),
-    "Commission must be unresolved for soybean",
-  );
+  assert.ok(route.costLines.some(line => line.assumptionId === "buyer-commission-onion-proxy" && line.source === "model_assumption" && !line.deductedFromSellerNet));
+  assert.ok(!route.unresolvedBuyerChargeTypes.includes("commission"));
 
-  // Soybean is oilseed - warai and unloading cover oilseeds
+  // Soybean uses the packed unloading alternative, not both.
   const warai = route.costLines.find(
     (line) => line.assumptionId === "handling-warai-lasalgaon",
   );
-  assert.ok(warai, "Warai must apply for soybean (oilseed covered)");
-  assert.equal(warai.source, "market_schedule");
+  assert.ok(!warai, "Loose warai must not be added to packed unloading for soybean (oilseed covered)");
 
   const unloading = route.costLines.find(
     (line) => line.assumptionId === "unloading-utarai-lasalgaon",
@@ -604,17 +594,17 @@ test("commission is buyer borne and never deducted from farmer net", async () =>
   );
 });
 
-test("Lasalgaon onion: economic coverage status is COMPLETE", async () => {
+test("Lasalgaon onion coverage discloses assumed packaging", async () => {
   const route = await calculateRouteEconomics({
     ...BASE_REQUEST,
     destinationMarketId: LASALGAON,
     commodityId: ONION_RED,
   });
 
-  assert.equal(route.economicCoverageStatus, "COMPLETE");
+  assert.equal(route.economicCoverageStatus, "PROVISIONAL");
   assert.equal(route.materialSellerChargesUnresolved, false);
   assert.equal(route.unresolvedSellerChargeTypes.length, 0);
-  assert.equal(route.economicCoverageConfidence, "high");
+  assert.equal(route.economicCoverageConfidence, "medium");
 });
 
 test("Lasalgaon maize: official charges and estimated weighing remain PROVISIONAL", async () => {
@@ -624,14 +614,11 @@ test("Lasalgaon maize: official charges and estimated weighing remain PROVISIONA
     commodityId: MAIZE_OTHER,
   });
 
-  // Maize commission is resolved (foodgrains 3%), warai and unloading
-  // resolved (foodgrains covered), but hamali/weighing unresolved (onion only)
+  // Maize commission and packed unloading are official; remaining handling and
+  // weighing use disclosed estimates.
   assert.equal(route.economicCoverageStatus, "PROVISIONAL");
-  assert.equal(route.materialSellerChargesUnresolved, true);
-  assert.ok(
-    route.unresolvedSellerChargeTypes.includes("hamali"),
-    "Hamali must be unresolved for maize",
-  );
+  assert.equal(route.materialSellerChargesUnresolved, false);
+  assert.ok(route.costLines.some(line => line.assumptionId === "labour-hamali-khamgaon-estimate" && line.source === "model_assumption"));
   assert.ok(route.costLines.some(line => line.assumptionId === "weighing-tolai-khamgaon-estimate" && line.source === "model_assumption"));
   // Warai and unloading cover foodgrains per official source
   assert.ok(
@@ -675,18 +662,16 @@ test("non-Lasalgaon Maharashtra market: no wildcard Lasalgaon charges", async ()
     );
   }
 
-  // Commission unresolved for Hingna
+  // Hingna has no exact commission; its buyer estimate is marked as a proxy.
   const commission = route.costLines.find(
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
   assert.ok(!commission, "Commission must not be applied for Hingna");
-  assert.ok(
-    route.unresolvedBuyerChargeTypes.includes("commission"),
-    "Commission must be unresolved for Hingna",
-  );
+  assert.ok(route.costLines.some(line => line.assumptionId === "buyer-commission-onion-proxy" && line.source === "model_assumption" && !line.deductedFromSellerNet));
+  assert.ok(!route.unresolvedBuyerChargeTypes.includes("commission"));
 });
 
-test("commodity with no Lasalgaon applicability stays unresolved", async () => {
+test("commodity with no local commission schedule receives a disclosed estimate", async () => {
   // A commodity not in any Lasalgaon commission class
   // (e.g., a commodity not in foodgrains, onion, pomegranate, or veg/grapes/tomato)
   // Since all Maharashtra commodities fall into one of these groups,
@@ -701,10 +686,8 @@ test("commodity with no Lasalgaon applicability stays unresolved", async () => {
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
   assert.ok(!commission, "Commission must not be applied for Hingna + orange");
-  assert.ok(
-    route.unresolvedBuyerChargeTypes.includes("commission"),
-    "Commission must be unresolved for Hingna + orange",
-  );
+  assert.ok(route.costLines.some(line => line.assumptionId === "buyer-commission-onion-proxy" && line.source === "model_assumption" && !line.deductedFromSellerNet));
+  assert.ok(!route.unresolvedBuyerChargeTypes.includes("commission"));
 });
 
 
@@ -719,12 +702,10 @@ test("market without exact schedule has clearly labelled estimates", async () =>
     (line) => line.assumptionId === "commission-adati-maharashtra",
   );
   assert.ok(!commission, "Commission must not be applied for Hingna");
-  assert.ok(
-    route.unresolvedBuyerChargeTypes.includes("commission"),
-    "Commission must be unresolved for Hingna",
-  );
+  assert.ok(route.costLines.some(line => line.assumptionId === "buyer-commission-onion-proxy" && line.source === "model_assumption" && !line.deductedFromSellerNet));
+  assert.ok(!route.unresolvedBuyerChargeTypes.includes("commission"));
 
-  // Labour charges are seller-borne and unresolved for Hingna
+  // Exact labour charges are absent; a disclosed combined estimate is used.
   const hamali = route.costLines.find(
     (line) => line.assumptionId === "loading-hamali-lasalgaon",
   );
@@ -1132,9 +1113,9 @@ test("PROVISIONAL routes clearly expose fallback estimates", async () => {
   assert.equal(route.economicCoverageConfidence, "medium");
 });
 
-test("COMPLETE routes can produce a final net realization", async () => {
+test("provisional routes produce a net estimate", async () => {
   const route = await calculateRouteEconomics(BASE_REQUEST);
-  assert.equal(route.economicCoverageStatus, "COMPLETE");
+  assert.equal(route.economicCoverageStatus, "PROVISIONAL");
   assert.ok(!route.materialSellerChargesUnresolved);
   assert.ok(route.netRealizationPaise > 0);
 });

@@ -48,7 +48,7 @@ test("computes deterministic onion route with exact conservation", async () => {
   const second = await calculateRouteEconomics(baseRequest());
 
   assert.deepEqual(first, second);
-  assert.equal(first.engineVersion, "1.2.0");
+  assert.equal(first.engineVersion, "1.3.0");
   assert.equal(first.distance.method, "great_circle_fallback");
   assert.ok(first.distance.metres > 0);
   assert.match(first.distance.note, /No road-distance multiplier/i);
@@ -59,22 +59,22 @@ test("computes deterministic onion route with exact conservation", async () => {
   assert.equal(first.price.paisePerQtl, 210_000);
 
   assert.equal(first.grossSaleValuePaise, 21_000_000);
-  assert.equal(first.totalSellerBorneCostPaise, 263_503);
-  assert.equal(first.netRealizationPaise, 20_736_497);
+  assert.equal(first.totalSellerBorneCostPaise, 254_803);
+  assert.equal(first.netRealizationPaise, 20_745_197);
   assert.deepEqual(first.netPerKg, {
-    roundedPaise: 2_074,
+    roundedPaise: 2_075,
     unit: "paise_per_kg",
-    exactRupees: "20.736497",
+    exactRupees: "20.745197",
   });
   assert.deepEqual(first.netPerQuintal, {
-    roundedPaise: 207_365,
+    roundedPaise: 207_452,
     unit: "paise_per_quintal",
-    exactRupees: "2073.6497",
+    exactRupees: "2074.5197",
   });
   assert.deepEqual(first.netPerTonne, {
-    roundedPaise: 2_073_650,
+    roundedPaise: 2_074_520,
     unit: "paise_per_tonne",
-    exactRupees: "20736.497",
+    exactRupees: "20745.197",
   });
 
   assert.equal(
@@ -88,7 +88,7 @@ test("computes deterministic onion route with exact conservation", async () => {
   assert.equal(first.quantity.saleableQuintals, 100);
   assert.equal(first.quantity.saleableTonnes, 10);
   assert.equal(first.quantity.shrinkageKg, 0);
-  assert.equal(first.warnings.length, 0);
+  assert.ok(first.warnings.some(warning => /assumes packed/i.test(warning)));
 });
 
 function roundDiv(numerator: bigint, denominator: bigint): number {
@@ -178,7 +178,6 @@ test("golden demo derives cost lines and net rates from registry units", async (
   for (const assumptionId of [
     "loading-hamali-lasalgaon",
     "unloading-utarai-lasalgaon",
-    "handling-warai-lasalgaon",
     "weighing-tolai-lasalgaon",
   ]) {
     const assumption = getAssumption(assumptionId);
@@ -223,8 +222,8 @@ test("golden demo derives cost lines and net rates from registry units", async (
   );
   assert.equal(result.netPerKg.unit, "paise_per_kg");
   assert.equal(result.netPerTonne.unit, "paise_per_tonne");
-  assert.equal(result.netPerKg.exactRupees, "20.736497");
-  assert.equal(result.netPerTonne.exactRupees, "20736.497");
+  assert.equal(result.netPerKg.exactRupees, "20.745197");
+  assert.equal(result.netPerTonne.exactRupees, "20745.197");
 });
 
 test("keeps buyer-borne market fees out of seller net realization", async () => {
@@ -370,7 +369,7 @@ test("applies a disclosed storage estimate only when requested", async () => {
   assert.equal(storage.source, "model_assumption");
   assert.match(storage.sourceUrl ?? "", /mswarehousing/);
   assert.equal(stored.netRealizationPaise, baseline.netRealizationPaise - storage.amountPaise);
-  assert.match(stored.warnings[0] ?? "", /benchmark.*estimate/i);
+  assert.ok(stored.warnings.some(warning => /benchmark.*estimate/i.test(warning)));
 });
 
 test("applies supported rice shrinkage only when explicitly requested", async () => {

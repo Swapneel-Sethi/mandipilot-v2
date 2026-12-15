@@ -110,7 +110,7 @@ const ScenarioInputsSchema = z.strictObject({
     freight: AppliedFreightSchema.nullable(),
     storageDays: AppliedStorageSchema.nullable(),
   }),
-  targetNetRealizationPaise: nonNegativePaise,
+  targetNetRealizationPaise: signedPaise,
 });
 
 const ScenarioDeltasSchema = z.strictObject({
@@ -136,8 +136,8 @@ const BreakEvenPriceComputedSchema = z.strictObject({
     value: z.int().positive(),
     unit: z.literal("paise_per_tonne"),
   }),
-  targetNetRealizationPaise: nonNegativePaise,
-  appliedNetRealizationPaise: nonNegativePaise,
+  targetNetRealizationPaise: signedPaise,
+  appliedNetRealizationPaise: signedPaise,
   roundingGapPaise: nonNegativePaise,
   roundingPolicy: z.literal(SCENARIO_BREAK_EVEN_PRICE_POLICY),
   validated: z.literal(true),
@@ -146,7 +146,7 @@ const BreakEvenPriceComputedSchema = z.strictObject({
 const BreakEvenPriceUnavailableSchema = z.strictObject({
   status: z.literal("unavailable"),
   unit: z.literal("paise_per_quintal"),
-  targetNetRealizationPaise: nonNegativePaise,
+  targetNetRealizationPaise: signedPaise,
   reason: z.enum(["search_bound_exceeded", "no_feasible_price"]),
 });
 
@@ -154,8 +154,8 @@ const BreakEvenFreightComputedSchema = z.strictObject({
   status: z.literal("computed"),
   unit: z.literal("paise_per_tonne_km"),
   paisePerTonneKm: z.int().nonnegative(),
-  targetNetRealizationPaise: nonNegativePaise,
-  appliedNetRealizationPaise: nonNegativePaise,
+  targetNetRealizationPaise: signedPaise,
+  appliedNetRealizationPaise: signedPaise,
   roundingGapPaise: nonNegativePaise,
   roundingPolicy: z.literal(SCENARIO_BREAK_EVEN_FREIGHT_POLICY),
   validated: z.literal(true),
@@ -164,7 +164,7 @@ const BreakEvenFreightComputedSchema = z.strictObject({
 const BreakEvenFreightUnavailableSchema = z.strictObject({
   status: z.literal("unavailable"),
   unit: z.literal("paise_per_tonne_km"),
-  targetNetRealizationPaise: nonNegativePaise,
+  targetNetRealizationPaise: signedPaise,
   reason: z.enum([
     "target_exceeds_zero_freight_net",
     "search_bound_exceeded",
@@ -239,7 +239,7 @@ export const ScenarioResultSchema = z.strictObject({
   inputs: ScenarioInputsSchema,
   deltas: ScenarioDeltasSchema,
   breakEven: z.strictObject({
-    targetNetRealizationPaise: nonNegativePaise,
+    targetNetRealizationPaise: signedPaise,
     destinationPrice: z.discriminatedUnion("status", [
       BreakEvenPriceComputedSchema,
       BreakEvenPriceUnavailableSchema,

@@ -51,8 +51,8 @@ function resolveAssumption(assumptionId: string, marketId?: string, commodityId?
 }
 
 export { HAVERSINE_EARTH_RADIUS_METRES, haversineMetres };
-export const ROUTE_ENGINE_VERSION = "1.2.0" as const;
-export const SUPPORTED_ROUTE_ENGINE_VERSIONS = ["1.0.0", "1.1.0", ROUTE_ENGINE_VERSION] as const;
+export const ROUTE_ENGINE_VERSION = "1.3.0" as const;
+export const SUPPORTED_ROUTE_ENGINE_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", ROUTE_ENGINE_VERSION] as const;
 export const ROUTE_ROUNDING = "half_up" as const;
 export const MAX_ROUTE_QUANTITY_KG = 100_000_000;
 export const MAX_STORAGE_DAYS = 3_650;
@@ -297,19 +297,19 @@ export const RouteResultSchema = z.strictObject({
   costLines: z.array(RouteCostLineSchema),
   totalSellerBorneCostPaise: paise,
   totalBuyerBorneCostPaise: paise,
-  netRealizationPaise: paise,
+  netRealizationPaise: z.int(),
   netPerKg: z.strictObject({
-    roundedPaise: paise,
+    roundedPaise: z.int(),
     unit: z.literal("paise_per_kg"),
     exactRupees: nonEmptyString,
   }),
   netPerQuintal: z.strictObject({
-    roundedPaise: paise,
+    roundedPaise: z.int(),
     unit: z.literal("paise_per_quintal"),
     exactRupees: nonEmptyString,
   }),
   netPerTonne: z.strictObject({
-    roundedPaise: paise,
+    roundedPaise: z.int(),
     unit: z.literal("paise_per_tonne"),
     exactRupees: nonEmptyString,
   }),
@@ -364,8 +364,8 @@ function mulDivRound(
   divisor: number,
 ): number {
   invariant(
-    Number.isSafeInteger(value) && value >= 0,
-    "mulDivRound value must be a non-negative safe integer",
+    Number.isSafeInteger(value),
+    "mulDivRound value must be a safe integer",
     { value },
   );
   invariant(
@@ -380,8 +380,9 @@ function mulDivRound(
   );
 
   const numerator = BigInt(value) * BigInt(multiplier);
-  const result = (numerator + BigInt(Math.floor(divisor / 2))) / BigInt(divisor);
-  const numeric = Number(result);
+  const absolute = numerator < BigInt(0) ? -numerator : numerator;
+  const rounded = (absolute + BigInt(Math.floor(divisor / 2))) / BigInt(divisor);
+  const numeric = Number(numerator < BigInt(0) ? -rounded : rounded);
 
   if (!Number.isSafeInteger(numeric)) {
     throw new RouteEconomicsError(
@@ -400,8 +401,8 @@ function exactRupeesPerUnit(
   kilogramsPerUnit: number,
 ): string {
   invariant(
-    Number.isSafeInteger(netPaise) && netPaise >= 0,
-    "exactRupeesPerUnit netPaise must be a non-negative safe integer",
+    Number.isSafeInteger(netPaise),
+    "exactRupeesPerUnit netPaise must be a safe integer",
     { netPaise },
   );
   invariant(
@@ -414,13 +415,15 @@ function exactRupeesPerUnit(
   const scaled =
     (BigInt(netPaise) * BigInt(kilogramsPerUnit) * scale) /
     (BigInt(100) * BigInt(quantityKg));
-  const whole = scaled / scale;
-  const fraction = (scaled % scale)
+  const absolute = scaled < BigInt(0) ? -scaled : scaled;
+  const whole = absolute / scale;
+  const fraction = (absolute % scale)
     .toString()
     .padStart(6, "0")
     .replace(/0+$/, "");
 
-  return fraction.length === 0 ? whole.toString() : `${whole}.${fraction}`;
+  const formatted = fraction.length === 0 ? whole.toString() : `${whole}.${fraction}`;
+  return scaled < BigInt(0) ? `-${formatted}` : formatted;
 }
 
 async function roadDistance(
@@ -831,11 +834,14 @@ export async function calculateRouteEconomics(
     }
   }
 
-  const commission = resolveAssumption(
+  const specificCommission = resolveAssumption(
     "commission-adati-maharashtra",
     request.destinationMarketId,
     request.commodityId,
   );
+  const commission = specificCommission.unresolved && destinationMarket.state === "Maharashtra"
+    ? resolveAssumption("buyer-commission-onion-proxy") : specificCommission;
+  if (commission !== specificCommission) warnings.push("Buyer commission is estimated from an undated Lasalgaon onion schedule, not a local rate. The schedule states a different payer; buyer incidence is an assumption and requires confirmation.");
   if (assumptionApplies(commission.assumption, destinationMarket.state)) {
     if (commission.unresolved) {
       pushUnresolvedBuyerCharge(commission);
@@ -849,7 +855,7 @@ export async function calculateRouteEconomics(
         toCostLine(
           commission.assumption,
           amount,
-          `${commission.assumption.value} bps x gross sale value ${grossSaleValuePaise} paise.`,
+          `${commission.assumption.value} bps x gross sale value ${grossSaleValuePaise} paise. Buyer-borne under the model; the cited Lasalgaon schedule describes seller incidence, so verify actual payer.`,
           commission.source,
           "commission",
         ),
@@ -864,11 +870,14 @@ export async function calculateRouteEconomics(
     }
   }
 
-  const marketFee = resolveAssumption(
+  const specificMarketFee = resolveAssumption(
     "market-fee-maharashtra-apmc",
     request.destinationMarketId,
     request.commodityId,
   );
+  const marketFee = specificMarketFee.unresolved && destinationMarket.state === "Maharashtra"
+    ? resolveAssumption("buyer-market-fee-proxy") : specificMarketFee;
+  if (marketFee !== specificMarketFee) warnings.push("Buyer market fee is an estimate based on an undated Lasalgaon schedule, not a local rate; exemptions and actual fees may differ.");
   if (assumptionApplies(marketFee.assumption, destinationMarket.state)) {
     if (marketFee.unresolved) {
       pushUnresolvedBuyerCharge(marketFee);
@@ -938,19 +947,23 @@ export async function calculateRouteEconomics(
   ] as const;
 
   const labour = sellerLabourAssumptionIds.map((id) => resolveAssumption(id, request.destinationMarketId, request.commodityId));
-  const specificHandling = labour.slice(0, 3).some(item => !item.unresolved);
-  const fallbackHandling = destinationMarket.state === "Maharashtra" && !specificHandling ? resolveAssumption("labour-hamali-khamgaon-estimate") : undefined;
-  const fallbackWeighing = destinationMarket.state === "Maharashtra" && labour[3].unresolved ? resolveAssumption("weighing-tolai-khamgaon-estimate") : undefined;
-
-  function addLabourCost(resolved: ResolvedAssumption, chargeType: string): void {
+  const fallbackHandling = destinationMarket.state === "Maharashtra" && labour.slice(0, 3).some(item => item.unresolved)
+    ? resolveAssumption("labour-hamali-khamgaon-estimate") : undefined;
+  const fallbackWeighing = destinationMarket.state === "Maharashtra" && labour[3].unresolved
+    ? resolveAssumption("weighing-tolai-khamgaon-estimate") : undefined;
+  // Loose warai and packed utarai are alternatives. We lack a packaging
+  // input, so select packed when both apply and disclose that assumption.
+  const assumePacked = !labour[1].unresolved && !labour[2].unresolved;
+  let specificHandlingPaise = 0;
+  function addLabourCost(resolved: ResolvedAssumption, chargeType: string, note = ""): number {
     const amount = mulDivRound(requestedKg, resolved.assumption.value, KG_PER_QUINTAL);
     const isProxy = resolved.source === "model_assumption";
     costLines.push(toCostLine(resolved.assumption, amount,
-      `${resolved.assumption.value} paise/quintal x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal.${isProxy ? " Estimated using a 2020 Khamgaon jowar transaction as a proxy; not a local quote." : ""}`,
+      `${resolved.assumption.value} paise/quintal x ${requestedKg} kg / ${KG_PER_QUINTAL} kg per quintal.${isProxy ? " Estimated using a 2020 Khamgaon jowar transaction as a proxy; not a local quote." : ""}${note}`,
       resolved.source, chargeType));
     usedAssumptions.push({ id: resolved.assumption.id, version: resolved.assumption.version, appliesTo: resolved.assumption.appliesTo });
+    return amount;
   }
-  if (fallbackHandling) addLabourCost(fallbackHandling, "hamali");
   for (let index = 0; index < labour.length; index++) {
     const resolved = labour[index];
     if (!assumptionApplies(resolved.assumption, destinationMarket.state)) continue;
@@ -959,11 +972,33 @@ export async function calculateRouteEconomics(
       pushUnresolvedSellerCharge(resolved);
       continue;
     }
-    addLabourCost(resolved, chargeTypeForAssumption[sellerLabourAssumptionIds[index]] ?? sellerLabourAssumptionIds[index]);
+    if (index === 2 && assumePacked) continue;
+    const amount = addLabourCost(resolved, chargeTypeForAssumption[sellerLabourAssumptionIds[index]] ?? sellerLabourAssumptionIds[index],
+      index === 1 && assumePacked ? " Assumed packed produce; loose warai is an alternative, not an additional charge." : "");
+    if (index < 3) specificHandlingPaise += amount;
   }
-  if (fallbackWeighing) addLabourCost(fallbackWeighing, "weighing");
+  if (fallbackHandling) {
+    const benchmark = mulDivRound(requestedKg, fallbackHandling.assumption.value, KG_PER_QUINTAL);
+    // Partial schedules: do not add the combined benchmark on top of known
+    // handling. Use the larger of benchmark or applicable specific charges.
+    const topUp = Math.max(0, benchmark - specificHandlingPaise);
+    const basis = `Estimated combined handling benchmark ${benchmark} paise less ${specificHandlingPaise} paise in included specific handling, floored at zero = ${topUp} paise. Assumes overlap; based on 2020 Khamgaon jowar, not a destination-specific quote.`;
+    costLines.push({ ...toCostLine(fallbackHandling.assumption, topUp, basis, fallbackHandling.source, "hamali"), label: specificHandlingPaise > 0 ? "Additional combined handling (estimate)" : fallbackHandling.assumption.label });
+    usedAssumptions.push({ id: fallbackHandling.assumption.id, version: fallbackHandling.assumption.version, appliesTo: fallbackHandling.assumption.appliesTo });
+  }
+  if (fallbackWeighing) {
+    const handlingTotal = costLines.filter(line => line.deductedFromSellerNet &&
+      ["loading-hamali-lasalgaon", "unloading-utarai-lasalgaon", "handling-warai-lasalgaon", "labour-hamali-khamgaon-estimate"].includes(line.assumptionId)
+    ).reduce((sum, line) => sum + line.amountPaise, 0);
+    const benchmark = mulDivRound(requestedKg, fallbackWeighing.assumption.value, KG_PER_QUINTAL);
+    const topUp = Math.max(0, benchmark - handlingTotal);
+    const basis = `Estimated weighing benchmark ${benchmark} paise less ${handlingTotal} paise included handling, floored at zero = ${topUp} paise. Assumes weighing includes handling; 2020 Khamgaon jowar proxy, not a local quote.`;
+    costLines.push({ ...toCostLine(fallbackWeighing.assumption, topUp, basis, fallbackWeighing.source, "weighing"), label: "Additional weighing above handling (estimate)" });
+    usedAssumptions.push({ id: fallbackWeighing.assumption.id, version: fallbackWeighing.assumption.version, appliesTo: fallbackWeighing.assumption.appliesTo });
+  }
+  if (assumePacked) warnings.push("Handling assumes packed produce; loose-produce warai is an alternative, not an additional charge.");
   if (fallbackHandling || fallbackWeighing) {
-    warnings.push("Labour estimates use a 2020 Khamgaon jowar transaction as a rough proxy, not current destination-specific rates; actual charges and packaging may differ.");
+    warnings.push("Labour estimates use a 2020 Khamgaon jowar transaction as a rough proxy, not current destination-specific rates; actual charges, overlap and packaging may differ. The weighing proxy is reduced by included handling to avoid potential overlap; if weighing is separately charged, actual total may be higher.");
   }
 
   if (request.storageDays !== undefined && request.storageDays > 0) {
@@ -1086,15 +1121,7 @@ export async function calculateRouteEconomics(
     grossSaleValuePaise - totalSellerBorneCostPaise;
 
   if (netRealizationPaise < 0) {
-    throw new RouteEconomicsError(
-      "NET_REALIZATION_NEGATIVE",
-      "Seller-borne costs exceed gross sale value",
-      {
-        grossSaleValuePaise,
-        totalSellerBorneCostPaise,
-        netRealizationPaise,
-      },
-    );
+    warnings.push("Estimated seller costs exceed gross sale value; this route projects a loss.");
   }
 
   const saleableKg = requestedKg - shrinkageKg;
@@ -1271,7 +1298,7 @@ export async function calculateRouteEconomics(
     },
     warnings,
     economicCoverageStatus:
-      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays)
+      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays || assumePacked || commission !== specificCommission || marketFee !== specificMarketFee)
         ? "PROVISIONAL"
         : "COMPLETE",
     unresolvedSellerChargeTypes,
@@ -1279,7 +1306,7 @@ export async function calculateRouteEconomics(
     materialSellerChargesUnresolved:
       unresolvedSellerChargeTypes.length > 0,
     economicCoverageConfidence:
-      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays) ? "medium" : "high",
+      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays || assumePacked || commission !== specificCommission || marketFee !== specificMarketFee) ? "medium" : "high",
   };
 
   const parsed = RouteResultSchema.parse(result);

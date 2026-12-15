@@ -139,7 +139,7 @@ export const ScenarioResponseSchema = ScenarioResultSchema.extend({
       }),
     ),
     overrides: ScenarioResultSchema.shape.inputs.shape.overrides,
-    targetNetRealizationPaise: z.int().nonnegative(),
+    targetNetRealizationPaise: z.int(),
   }),
   verification: ScenarioVerificationResultSchema,
   baselineVerification: z.strictObject({

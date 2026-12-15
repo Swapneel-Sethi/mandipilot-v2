@@ -15,6 +15,7 @@ export function SellerCostDetails({
   marketName: string;
 }) {
   const lines = route.costLines.filter((line) => line.deductedFromSellerNet);
+  const buyerLines = route.costLines.filter((line) => !line.deductedFromSellerNet);
   const lineTotal = lines.reduce((total, line) => total + line.amountPaise, 0);
   // Old artifacts contain a generic Lasalgaon assumption description in these
   // warnings even for other destinations. Do not display it as a market fact.
@@ -76,7 +77,25 @@ export function SellerCostDetails({
             {otherWarnings.map((warning, index) => <li key={index}>{warning}</li>)}
           </ul>
         ) : null}
-        <p className="mt-2 text-muted">Buyer-borne charges are excluded from this seller total. Amounts are estimates, not quotes.</p>
+        {buyerLines.length > 0 ? (
+          <div className="mt-3 border-t border-border pt-2">
+            <p className="font-medium text-ink">Buyer-borne charges (not deducted)</p>
+            <ul className="mt-2 space-y-2">
+              {buyerLines.map((line, index) => {
+                const assumption = assumptionRegistry.assumptions.find(item => item.id === line.assumptionId);
+                const sourceUrl = line.sourceUrl ?? assumption?.sourceUrl;
+                const official = line.source === "market_schedule" || line.source === "statewide_rule";
+                return <li key={`${line.assumptionId}-${index}`}>
+                  <p className="flex justify-between gap-3"><span>{line.label}</span><span className="whitespace-nowrap">₹{formatPaiseAsRupees(line.amountPaise)} · {official ? "Official" : "Estimated"}</span></p>
+                  <p>Calculation: {line.basis}</p>
+                  {safeSourceUrl(sourceUrl) ? <a className="text-action-strong hover:underline" href={sourceUrl} target="_blank" rel="noreferrer">Source: {line.sourceTitle ?? assumption?.sourceTitle ?? "View source"}</a> : null}
+                  {line.source === "model_assumption" && assumption ? <p>{assumption.limitations}</p> : null}
+                </li>;
+              })}
+            </ul>
+          </div>
+        ) : null}
+        <p className="mt-2 text-muted">Buyer-borne charges are excluded from the seller total. Estimated amounts are not quotes.</p>
         {canResearch && route.destination && route.commodity && route.quantity && route.grossSaleValuePaise !== undefined && route.netRealizationPaise !== undefined ? (
           <div className="mt-3 border-t border-border pt-3">
             <ChargeSourceLookup marketId={route.destination.id} marketName={marketName} commodityId={route.commodity.id} quantityKg={route.quantity.requestedKg} grossSaleValuePaise={route.grossSaleValuePaise} baselineNetPaise={route.netRealizationPaise} unresolvedSellerChargeTypes={route.unresolvedSellerChargeTypes} />

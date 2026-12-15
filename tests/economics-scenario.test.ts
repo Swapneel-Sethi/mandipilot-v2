@@ -151,8 +151,8 @@ test("higher destination price raises gross, commission, and net", async () => {
 
   assert.equal(result.scenario.price.paisePerQtl, 220_000);
   assert.equal(result.scenario.grossSaleValuePaise, 22_000_000);
-  assert.equal(result.scenario.totalSellerBorneCostPaise, 263_503);
-  assert.equal(result.scenario.netRealizationPaise, 21_736_497);
+  assert.equal(result.scenario.totalSellerBorneCostPaise, 254_803);
+  assert.equal(result.scenario.netRealizationPaise, 21_745_197);
   assert.deepEqual(result.deltas, {
     grossSaleValuePaise: 1_000_000,
     totalSellerBorneCostPaise: 0,
@@ -199,8 +199,8 @@ test("lower destination price lowers gross, commission, and net", async () => {
 
   assert.equal(result.scenario.price.paisePerQtl, 200_000);
   assert.equal(result.scenario.grossSaleValuePaise, 20_000_000);
-  assert.equal(result.scenario.totalSellerBorneCostPaise, 263_503);
-  assert.equal(result.scenario.netRealizationPaise, 19_736_497);
+  assert.equal(result.scenario.totalSellerBorneCostPaise, 254_803);
+  assert.equal(result.scenario.netRealizationPaise, 19_745_197);
   assert.deepEqual(result.deltas, {
     grossSaleValuePaise: -1_000_000,
     totalSellerBorneCostPaise: 0,
@@ -223,8 +223,8 @@ test("freight increases and decreases move seller costs inversely to net", async
   });
 
   assert.equal(raised.scenario.price.paisePerQtl, 210_000);
-  assert.equal(raised.scenario.totalSellerBorneCostPaise, 274_276);
-  assert.equal(raised.scenario.netRealizationPaise, 20_725_724);
+  assert.equal(raised.scenario.totalSellerBorneCostPaise, 265_576);
+  assert.equal(raised.scenario.netRealizationPaise, 20_734_424);
   assert.equal(raised.deltas.totalSellerBorneCostPaise, 10_773);
   assert.equal(raised.deltas.netRealizationPaise, -10_773);
   assert.equal(raised.deltas.netPerKgPaise, -1);
@@ -246,8 +246,8 @@ test("freight increases and decreases move seller costs inversely to net", async
     overrides: { freightPaisePerTonneKm: 300 },
   });
 
-  assert.equal(lowered.scenario.totalSellerBorneCostPaise, 225_307);
-  assert.equal(lowered.scenario.netRealizationPaise, 20_774_693);
+  assert.equal(lowered.scenario.totalSellerBorneCostPaise, 216_607);
+  assert.equal(lowered.scenario.netRealizationPaise, 20_783_393);
   assert.equal(lowered.deltas.totalSellerBorneCostPaise, -38_196);
   assert.equal(lowered.deltas.netRealizationPaise, 38_196);
   const loweredFreight = lowered.scenario.costLines.find(
@@ -344,14 +344,14 @@ test("break-even destination price is the minimal integer price meeting the targ
   const breakEven = result.breakEven.destinationPrice;
 
   assert.equal(breakEven.status, "computed");
-  assert.equal(breakEven.paisePerQuintal, 206_600);
+  assert.equal(breakEven.paisePerQuintal, 206_513);
   assert.deepEqual(breakEven.perKg, {
-    numerator: 206_600,
+    numerator: 206_513,
     denominator: 100,
     unit: "paise_per_kg",
   });
   assert.deepEqual(breakEven.perTonne, {
-    value: 2_066_000,
+    value: 2_065_130,
     unit: "paise_per_tonne",
   });
   assert.equal(breakEven.appliedNetRealizationPaise, 20_396_497);
@@ -360,14 +360,14 @@ test("break-even destination price is the minimal integer price meeting the targ
 
   const applied = await calculateRouteEconomics({
     ...BASELINE,
-    pricePaisePerQtlOverride: 206_600,
+    pricePaisePerQtlOverride: 206_513,
   });
   assert.equal(applied.netRealizationPaise, 20_396_497);
   assert.ok(applied.netRealizationPaise >= target);
 
   const previous = await calculateRouteEconomics({
     ...BASELINE,
-    pricePaisePerQtlOverride: 206_599,
+    pricePaisePerQtlOverride: 206_512,
   });
   assert.ok(previous.netRealizationPaise < target);
 });
@@ -381,20 +381,20 @@ test("break-even freight is the maximal integer rate meeting the target", async 
   const breakEven = result.breakEven.freightRate;
 
   assert.equal(breakEven.status, "computed");
-  assert.equal(breakEven.paisePerTonneKm, 2086);
-  assert.equal(breakEven.appliedNetRealizationPaise, 19_900_107);
-  assert.equal(breakEven.roundingGapPaise, 107);
+  assert.equal(breakEven.paisePerTonneKm, 2103);
+  assert.equal(breakEven.appliedNetRealizationPaise, 19_900_482);
+  assert.equal(breakEven.roundingGapPaise, 482);
   assert.equal(breakEven.validated, true);
 
   const applied = await calculateRouteEconomics({
     ...BASELINE,
-    freightPaisePerTonneKmOverride: 2086,
+    freightPaisePerTonneKmOverride: 2103,
   });
-  assert.equal(applied.netRealizationPaise, 19_900_107);
+  assert.equal(applied.netRealizationPaise, 19_900_482);
 
   const next = await calculateRouteEconomics({
     ...BASELINE,
-    freightPaisePerTonneKmOverride: 2087,
+    freightPaisePerTonneKmOverride: 2104,
   });
   assert.ok(next.netRealizationPaise < target);
 
@@ -746,11 +746,11 @@ test("conserves scenario arithmetic across price, freight, and storage overrides
   });
 
   assert.equal(result.baseline.grossSaleValuePaise, 21_000_000);
-  assert.equal(result.baseline.totalSellerBorneCostPaise, 263_503);
-  assert.equal(result.baseline.netRealizationPaise, 20_736_497);
+  assert.equal(result.baseline.totalSellerBorneCostPaise, 254_803);
+  assert.equal(result.baseline.netRealizationPaise, 20_745_197);
   assert.equal(result.scenario.grossSaleValuePaise, 22_000_000);
-  assert.equal(result.scenario.totalSellerBorneCostPaise, 438_276);
-  assert.equal(result.scenario.netRealizationPaise, 21_561_724);
+  assert.equal(result.scenario.totalSellerBorneCostPaise, 429_576);
+  assert.equal(result.scenario.netRealizationPaise, 21_570_424);
   assert.deepEqual(result.deltas, {
     grossSaleValuePaise: 1_000_000,
     totalSellerBorneCostPaise: 174_773,
@@ -817,7 +817,7 @@ test("conserves scenario arithmetic across price, freight, and storage overrides
   );
   assert.equal(
     result.breakEven.destinationPrice.appliedNetRealizationPaise,
-    20_736_524,
+    20_745_224,
   );
   assert.equal(
     result.breakEven.destinationPrice.roundingGapPaise,
@@ -827,7 +827,7 @@ test("conserves scenario arithmetic across price, freight, and storage overrides
   assert.equal(result.breakEven.freightRate.paisePerTonneKm, 2_085);
   assert.equal(
     result.breakEven.freightRate.appliedNetRealizationPaise,
-    20_736_596,
+    20_745_296,
   );
   assert.equal(result.breakEven.freightRate.roundingGapPaise, 99);
 });

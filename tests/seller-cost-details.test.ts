@@ -79,7 +79,7 @@ test("Amravati to Nagpur apples: fallback labour and weighing are sourced and in
   const weighing = route.costLines.find(line => line.assumptionId === "weighing-tolai-khamgaon-estimate");
   assert.ok(labour && weighing);
   assert.equal(labour.amountPaise, 120_000);
-  assert.equal(weighing.amountPaise, 360_000);
+  assert.equal(weighing.amountPaise, 240_000);
   assert.ok([labour, weighing].every(line => line.deductedFromSellerNet && line.source === "model_assumption" && line.evidenceKind === "model_assumption"));
   for (const line of [labour, weighing]) {
     const assumption = assumptionRegistry.assumptions.find(item => item.id === line.assumptionId);

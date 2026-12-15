@@ -229,10 +229,10 @@ test("route economics uses half_up integer paise rounding", async () => {
 
   assert.equal(route.rounding, ROUTE_ROUNDING);
   assert.equal(route.rounding, "half_up");
-  assert.equal(route.netRealizationPaise, 20_736_497);
-  assert.equal(route.netPerKg.roundedPaise, 2_074);
-  assert.equal(route.netPerQuintal.roundedPaise, 207_365);
-  assert.equal(route.netPerTonne.roundedPaise, 2_073_650);
+  assert.equal(route.netRealizationPaise, 20_745_197);
+  assert.equal(route.netPerKg.roundedPaise, 2_075);
+  assert.equal(route.netPerQuintal.roundedPaise, 207_452);
+  assert.equal(route.netPerTonne.roundedPaise, 2_074_520);
 });
 
 test("scenario delta and break-even policies are separate from route rounding", async () => {
@@ -327,8 +327,8 @@ test("documented route policy reproduces Golden Lasalgaon artifact economics", a
   assert.equal(route.rounding, (await baseArtifact()).economicsSummary.calculation.rounding.routeMonetaryRounding);
   assert.equal(route.price.paisePerQtl, 210_000);
   assert.equal(route.grossSaleValuePaise, 21_000_000);
-  assert.equal(route.totalSellerBorneCostPaise, 263_503);
-  assert.equal(route.netRealizationPaise, 20_736_497);
+  assert.equal(route.totalSellerBorneCostPaise, 254_803);
+  assert.equal(route.netRealizationPaise, 20_745_197);
 });
 
 async function baseArtifact(): Promise<DecisionArtifact> {

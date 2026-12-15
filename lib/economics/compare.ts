@@ -7,6 +7,7 @@ import {
   assumptionRegistry,
   LEGACY_ASSUMPTION_PROVENANCE,
   V11_ASSUMPTION_PROVENANCE,
+  V12_ASSUMPTION_PROVENANCE,
 } from "./assumptions.ts";
 import {
   MAX_ROUTE_QUANTITY_KG,
@@ -139,10 +140,10 @@ function roundRatio(
   multiplier: number,
   divisor: number,
 ): number {
-  return Number(
-    (BigInt(value) * BigInt(multiplier) + BigInt(divisor) / BigInt(2)) /
-      BigInt(divisor),
-  );
+  const numerator = BigInt(value) * BigInt(multiplier);
+  const absolute = numerator < BigInt(0) ? -numerator : numerator;
+  const rounded = (absolute + BigInt(divisor) / BigInt(2)) / BigInt(divisor);
+  return Number(numerator < BigInt(0) ? -rounded : rounded);
 }
 
 function compareStrings(left: string, right: string): number {
@@ -215,8 +216,8 @@ export const RecommendationSchema = z.strictObject({
   rank: z.literal(1),
   destinationMarketId: z.string().min(1),
   destinationMarketName: z.string().min(1),
-  netRealizationPaise: paise,
-  netPerKgPaise: paise,
+  netRealizationPaise: z.int(),
+  netPerKgPaise: z.int(),
   totalSellerBorneCostPaise: paise,
   distanceMetres: z.int().nonnegative(),
   pricePaisePerQtl: z.int().positive(),
@@ -883,11 +884,31 @@ function verifyAssumptions(route: RouteResult): string | undefined {
   for (const line of route.costLines) {
     if (line.assumptionId !== "labour-hamali-khamgaon-estimate" && line.assumptionId !== "weighing-tolai-khamgaon-estimate") continue;
     const assumption = assumptionById.get(line.assumptionId);
+    const benchmark = assumption ? roundRatio(route.quantity.requestedKg, assumption.value, 100) : 0;
+    const applicableSpecificHandling = route.costLines.filter(candidate =>
+      candidate.source === "market_schedule" && candidate.deductedFromSellerNet &&
+      ["loading-hamali-lasalgaon", "unloading-utarai-lasalgaon", "handling-warai-lasalgaon"].includes(candidate.assumptionId)
+    ).reduce((sum, candidate) => sum + candidate.amountPaise, 0);
+    const includedHandling = route.costLines.filter(candidate => candidate.deductedFromSellerNet &&
+      ["loading-hamali-lasalgaon", "unloading-utarai-lasalgaon", "handling-warai-lasalgaon", "labour-hamali-khamgaon-estimate"].includes(candidate.assumptionId)
+    ).reduce((sum, candidate) => sum + candidate.amountPaise, 0);
+    const expected = route.engineVersion !== "1.3.0" ? benchmark
+      : line.assumptionId === "labour-hamali-khamgaon-estimate" ? Math.max(0, benchmark - applicableSpecificHandling)
+      : Math.max(0, benchmark - includedHandling);
     if (!assumption || line.source !== "model_assumption" || line.evidenceKind !== "model_assumption" ||
-        line.payer !== "farmer_seller" || !line.deductedFromSellerNet ||
-        line.amountPaise !== roundRatio(route.quantity.requestedKg, assumption.value, 100) ||
+        line.sourceUrl !== assumption.sourceUrl || line.payer !== "farmer_seller" || !line.deductedFromSellerNet ||
+        line.amountPaise !== expected ||
         !route.assumptions.used.some(used => used.id === line.assumptionId)) {
       return `Route ${route.destination.id} has an invalid fallback estimate ${line.assumptionId}.`;
+    }
+  }
+  for (const line of route.costLines.filter(item => ["buyer-commission-onion-proxy", "buyer-market-fee-proxy"].includes(item.assumptionId))) {
+    const assumption = assumptionById.get(line.assumptionId);
+    if (!assumption || line.source !== "model_assumption" || line.evidenceKind !== "model_assumption" ||
+        line.sourceUrl !== assumption.sourceUrl || line.payer !== "buyer_trader" || line.deductedFromSellerNet ||
+        line.amountPaise !== roundRatio(route.grossSaleValuePaise, assumption.value, 10_000) ||
+        !route.assumptions.used.some(used => used.id === line.assumptionId)) {
+      return `Route ${route.destination.id} has an invalid buyer estimate ${line.assumptionId}.`;
     }
   }
   for (const used of route.assumptions.used) {
@@ -1259,7 +1280,7 @@ export function verifyDecisionEvidence(
     assumptionFailures.every((failure) => failure === undefined) &&
       sameJson(
         payload.provenance.assumptions,
-        payload.candidates.every(candidate => candidate.route.engineVersion === "1.0.0") ? LEGACY_ASSUMPTION_PROVENANCE : payload.candidates.every(candidate => candidate.route.engineVersion === "1.1.0") ? V11_ASSUMPTION_PROVENANCE : assumptionProvenance(),
+        payload.candidates.every(candidate => candidate.route.engineVersion === "1.0.0") ? LEGACY_ASSUMPTION_PROVENANCE : payload.candidates.every(candidate => candidate.route.engineVersion === "1.1.0") ? V11_ASSUMPTION_PROVENANCE : payload.candidates.every(candidate => candidate.route.engineVersion === "1.2.0") ? V12_ASSUMPTION_PROVENANCE : assumptionProvenance(),
       ),
     firstFailure(assumptionFailures) ??
       "Assumption provenance metadata does not match the validated registry.",

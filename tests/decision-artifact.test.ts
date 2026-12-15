@@ -92,6 +92,12 @@ test("a v1.1 historical decision remains verifiable", () => {
   assert.equal(verification.passed, true, verification.failedCheckIds.join(", "));
 });
 
+test("a v1.2 historical decision remains verifiable", () => {
+  const artifact = JSON.parse(readFileSync(new URL("./fixtures/decision-engine-1.2.json", import.meta.url), "utf8"));
+  const verification = verifyDecisionArtifact(artifact);
+  assert.equal(verification.passed, true, verification.failedCheckIds.join(", "));
+});
+
 test("creates a schema-valid artifact from an engine comparison", async () => {
   const artifact = await fixtureArtifact();
   assert.equal(artifact.artifactVersion, DECISION_ARTIFACT_VERSION);
@@ -128,7 +134,7 @@ test("reuses existing schemas and engine versions without new formulas", async (
   assert.deepEqual(artifact.provenance, comparison.provenance);
   assert.equal(
     artifact.economicsSummary.calculation.routeEngineVersion,
-    "1.2.0",
+    "1.3.0",
   );
   assert.equal(
     artifact.economicsSummary.calculation.comparisonEngineVersion,
