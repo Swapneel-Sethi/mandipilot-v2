@@ -1,0 +1,33 @@
+name: Production smoke check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production scope, source, and Ask
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const root = 'https://mandipilot-v2.vercel.app';
+          (async () => {
+            const get = async path => { const response = await fetch(root + path); if (!response.ok) throw Error(path + ': ' + response.status); return response.json(); };
+            const [sources, markets, outside] = await Promise.all([get('/api/sources'), get('/api/markets?limit=500'), get('/api/markets?state=Gujarat')]);
+            if (!markets.markets.length || markets.markets.some(m => m.state !== 'Maharashtra') || outside.markets.length) throw Error('Geographic scope mismatch');
+            if (sources.snapshot.sha256 !== markets.snapshot.sha256) throw Error('Snapshot identity mismatch');
+            console.log('Maharashtra markets:', markets.counts.markets, 'observations:', sources.counts.priceObservations);
+            const response = await fetch(root + '/api/agent', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({prompt:'I have 30 tonnes of apples in Nashik. Where should I sell them?'}) });
+            if (!response.ok) throw Error('Ask status: ' + response.status);
+            const text = await response.text();
+            const events = text.split(/\r?\n\r?\n/).map(block => block.split(/\r?\n/).find(line => line.startsWith('data:'))).filter(Boolean).map(line => JSON.parse(line.slice(5)));
+            const done = events.find(event => event.type === 'completion');
+            if (!done?.decisionArtifact || !done.decisionArtifactId) { console.log('Ask events:', events.map(e => ({ type:e.type, code:e.code, message:e.message }))); throw Error('Ask did not produce a verified decision'); }
+            if (done.decisionArtifact.provenance.snapshot.sha256 !== sources.snapshot.sha256) throw Error('Ask snapshot mismatch');
+            if (done.decisionArtifact.rankedCandidates.some(c => c.route.destination.state !== 'Maharashtra')) throw Error('Ask returned out-of-state candidate');
+            console.log('Ask produced verified decision with', done.decisionArtifact.rankedCandidates.length, 'Maharashtra candidates');
+          })().catch(error => { console.error(error.message); process.exit(1); });
+          NODE
