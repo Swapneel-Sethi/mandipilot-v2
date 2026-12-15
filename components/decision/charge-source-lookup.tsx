@@ -84,16 +84,17 @@ export function ChargeSourceLookup({
         >
           {state.kind === "loading"
             ? "Searching sources"
-            : "Find published schedule"}
+            : "Search for missing charges"}
         </Button>
         <span className="text-[12px] leading-4 text-muted">
-          Finds published sources and possible charge estimates. Results are not part of the verified comparison.
+          Search this destination’s published sources for possible rates. Results are unverified and do not change the comparison.
         </span>
       </div>
 
       {state.kind === "done" ? (
         <div className="mt-2" role="status" aria-live="polite">
           <p className="text-[12px] leading-[18px] text-muted">{state.message}</p>
+          {state.estimates.length === 0 ? <p className="mt-1 text-[12px] text-muted">No usable numerical estimates were extracted. The missing charges remain unknown; the displayed total is incomplete.</p> : null}
           {state.estimates.length > 0 ? (
             <div className="mt-3 rounded-panel border border-border p-3">
               <p className="text-[12px] text-ink">Indicative research only · AI-assisted, unverified · payer and current applicability must be checked. Not included in the comparison, net realization or ranking.</p>

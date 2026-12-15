@@ -8,10 +8,12 @@ test("Tavily searches official sources first and labels unofficial leads", async
     const body = JSON.parse(String(init?.body)); queries.push(body.query);
     return Response.json({ results: queries.length === 1 ? [] : [{ title:"Published rates", url:"https://market.example/rates", content:"Verify the schedule" }, { title:"unsafe", url:"javascript:alert(1)" }] });
   };
-  const result = await searchTavilyMarketCharges({ marketName:"APMC Pune", district:"Pune" }, { env:{TAVILY_API_KEY:"test"}, fetchImpl:mock });
+  const result = await searchTavilyMarketCharges({ marketName:"APMC Pune", district:"Pune", commodityName:"Apple" }, { env:{TAVILY_API_KEY:"test"}, fetchImpl:mock });
   assert.equal(result.status, "ok");
   if (result.status === "ok") { assert.equal(result.sources.length, 1); assert.equal(result.sources[0].sourceType, "unverified"); }
   assert.match(queries[0], /site:gov.in/);
+  assert.match(queries[0], /Apple/);
+  assert.match(queries[1], /APMC Pune.*Apple/);
   assert.equal(queries.length, 2);
 });
 

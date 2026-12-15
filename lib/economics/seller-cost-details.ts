@@ -3,7 +3,13 @@ import type { RouteResult } from "./route.ts";
 export type SellerCostDetailsData = Pick<
   RouteResult,
   "costLines" | "totalSellerBorneCostPaise" | "unresolvedSellerChargeTypes" | "warnings"
->;
+> & Partial<Pick<RouteResult, "destination" | "commodity" | "quantity" | "grossSaleValuePaise" | "netRealizationPaise">>;
+
+/** Historical route warnings embedded a Lasalgaon template for other markets.
+ * Display unresolved types separately, without asserting that a search occurred. */
+export function displayableSellerCostWarnings(warnings: readonly string[]): string[] {
+  return warnings.filter(warning => !warning.startsWith("Unresolved seller charge:"));
+}
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

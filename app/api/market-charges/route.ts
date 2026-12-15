@@ -101,7 +101,11 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const searchInput = { marketName: market.name, district: market.district };
+  let commodityName: string | undefined;
+  if (estimateInput) {
+    try { commodityName = repository.getCommodityById(estimateInput.commodityId).name; } catch { /* Do not guess an unknown commodity. */ }
+  }
+  const searchInput = { marketName: market.name, district: market.district, commodityName };
   // Tavily is preferred when configured. Preserve the existing provider as a
   // fallback during migration, rather than breaking the current deployment.
   const tavily = await searchTavilyMarketCharges(searchInput);

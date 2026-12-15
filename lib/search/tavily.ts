@@ -18,12 +18,12 @@ export function classifyUrl(value: unknown): "government" | "unverified" | null 
 }
 
 export async function searchTavilyMarketCharges(
-  input: { marketName: string; district: string },
+  input: { marketName: string; district: string; commodityName?: string },
   options?: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch },
 ): Promise<TavilySearchResult> {
   const key = (options?.env ?? process.env).TAVILY_API_KEY?.trim();
   if (!key) return { status: "unconfigured" };
-  const base = `${input.marketName} ${input.district} Maharashtra APMC market charges commission hamali tolai`;
+  const base = `${input.marketName} ${input.district} Maharashtra ${input.commodityName ?? ""} APMC market charges commission hamali unloading weighing`;
   const fetchImpl = options?.fetchImpl ?? fetch;
   let upstreamStatus: number | undefined;
   async function run(query: string): Promise<TavilySource[] | null> {

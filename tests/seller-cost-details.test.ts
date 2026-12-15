@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { sellerCostDetailsFromArtifact } from "../lib/economics/seller-cost-details.ts";
+import { displayableSellerCostWarnings, sellerCostDetailsFromArtifact } from "../lib/economics/seller-cost-details.ts";
 import { calculateRouteEconomics } from "../lib/economics/route.ts";
 import { loadOverviewOpportunities } from "../components/overview/overview-data.ts";
 
@@ -45,4 +45,22 @@ test("breakdowns are available on Ask, Overview and decision comparisons", () =>
   assert.match(component, /line\.basis/);
   assert.match(component, /Not quantified \(not assumed zero\)/);
   assert.match(component, /deductedFromSellerNet/);
+  assert.match(component, /<ChargeSourceLookup/);
+  assert.match(component, /incomplete/);
+});
+
+test("old unrelated Lasalgaon template warnings are not displayed for a Nagpur result", () => {
+  const warnings = ["Unresolved seller charge: hamali at Loading labour at Lasalgaon APMC, per quintal. No exact official market schedule located.", "Distance is an estimate."];
+  assert.deepEqual(displayableSellerCostWarnings(warnings), ["Distance is an estimate."]);
+  assert.equal(warnings.length, 2, "historical artifacts remain unchanged");
+});
+
+test("breakdown research receives the destination and commodity from the matched route", async () => {
+  const route = await calculateRouteEconomics({ originMarketId: nashik, destinationMarketId: lasalgaon, commodityId: onion, quantityKg: 10_000 });
+  const details = sellerCostDetailsFromArtifact({ rankedCandidates: [{ route }] }, lasalgaon, route.totalSellerBorneCostPaise);
+  assert.equal(details?.destination?.id, lasalgaon);
+  assert.equal(details?.commodity?.id, onion);
+  assert.equal(details?.quantity?.requestedKg, 10_000);
+  assert.equal(details?.grossSaleValuePaise, route.grossSaleValuePaise);
+  assert.equal(details?.netRealizationPaise, route.netRealizationPaise);
 });
