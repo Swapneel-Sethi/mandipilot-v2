@@ -20,7 +20,7 @@ jobs:
                   with urllib.request.urlopen(req, timeout=110) as response: return response.status, response.read().decode()
               except urllib.error.HTTPError as error: return error.code, error.read().decode()
           status, text = post('/api/market-data/check-refresh', {})
-          print('REFRESH_HTTP', status, 'RESPONSE', text, flush=True)
+          print('::notice title=Refresh result::' + str(status) + ' ' + text.replace('%','%25').replace('\n','%0A'), flush=True)
           status, text = post('/api/agent', {'prompt':'I have 30 tonnes of apples in Nashik. Where should I sell these?'})
           print('AGENT_HTTP', status, flush=True)
           events = [json.loads(line[6:]) for line in text.splitlines() if line.startswith('data: ')]
@@ -30,6 +30,13 @@ jobs:
               if event.get('type') == 'completion':
                   artifact = event.get('decisionArtifact') or {}
                   print('COMPLETION', json.dumps({'text':event.get('text'), 'decisionId':event.get('decisionArtifactId'), 'snapshot':artifact.get('provenance', {}).get('snapshot')}), flush=True)
+          summaries = [{'tool': e.get('toolName'), 'ok': e.get('ok'), 'display': e.get('display')} for e in events if e.get('type') == 'tool_result']
+          completions = [e for e in events if e.get('type') == 'completion']
+          if completions:
+              done = completions[-1]
+              artifact = done.get('decisionArtifact') or {}
+              summary = {'id':done.get('decisionArtifactId'), 'snapshot':artifact.get('provenance',{}).get('snapshot'), 'text':done.get('text'), 'tools':[{'tool':t['tool'],'ok':t['ok']} for t in summaries]}
+              print('::notice title=Ask result::' + json.dumps(summary, ensure_ascii=True).replace('%','%25'), flush=True)
           if not any(e.get('type') == 'completion' and e.get('decisionArtifactId') for e in events):
               print('No verified decision artifact was returned', flush=True)
               sys.exit(1)
