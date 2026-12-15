@@ -16,6 +16,7 @@ import {
 import type { RouteResult } from "../../lib/economics/route.ts";
 import type { ScenarioResponse } from "../../app/api/scenario/route.ts";
 import type { DecisionArtifact } from "../../lib/decision/artifact.ts";
+import { verifyStoredDecisionArtifact } from "./verify-artifact-action.ts";
 
 const _SOURCE_ANCHORS = [
   "artifact.recommendation.pricePaisePerQtl",
@@ -163,9 +164,11 @@ export function ScenarioLab({
         return;
       }
 
-      const { verifyDecisionArtifact } = await import("../../lib/decision/artifact.ts");
-      const verification = verifyDecisionArtifact(decisionArtifact);
-      if (!verification.passed) {
+      const verification = await verifyStoredDecisionArtifact({
+        requestedId: artifact.decisionId,
+        artifact: decisionArtifact,
+      });
+      if (verification.status !== "verified") {
         setState({ kind: "error", message: "Scenario baseline artifact failed verification." });
         return;
       }
