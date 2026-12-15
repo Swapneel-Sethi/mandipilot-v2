@@ -1,5 +1,8 @@
 name: Production seller-cost smoke
 on:
+  push:
+    branches:
+      - arena/90483448-mandipilot-v2
   workflow_dispatch:
 permissions:
   contents: read
