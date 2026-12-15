@@ -1,8 +1,4 @@
-import marketLocationsJson from "../../data/market-locations.json" with {
-  type: "json",
-};
-import { parseMarketLocationRegistry } from "../../lib/geo/market-locations.ts";
-import { marketRepository } from "../../lib/market/repository.ts";
+import { economicsContext } from "../../lib/economics/context.ts";
 import { compareRouteDestinations } from "../../lib/economics/compare.ts";
 import type { ComparisonResult } from "../../lib/economics/compare.ts";
 import { calculateRouteEconomics } from "../../lib/economics/route.ts";
@@ -101,6 +97,7 @@ function compareText(left: string, right: string): number {
  * so it reconciles with `metadata` rather than duplicating it.
  */
 export function loadOverviewKpis(): OverviewKpiResult {
+  const marketRepository = economicsContext().repository;
   try {
     const metadata = marketRepository.getSnapshotMetadata();
     const observations = marketRepository.getPriceObservations();
@@ -150,6 +147,7 @@ export function loadOverviewKpis(): OverviewKpiResult {
 export function loadOverviewPriceSpread(
   commodityId: string,
 ): OverviewPriceSpread {
+  const marketRepository = economicsContext().repository;
   let observations;
   try {
     observations = marketRepository.getPriceObservations({ commodityId });
@@ -365,6 +363,7 @@ function buildContext(
   priceField: "modal" | "min" | "max",
   grade: string,
 ): OverviewOpportunityContext | null {
+  const marketRepository = economicsContext().repository;
   let origin;
   let commodity;
   try {
@@ -400,12 +399,22 @@ function buildContext(
  * nothing is recomputed here.
  */
 export async function loadOverviewOpportunities(
-  originMarketId: string = OVERVIEW_DEFAULT_ORIGIN_ID,
-  commodityId: string = OVERVIEW_DEFAULT_COMMODITY_ID,
+  originMarketId?: string,
+  commodityId?: string,
   quantityKg: number = OVERVIEW_DEFAULT_QUANTITY_KG,
   priceField: "modal" | "min" | "max" = OVERVIEW_DEFAULT_PRICE_FIELD,
   grade: string = OVERVIEW_DEFAULT_GRADE,
 ): Promise<OverviewOpportunities> {
+  const active = economicsContext();
+  const marketRepository = active.repository;
+  // Defaults refer to bundled canonical entities; refreshed feeds can assign
+  // different IDs. Only unique exact identity matches are eligible.
+  const runtimeId = (index: Map<string, string>, canonical: string): string => {
+    const matches = [...index].filter(([, id]) => id === canonical);
+    return matches.length === 1 ? matches[0][0] : canonical;
+  };
+  originMarketId ??= runtimeId(active.scheduleMarketIds, OVERVIEW_DEFAULT_ORIGIN_ID);
+  commodityId ??= runtimeId(active.scheduleCommodityIds, OVERVIEW_DEFAULT_COMMODITY_ID);
   const context = buildContext(
     originMarketId,
     commodityId,
@@ -472,7 +481,7 @@ export async function loadOverviewOpportunities(
   }> = [];
 
   for (const observation of observations) {
-    if (observation.date !== latestDate) {
+    if (observation.date !== latestDate || observation.grade !== grade) {
       continue;
     }
     const market = marketRepository.getMarketById(observation.marketId);
@@ -489,13 +498,14 @@ export async function loadOverviewOpportunities(
           destinationMarketId: observation.marketId,
           commodityId,
           quantityKg,
+          priceSelection: { field: priceField, grade },
         })
       ).distance.metres;
     } catch {
       continue;
     }
 
-    if (marketLocationById(observation.marketId) === undefined) {
+    if (!active.locationByMarketId.has(observation.marketId)) {
       continue;
     }
 
@@ -612,23 +622,4 @@ export async function loadOverviewOpportunities(
     candidateCountConsidered: selected.length,
     candidatePoolSize: candidates.length,
   };
-}
-
-/** Coordinate registry lookup, cached to avoid repeated module imports. */
-let locationRegistryCache: Map<string, { latitude: number; longitude: number }> | null =
-  null;
-
-function marketLocationById(
-  marketId: string,
-): { latitude: number; longitude: number } | undefined {
-  if (locationRegistryCache === null) {
-    const registry = parseMarketLocationRegistry(marketLocationsJson);
-    locationRegistryCache = new Map(
-      registry.locations.map((location) => [
-        location.marketId,
-        { latitude: location.latitude, longitude: location.longitude },
-      ]),
-    );
-  }
-  return locationRegistryCache.get(marketId);
 }

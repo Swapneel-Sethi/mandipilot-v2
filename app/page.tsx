@@ -1,8 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import marketLocationsJson from "../data/market-locations.json" with {
-  type: "json",
-};
 import { OverviewNarrative } from "@/components/overview/overview-narrative";
 import { BasisBar } from "@/components/overview/basis-bar";
 import { KpiStrip } from "@/components/overview/kpi-strip";
@@ -13,7 +10,7 @@ import {
 } from "@/components/overview/overview-data";
 import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
-import { marketRepository } from "@/lib/market/repository.ts";
+import { economicsContext, withEconomicsContext } from "@/lib/economics/context.ts";
 import { ensureRuntimeRepository } from "@/lib/market/runtime-repository.ts";
 import { connection } from "next/server";
 
@@ -25,9 +22,12 @@ export default async function OverviewPage() {
   // The overview renders the active verified snapshot, which a refresh can
   // change, so it is resolved per request rather than baked at build time.
   await connection();
-  await ensureRuntimeRepository();
+  const repository = await ensureRuntimeRepository();
+  return withEconomicsContext(repository, renderOverview);
+}
 
-
+async function renderOverview() {
+  const { repository: marketRepository, locationByMarketId } = economicsContext();
   // Server-side data boundary: the repository is read here and only
   // serialisable validated objects are passed to the presentational
   // components. No client component touches the snapshot file.
@@ -39,9 +39,7 @@ export default async function OverviewPage() {
 
   // Geographic coverage is computed from the validated location registry, so the
   // overview reports the real numbers instead of a hand-written claim.
-  const resolvedMarketIds = new Set(
-    (marketLocationsJson.locations ?? []).map((entry) => entry.marketId),
-  );
+  const resolvedMarketIds = new Set(locationByMarketId.keys());
   const maharashtraMarkets = markets.filter(
     (market) => market.state === "Maharashtra",
   );

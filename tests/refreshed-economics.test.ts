@@ -73,3 +73,19 @@ test("unmatched and ambiguous market identities never inherit coordinates", () =
   assert.equal(context.locationByMarketId.has(first.id), false);
   assert.equal(context.locationByMarketId.has("mkt-duplicate-identity"), false);
 });
+
+test("overview resolves canonical defaults and coordinates on refreshed identities", async () => {
+  const { loadOverviewOpportunities, loadOverviewKpis } = await import("../components/overview/overview-data.ts");
+  const refreshed = makeRefresh();
+  await withEconomicsContext(refreshed, async () => {
+    const result = await loadOverviewOpportunities();
+    assert.equal(result.status, "available", result.reason ?? "");
+    assert.equal(result.context.originMarketName, "APMC Nasik");
+    assert.ok(result.context.originMarketId.startsWith("mkt-live-"));
+    assert.ok(result.context.commodityId.startsWith("cmd-live-"));
+    assert.equal(result.verificationPassed, true);
+    assert.ok(result.rows.length >= 2);
+    assert.ok(result.rows.every(row => row.observationDate === "2026-12-14"));
+    assert.equal(loadOverviewKpis().status, "available");
+  });
+});
