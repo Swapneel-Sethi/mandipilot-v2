@@ -1,0 +1,36 @@
+name: Production smoke check
+on:
+  push:
+    branches: ["arena/90483448-mandipilot-v2"]
+    paths: [".github/workflows/production-smoke.yml"]
+permissions: {}
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exercise refresh and Ask
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, sys
+          base = 'https://mandipilot-v2.vercel.app'
+          def post(path, data):
+              req = urllib.request.Request(base + path, data=json.dumps(data).encode(), headers={'Content-Type':'application/json'}, method='POST')
+              try:
+                  with urllib.request.urlopen(req, timeout=110) as response: return response.status, response.read().decode()
+              except urllib.error.HTTPError as error: return error.code, error.read().decode()
+          status, text = post('/api/market-data/check-refresh', {})
+          print('REFRESH_HTTP', status, 'RESPONSE', text, flush=True)
+          status, text = post('/api/agent', {'prompt':'I have 30 tonnes of apples in Nashik. Where should I sell these?'})
+          print('AGENT_HTTP', status, flush=True)
+          events = [json.loads(line[6:]) for line in text.splitlines() if line.startswith('data: ')]
+          for event in events:
+              if event.get('type') in ('tool_result','error'):
+                  print('EVENT', json.dumps(event, ensure_ascii=False), flush=True)
+              if event.get('type') == 'completion':
+                  artifact = event.get('decisionArtifact') or {}
+                  print('COMPLETION', json.dumps({'text':event.get('text'), 'decisionId':event.get('decisionArtifactId'), 'snapshot':artifact.get('provenance', {}).get('snapshot')}), flush=True)
+          if not any(e.get('type') == 'completion' and e.get('decisionArtifactId') for e in events):
+              print('No verified decision artifact was returned', flush=True)
+              sys.exit(1)
+          PY
