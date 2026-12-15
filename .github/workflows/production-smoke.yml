@@ -34,5 +34,5 @@ jobs:
             if (done.decisionArtifact.provenance.snapshot.sha256 !== sources.snapshot.sha256) throw Error('Ask snapshot mismatch');
             if (done.decisionArtifact.rankedCandidates.some(c => c.route.destination.state !== 'Maharashtra')) throw Error('Ask returned out-of-state candidate');
             console.log('Ask produced verified decision with', done.decisionArtifact.rankedCandidates.length, 'Maharashtra candidates');
-          })().catch(error => { console.error(error.message); process.exit(1); });
+          })().catch(error => { console.error('::error::' + error.message); process.exit(1); });
           NODE
