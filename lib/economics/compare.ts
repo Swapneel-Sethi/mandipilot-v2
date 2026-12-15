@@ -413,7 +413,9 @@ function snapshotProvenance() {
   return {
     schemaVersion: economicsContext().snapshot.schemaVersion,
     capturedAt: economicsContext().snapshot.metadata.capturedAt,
-    sourceUpdatedAt: economicsContext().snapshot.metadata.sourceUpdatedAt,
+    ...(economicsContext().snapshot.metadata.sourceUpdatedAt === undefined
+      ? {}
+      : { sourceUpdatedAt: economicsContext().snapshot.metadata.sourceUpdatedAt }),
     sha256: economicsContext().snapshot.metadata.sha256,
     rowCount: economicsContext().snapshot.metadata.rowCount,
     marketCount: economicsContext().snapshot.metadata.marketCount,

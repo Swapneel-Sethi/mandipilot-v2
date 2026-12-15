@@ -89,3 +89,23 @@ test("overview resolves canonical defaults and coordinates on refreshed identiti
     assert.equal(loadOverviewKpis().status, "available");
   });
 });
+
+test("artifact survives JSON transport when official source update time is unknown", async () => {
+  const snapshot = MarketSnapshotSchema.parse(structuredClone(snapshotJson));
+  delete snapshot.metadata.sourceUpdatedAt;
+  delete snapshot.sources[0].publishedOrUpdatedAt;
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
+  const repository = createMarketRepository(snapshot);
+  await withEconomicsContext(repository, async () => {
+    const result = await executeAgentTool("compare_routes", {
+      originLocation: "Nashik", commodityId: "cmd-onion-red-4d86651905", quantityKg: 10_000,
+      destinationMarketIds: ["mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b", "mkt-maharashtra-nashik-apmc-sinner-baea073944"],
+      priceSelection: {field: "modal", grade: "Local"},
+    });
+    const artifact = result.authoritative?.decisionArtifact;
+    assert.ok(artifact, result.output);
+    assert.equal(verifyDecisionArtifact(artifact).passed, true);
+    const transported = JSON.parse(JSON.stringify(artifact));
+    assert.equal(verifyDecisionArtifact(transported).passed, true, JSON.stringify(verifyDecisionArtifact(transported).failedCheckIds));
+  });
+});
