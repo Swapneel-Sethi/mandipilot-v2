@@ -147,6 +147,25 @@ export async function getSnapshotRef(
   }
 }
 
+/** Find a historical snapshot by its full digest, without assuming the date
+ * of any individual observation equals the snapshot's overall date. */
+export async function findSnapshotBySha256(sha256: string): Promise<unknown | null> {
+  if (!/^[a-f0-9]{64}$/.test(sha256)) return null;
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix: SNAPSHOT_REFS_PREFIX, ...(cursor ? { cursor } : {}) });
+    for (const blob of page.blobs) {
+      const match = /^refs\/(\d{4}-\d{2}-\d{2}-[a-f0-9]{32})\.json$/.exec(blob.pathname);
+      if (!match || !match[1].endsWith(sha256.slice(0, 32))) continue;
+      const ref = await getSnapshotRef(match[1]);
+      if (ref?.sha256 === sha256) return getSnapshotBlob(ref.id);
+    }
+    cursor = page.hasMore ? page.cursor : undefined;
+    if (page.hasMore && !cursor) throw new Error("Snapshot listing returned no continuation cursor");
+  } while (cursor);
+  return null;
+}
+
 export async function getSnapshotBlob(snapshotId: string): Promise<unknown | null> {
   // Check cache first
   const now = Date.now();
