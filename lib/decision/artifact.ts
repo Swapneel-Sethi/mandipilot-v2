@@ -1,5 +1,6 @@
 import { economicsContext } from "../economics/context.ts";
 import { supportedLocationGeneration } from "../geo/market-locations.ts";
+import { LOCATION_GENERATED_AT } from "../geo/supplemental-market-locations.ts";
 import { createHash } from "node:crypto";
 import { z, ZodError } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
@@ -917,7 +918,7 @@ function verifyProvenance(artifact: DecisionArtifact): string | undefined {
       locations.schemaVersion,
       marketLocationsJson.schemaVersion,
     ],
-    ["generatedAt", supportedLocationGeneration(locations.generatedAt, marketLocationsJson.generatedAt), true],
+    ["generatedAt", supportedLocationGeneration(locations.generatedAt, LOCATION_GENERATED_AT), true],
     [
       "sourceId",
       locations.sourceId,

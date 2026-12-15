@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-15T22:29:39.112Z",
+  "scope": "Reviewed market identities absent from the bundled snapshot; town-centroid proxies, not verified market premises.",
+  "entries": [
+    {
+      "registeredAt": "2026-12-15T22:29:39.112Z",
+      "location": {
+        "marketId": "mkt-maharashtra-nashik-apmc-malegaon-7cbef104f4",
+        "canonicalMarketName": "APMC Malegaon",
+        "district": "Nashik",
+        "state": "Maharashtra",
+        "latitude": 20.5576062,
+        "longitude": 74.5246514,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245689525",
+        "capturedAt": "2026-12-13T07:56:42.656Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245689525,
+        "displayName": "Malegaon, Malegaon Taluka, Nashik, Maharashtra, 423200, India",
+        "geocodingQuery": "Malegaon, Nashik, Maharashtra, India",
+        "matchReason": "Reviewed Malegaon locality proxy for APMC Malegaon; approximate town centroid, not an APMC premise location. Market locality association: https://mahamarkfed.org/godowns/"
+      }
+    },
+    {
+      "registeredAt": "2026-12-15T22:29:39.112Z",
+      "location": {
+        "marketId": "mkt-maharashtra-satara-apmc-karad-1ca44c8cdb",
+        "canonicalMarketName": "APMC Karad",
+        "district": "Satara",
+        "state": "Maharashtra",
+        "latitude": 17.2852127,
+        "longitude": 74.1822147,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/343369473",
+        "capturedAt": "2026-12-13T07:57:29.722Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 343369473,
+        "displayName": "Karad, Satara, Maharashtra, 415100, India",
+        "geocodingQuery": "Karad, Satara, Maharashtra, India",
+        "matchReason": "Reviewed Karad locality proxy for APMC Karad; approximate town centroid, not an APMC premise location. Market locality association: https://mswarehousing.com/MSwhs/all-districts-list/"
+      }
+    },
+    {
+      "registeredAt": "2026-12-15T22:29:39.112Z",
+      "location": {
+        "marketId": "mkt-maharashtra-ahilyanagar-apmc-ahilyanagar-1a9e4b486f",
+        "canonicalMarketName": "APMC Ahilyanagar",
+        "district": "Ahilyanagar",
+        "state": "Maharashtra",
+        "latitude": 19.092952,
+        "longitude": 74.7493451,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245669664",
+        "capturedAt": "2026-12-13T07:57:24.922Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245669664,
+        "displayName": "Ahilyanagar, Nagar Subdistrict, Ahilyanagar District, Maharashtra, 414001, India",
+        "geocodingQuery": "Ahilyanagar, Maharashtra, India",
+        "matchReason": "Reviewed Ahilyanagar locality proxy for APMC Ahilyanagar; approximate town centroid, not an APMC premise location. Market locality association: https://www.myahmednagar.com/apmc-ahmednagar/"
+      }
+    },
+    {
+      "registeredAt": "2026-12-15T22:29:39.112Z",
+      "location": {
+        "marketId": "mkt-maharashtra-yavatmal-apmc-digras-61d1512e14",
+        "canonicalMarketName": "APMC Digras",
+        "district": "Yavatmal",
+        "state": "Maharashtra",
+        "latitude": 20.1041813,
+        "longitude": 77.7167937,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245687193",
+        "capturedAt": "2026-12-15T22:29:39.112Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245687193,
+        "displayName": "Digras, Yavatmal District, Maharashtra, 445203, India",
+        "geocodingQuery": "Digras, Yavatmal, Maharashtra, India",
+        "matchReason": "Reviewed Digras locality proxy, not an APMC premise location. Market locality association: https://www.tradeindia.com/products/chickpeas-desi-chana-488370.html"
+      }
+    }
+  ]
+}

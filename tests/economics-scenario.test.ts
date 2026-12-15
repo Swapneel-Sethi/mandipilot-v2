@@ -2,6 +2,7 @@ import { economicsContext } from "../lib/economics/context.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ZodError } from "zod";
+import { LOCATION_GENERATED_AT } from "../lib/geo/supplemental-market-locations.ts";
 import marketLocationsJson from "../data/market-locations.json" with {
   type: "json",
 };
@@ -667,7 +668,7 @@ test("reconciles provenance and every assumption reference", async () => {
   );
   assert.equal(
     result.provenance.marketLocations.generatedAt,
-    marketLocationsJson.generatedAt,
+    LOCATION_GENERATED_AT,
   );
   assert.equal(
     result.provenance.marketLocations.sourceId,

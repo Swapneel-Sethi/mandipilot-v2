@@ -109,3 +109,57 @@ test("artifact survives JSON transport when official source update time is unkno
     assert.equal(verifyDecisionArtifact(transported).passed, true, JSON.stringify(verifyDecisionArtifact(transported).failedCheckIds));
   });
 });
+
+test("supplemental live identities use reviewed town proxies without rewriting historical provenance", async () => {
+  const { compareRouteDestinations, verifyDecisionEvidence } = await import("../lib/economics/compare.ts");
+  const { createDecisionArtifact, verifyDecisionArtifact } = await import("../lib/decision/artifact.ts");
+  const { calculateScenario } = await import("../lib/economics/scenario.ts");
+  const snapshot = MarketSnapshotSchema.parse(structuredClone(snapshotJson));
+  const existing = snapshot.markets.find(m => m.id === "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b")!;
+  const id = "mkt-maharashtra-nashik-apmc-malegaon-7cbef104f4";
+  snapshot.markets.push({ ...existing, id, name: "APMC Malegaon" });
+  const row = snapshot.priceObservations.find(o => o.marketId === existing.id && o.commodityId === "cmd-onion-red-4d86651905")!;
+  snapshot.priceObservations.push({ ...row, id: "obs-test-malegaon", marketId: id });
+  snapshot.metadata.rowCount = snapshot.priceObservations.length;
+  snapshot.metadata.marketCount = snapshot.markets.length;
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
+  const repo = createMarketRepository(snapshot);
+  await withEconomicsContext(repo, async () => {
+    const comparison = await compareRouteDestinations({ originMarketId: "mkt-maharashtra-nashik-apmc-nasik-210c732adc", commodityId: row.commodityId, quantityKg: 10_000, destinationMarketIds: [id, "mkt-maharashtra-nashik-apmc-sinner-baea073944"], priceSelection: { field: "modal", grade: "Local" } });
+    const route = comparison.candidates.find(candidate => candidate.route.destination.id === id)!.route;
+    assert.equal(route.destination.coordinateSourceUrl, "https://www.openstreetmap.org/node/245689525");
+    assert.equal(route.destination.coordinatePrecision, "town_centroid");
+    assert.equal(verifyDecisionEvidence(comparison).passed, true);
+    const artifact = JSON.parse(JSON.stringify(createDecisionArtifact({ comparison })));
+    assert.equal(verifyDecisionArtifact(artifact).passed, true);
+    const forgery = structuredClone(comparison);
+    forgery.provenance.marketLocations.generatedAt = "2026-12-15T22:13:36.742Z";
+    assert.ok(verifyDecisionEvidence(forgery).failedCheckIds.includes("snapshot_provenance"));
+    const scenario = await calculateScenario({ baseline: { originMarketId: comparison.request.originMarketId!, destinationMarketId: id, commodityId: row.commodityId, quantityKg: 10_000, priceSelection: { field: "modal", grade: "Local" } }, overrides: { storageDays: 30 } });
+    assert.equal(scenario.baseline.destination.coordinateSourceUrl, route.destination.coordinateSourceUrl);
+  });
+});
+
+test("all supplemental identities require exact unique state, district and market name", async () => {
+  const { supplementalLocations, SupplementalLocationsSchema } = await import("../lib/geo/supplemental-market-locations.ts");
+  const snapshot = MarketSnapshotSchema.parse(structuredClone(snapshotJson));
+  const template = snapshot.markets[0];
+  for (const { location } of supplementalLocations.entries) {
+    snapshot.markets.push({ ...template, id: location.marketId, state: location.state, district: location.district, name: location.canonicalMarketName });
+    snapshot.markets.push({ ...template, id: `${location.marketId}-wrong-district`, state: location.state, district: "Wrong District", name: location.canonicalMarketName });
+  }
+  snapshot.metadata.marketCount = snapshot.markets.length;
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
+  const context = contextFor(createMarketRepository(snapshot));
+  for (const { location, registeredAt } of supplementalLocations.entries) {
+    assert.equal(context.locationByMarketId.get(location.marketId)?.sourceUrl, location.sourceUrl);
+    assert.equal(context.locationAvailableAtByMarketId.get(location.marketId), registeredAt);
+    assert.equal(context.locationByMarketId.has(`${location.marketId}-wrong-district`), false);
+  }
+  const malformed = structuredClone(supplementalLocations);
+  malformed.entries.push(structuredClone(malformed.entries[0]));
+  assert.equal(SupplementalLocationsSchema.safeParse(malformed).success, false);
+  malformed.entries.pop();
+  malformed.entries[0].registeredAt = "2000-01-01T00:00:00.000Z";
+  assert.equal(SupplementalLocationsSchema.safeParse(malformed).success, false);
+});

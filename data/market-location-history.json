@@ -1,0 +1,756 @@
+{
+  "schemaVersion": "1.0.0",
+  "generations": [
+    {
+      "generatedAt": "2026-12-11T15:33:40.384Z",
+      "records": [
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2",
+          "sha256": "f182829ac5475404ffea1bbf748581d99ee60752fef8a70ff2c948a0e6438c8a"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-karjat-52e1a62ec0",
+          "sha256": "c5c13f90bc31289316bf342ecff2945803cefb7c22a6ee225756a9081479a704"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-kopargaon-efed29684b",
+          "sha256": "73a48a852251821f8d6c9b01f960e1f4e4ffe2d03998513530fad1222eff8727"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-rahata-374ffc2a92",
+          "sha256": "266016828edc092039949477194e57b944f48b1a968032208b3c3bee9bc1cb49"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-sangamner-ba03fc48d9",
+          "sha256": "fd574b9cde04ae77cda5f8d3c850663dde70c85a5178b39ca00c2412dbe2a592"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-shevgaon-1dea8fe337",
+          "sha256": "18240872d0c91ccccb70cd7e621ee72507f7cbfe49f0b3785da1c2aa929ffc67"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-shrirampur-489f52eda6",
+          "sha256": "5a7ad429fe11fc20ef134e13fc831c545efa67e03d8977ec095ea9aeb11b7302"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-karjat-rashin-bf6c69b939",
+          "sha256": "9d63fc93b8bc20094403768b2ab9889a8d21ca1c926a6cc2c33db048c8e46efd"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-omchatinya-multi-state-agro-purpose-co-op-society-dist-a-5b0cb29bf3",
+          "sha256": "acd698ce82d1a81d6ea3ce2922823d267100a65284cda385446f34c98d66c156"
+        },
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-shevgaon-bodhegaon-cf0e753e93",
+          "sha256": "363c945ae949d6f454d1950d7ecfa52bd658c2fdffc55f8828a54b83baf35804"
+        },
+        {
+          "marketId": "mkt-maharashtra-akola-akola-borgaon-manju-a6133283aa",
+          "sha256": "852ff4f7349bf690ff43f7e8c05b35266ecae7b36f0c5ab63cf2a9bf527d4e6f"
+        },
+        {
+          "marketId": "mkt-maharashtra-akola-apmc-akola-4e0cd0ddbc",
+          "sha256": "835e8cbc47748ebf6ea9752479be8dfefd00c8cf64459f6357ce0a0f5d728783"
+        },
+        {
+          "marketId": "mkt-maharashtra-akola-apmc-murtizapur-706980328c",
+          "sha256": "ba3f0a33b7d8f58f2a3c31e10ce9913960fa00c88a4804c6d104e0cd2e804597"
+        },
+        {
+          "marketId": "mkt-maharashtra-akola-late-vasantraoji-dandale-khajgi-krushi-bazar-tal-balapur-dist--b973872942",
+          "sha256": "9ec8321b01dd5e4e8508270f21c9e04d79a4bdb328bab7486b4d595b3a8dfbd9"
+        },
+        {
+          "marketId": "mkt-maharashtra-amarawati-amrawati-frui-veg-market-7a6840251b",
+          "sha256": "e46e1fa7b7e42ee6c9b72ba987b40ffb03cc0cf20187dd362fef8980e8170679"
+        },
+        {
+          "marketId": "mkt-maharashtra-amarawati-apmc-daryapur-e982b16952",
+          "sha256": "fe69369fabbd454abdc7d3b47e64e085dd35b5eb3801221ef1b6b60a935c6f52"
+        },
+        {
+          "marketId": "mkt-maharashtra-amarawati-apmc-dhamngaon-railway-92d2cf692d",
+          "sha256": "115b3c32d0d8371877d8228d01acf127ed165c456f147bf2b2429f4022411fb1"
+        },
+        {
+          "marketId": "mkt-maharashtra-amarawati-apmc-dharni-2c5617d84a",
+          "sha256": "05746ccc2dc03d7448b8d7d0dbd6e489f2e0f9109d4afb05ea7592fd7a0797e3"
+        },
+        {
+          "marketId": "mkt-maharashtra-amarawati-varud-rajura-bazar-5b1939b604",
+          "sha256": "cbf4799701505f9ae280d79b8ed7749d6b2cfcd14278aae93fed645c170bfaf7"
+        },
+        {
+          "marketId": "mkt-maharashtra-beed-apmc-kille-dharur-074e216949",
+          "sha256": "add204df9c2d8027bb5f8a360b97091018dcb14821bcc0071373e5e835f5e338"
+        },
+        {
+          "marketId": "mkt-maharashtra-beed-apmc-majalgaon-cacbbe3c69",
+          "sha256": "e4575d8b7173ed474ed1ea9f3452b9b990bb3792b46b0e8830a07a7e813f6ee4"
+        },
+        {
+          "marketId": "mkt-maharashtra-bhandara-apmc-bhandara-dca2640d2b",
+          "sha256": "4cf3c11152603a3b07ff174def93873251cd8cb936fa404ed37058628438df05"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-buldhana-2b65b33d71",
+          "sha256": "e1029129fbd8a177964c0d1931e2156638d97ef1fb9bd18ad7596f070766207c"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-chikali-d91761554c",
+          "sha256": "7ae775dcd1c9b74ad706bb84e19be073b7bed7aebf89518d3d62718198fab738"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-deoulgaon-raja-ae2163fce9",
+          "sha256": "96633af0c515aeb990124971ca829508778062545fb169b8de685240123cc2cc"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-khamgaon-a9f205c1c3",
+          "sha256": "36d0837689c8618dc0e3d0d279ff3d537f5533570fe91a3dc612da8c8a223f07"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-lonar-da2b36bcab",
+          "sha256": "b7992fe146be70fa27d1f8e6e82fb33d8b05097500e11edc0c99c0b1c8630449"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-malkapur-21eeabf6e9",
+          "sha256": "4ea25dd083386da71f609b1f550ea21d9a87afdd727e93e1d36c890101b6891a"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-mehekar-aad35f0b53",
+          "sha256": "e79640027e2342d2f83d9f0824d6d63a5c61f721884c042b5289b7b2f0eca762"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-nandura-285b37ecfc",
+          "sha256": "c01ae715e25009b9061855d5dd71951a98197ce96c9912dc8b878f3398797b27"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-apmc-shegaon-6e57732a6e",
+          "sha256": "f5d4de223538e6a3a5fbfb9e4a1fc837738ae25ba49aca915de397a9e32ca6ff"
+        },
+        {
+          "marketId": "mkt-maharashtra-buldhana-maharaja-agresen-pvt-krushi-utappan-bazar-samati-dist-buldh-614f0c8732",
+          "sha256": "e2e645ef87ff252bde1144ea4029da40dc12d27836eaf82f1d61e64c0f1f3747"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-brahmpuri-68f6446f0c",
+          "sha256": "80ce4f647f98fc7ed60efd50f78527377c7b051fe5dcedbd323b2c044bfe6531"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-chandrapur-9f5f7df971",
+          "sha256": "1370e933ee3989c62ec7aa49747b30b2384542971a091149d551139603c976e6"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-chimur-125f8e22b9",
+          "sha256": "806d6249cf16bbdf7a27da9a101d22eeec61037ede86334fe068cfa997cebfbc"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-gondpimpri-4c78f702fb",
+          "sha256": "33f7c4f77ea05809db7c4f52d3b7fa0afdc924b1f80ee10035975bc309f66dd6"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-mul-f94c776355",
+          "sha256": "0e738295849d1d316b8a091c04e758516736b319a4e4963054e3884cfd3a4d65"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-nagbhid-e09fcf59e3",
+          "sha256": "2f74eb0cfbd4a8462e756c36f3e00db9643326cefcf8f848d63c642917b7f99b"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-pombhurna-e009db61b6",
+          "sha256": "794cbaf68d085dd6383cb8f87b429d50c01ac9de371260f249990d31608c877a"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-rajura-920dcf5834",
+          "sha256": "6e5da3b9cd659b09a9bcaa85daad7e84bb2cf52a73f5a306bb28950d9708bc3d"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-apmc-savali-46783c3c48",
+          "sha256": "ac58c15f008c172872ad42d98e0c9f46a31673effb44ac9b185d10023f78a08e"
+        },
+        {
+          "marketId": "mkt-maharashtra-chandrapur-chandrapur-ganjwad-6b55bceb47",
+          "sha256": "14762c5a457cacfdc795304d5b5fe90b15b1419a14be36feb76fdf9f0dd76cc7"
+        },
+        {
+          "marketId": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-chattrapati-sambhajinagar-117fefd487",
+          "sha256": "0720bd5eab3202d9392dea39ad4a12f020cf3cdefdf8649d009b075fa7802245"
+        },
+        {
+          "marketId": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-vaijpur-0142e923c3",
+          "sha256": "af664a10428f86b6d239f18138bc03f52810191ff5b7c0fd67fcd1ede437dbb0"
+        },
+        {
+          "marketId": "mkt-maharashtra-dharashiv-apmc-paranda-67aac704a4",
+          "sha256": "152513c0498b3b0730e3f6ecf85c17e420be369cc3b741e6dd140e79b85c2271"
+        },
+        {
+          "marketId": "mkt-maharashtra-dharashiv-apmc-tuljapur-3e82594763",
+          "sha256": "d7575a8ec835a95bf813c679b0cdd8f408a638c62bb9e2ad98890adaa7e78e72"
+        },
+        {
+          "marketId": "mkt-maharashtra-dharashiv-apmc-umarga-bc4704fa6c",
+          "sha256": "4e6f53a9cdce742e82b41fbad7fb5208079426e41d42a52331c87f75e7003ecd"
+        },
+        {
+          "marketId": "mkt-maharashtra-gadchiroli-apmc-chamorshi-6e7de15d62",
+          "sha256": "51ce6321cc2cc767aaf7c895f606805d516eddd13d0b0534d448ec906df788a6"
+        },
+        {
+          "marketId": "mkt-maharashtra-gadchiroli-apmc-gadchiroli-5f3d653b7a",
+          "sha256": "4290c413d066e40212a60b78fb2c4f6399383842dc2317fca9f7ce5ac6984e17"
+        },
+        {
+          "marketId": "mkt-maharashtra-gondiya-apmc-amgaon-931c9b9238",
+          "sha256": "a6ccc2e25ba3758ec20fc55dd3e2f5c91712a2e33a069781e48846b58dc2b33e"
+        },
+        {
+          "marketId": "mkt-maharashtra-gondiya-apmc-gondiya-d6fd10df1f",
+          "sha256": "48c6db075f6005da744927b6ac182261c3993551451661d9ad5f202bfc98a5f4"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalgaon-apmc-bhusaval-dcdfd822dd",
+          "sha256": "d36026696d83a626c4037b1f3492256be355b199877f446b59447ba3e6fafefa"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalgaon-apmc-chopda-2eae72a3c4",
+          "sha256": "6d844918948edbc67e4119b8f6036796117c4ee6fa5131a5993220833d051e73"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalgaon-apmc-jalgaon-9cce863fd9",
+          "sha256": "1007ebb196a94d62f126ad319c7d80918be94a25304d94d5d99446bde24df0c5"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalgaon-apmc-pachora-bce37f7c8b",
+          "sha256": "50282f50089b117939e7745be82f006b65cc6b854f75f413a472e41063909328"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalgaon-apmc-parola-a728eb0c2d",
+          "sha256": "b30839f790923186c2a51e28cbd7a1e789d07b1578c163fc7d415d5ff25111e4"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalna-apmc-ambad-vadigodri-a1922fa6e0",
+          "sha256": "c14c6857efa3bea5174e9beded8a36373d5e299787972e11af3332e30e13d1cf"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalna-apmc-jalana-189a2eab9d",
+          "sha256": "0f82b77cde7504075b64e0b9d5a9b39613cdba88ff6e7402c440872d0131a5bf"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalna-apmc-mantha-b9c70ee40d",
+          "sha256": "ae1adf954b2aea7e26a59069f66171692d4ba43070d6184bb1795178dd85647c"
+        },
+        {
+          "marketId": "mkt-maharashtra-kolhapur-apmc-kolhapur-fa913a16f8",
+          "sha256": "66ec432e1b353c15ba7e842a54d9eeba6709fa2b686dc5e310a3db50217e93d0"
+        },
+        {
+          "marketId": "mkt-maharashtra-kolhapur-kolhapur-laxmipuri-28ac41e8d3",
+          "sha256": "cb5928c35362ca48617cdf5186a6a8c4ab690978d3138a15d425a47cf4457e35"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-apmc-aurad-shahajani-be6c817479",
+          "sha256": "90ee6f31e1d2e53daacc5b8a047936b8887704f571c0ecd2c2e1bcb5b52e84bb"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-apmc-ausa-4fe41c2f61",
+          "sha256": "f8c7ccde26d095e403a9b695be6424b2155461ae01d487eb1729f58b070074a5"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-apmc-chakur-8a73baed96",
+          "sha256": "6fb65dbd5e126a2654fb328d0d32163940e969c95d3837b7adef65b4f258d0ba"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-apmc-devani-dd51b7950c",
+          "sha256": "3fff96d3b9490497105ed9a8cb9844a6406f791367a18fd178392d67876f9042"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-apmc-latur-9c9b07ced0",
+          "sha256": "5546f3afab9ab5d7905648cf14c51837eac1fc3dd214d4ef12bb6ea3e37b075d"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-apmc-udgir-94c537c06d",
+          "sha256": "81aa0afa89d63a8c52dbbb7f2d0ce25205a50875aa060c532bd82df7fa38d9c4"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-latur-murud-7cd657d530",
+          "sha256": "33a850aba5a17a60b9dbf7b0baaa1cf4dd373b0816005aa288cbf9df19189202"
+        },
+        {
+          "marketId": "mkt-maharashtra-mumbai-apmc-mumbai-a0a62b3187",
+          "sha256": "e9cef5020e44ead357b58c63a447c767ee384419a859951306651e63cda88b28"
+        },
+        {
+          "marketId": "mkt-maharashtra-mumbai-mumbai-fruit-market-e4ec22df24",
+          "sha256": "0b4bb498a86a9e78840b06b776cdcba0a2ace72d178f94575a47e38f4408dcfe"
+        },
+        {
+          "marketId": "mkt-maharashtra-mumbai-mumbai-onion-potato-market-b93b408de0",
+          "sha256": "4f4873b77fffadc5a190e35aa9d03dded246b0ddadca612c5faaa27a814de1b1"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-hingna-9cb35b079d",
+          "sha256": "29dd71b7cb5a88d527e95829cbff02c87f6869772ff3e7b0d306fd5c6668711d"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-kalmeshwar-e4a451ffaa",
+          "sha256": "4603089c59834ab5d665f818fc2ee73ed75f1291407a5a35832cbe79a44b4658"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-kamthi-d1cd5f2bf1",
+          "sha256": "fa9682b33060829cff3030fad04b0802430b55a37d011fb06e5385a8e01ae5cb"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-katol-c5af71df3b",
+          "sha256": "61fd5cbc8ae7b4f2b1626e33e70f54eedef6232fc86140e04c49d9141e79d09a"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-mandhal-8e0618c677",
+          "sha256": "a1cd80508f4263215fafb28436284aeb74cf80094839694d703d5e93bd8fca58"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-nagpur-80dacd78b6",
+          "sha256": "f4311903504efe71f4e38c1d708b479937be0f4f151daa2bceec2e9cbf43ef64"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-savner-a5233e6f6f",
+          "sha256": "2f5769e02a8db6dc905846bbb92f131ca1b5bc8c2b1f8f6f2da253068d372815"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-umared-e2332f2f03",
+          "sha256": "14ceff6719bb6ea0a1b64c010b6e384e7b619231b13d41b357051fd32be2887a"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-apmc-bhokar-ab338c854d",
+          "sha256": "45945c57248b4fc2835728a793f0b2a2442103270fae5e322065a439d2d93325"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-apmc-dharmabad-530def5c78",
+          "sha256": "203cfd335a83efddf7eebd6016bf64f6e8b677ca21ee732e0bb1a8d54b0410d9"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-apmc-hadgaon-d2b197263c",
+          "sha256": "71e4299fec8c2854f497364ebd10fe6334150613f4f93b80b48e06def8202490"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-apmc-himayatnagar-7340a98651",
+          "sha256": "2bf064de19d9cc8b3178b1252367ccfa81eed1b5a46025688c3f1aac64a9380e"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-apmc-kinwat-e14b0368e6",
+          "sha256": "f318770932ae891df7dbb48cadbe075a98c27ff1829a2ff09a8e967195571a4a"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-apmc-loha-1849fe1a0a",
+          "sha256": "5e4dd0a8142c9051d81be97481a6a1d32e64aaa600a1c2a5cab91115d5c4f77f"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-apmc-naigaon-849ebeddee",
+          "sha256": "06d851601450d1ffaca7f458b8c9b338d76c5a1f61b1db7c3b15b02a165537ad"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-hadgaon-tamsa-7d88b5a016",
+          "sha256": "36c972c1b26e3c40e6d2905017a05ce07c98402f1080c842451ec2a5927a3b5d"
+        },
+        {
+          "marketId": "mkt-maharashtra-nanded-naigaon-kuntur-58ab35c274",
+          "sha256": "6bb4f9db650a4f5eab83ae74b5437badcf7db632ec6879cbde12149e54eab1e7"
+        },
+        {
+          "marketId": "mkt-maharashtra-nandurbar-apmc-dhadgaon-160e0f9a1d",
+          "sha256": "fc4da58a44237bdbd78f57935dddae2ae674a6640c9d493e065a43375641fd08"
+        },
+        {
+          "marketId": "mkt-maharashtra-nandurbar-apmc-nandurbar-bdffacf448",
+          "sha256": "f6a115915ed80c60ad15394f1418b6e854911a4456a0133ef8a47aee954eaf35"
+        },
+        {
+          "marketId": "mkt-maharashtra-nandurbar-apmc-taloda-9021bd6151",
+          "sha256": "1ccc19bd017e14342dead1447c13a629b1374c69d147812d7ec4495f6ce4a3d0"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-chandwad-a3947252bc",
+          "sha256": "56bee143dcd8fea2b4a6886cc1bb8e717d3b6c5308cf7a1c356a567487fe38fb"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-ghoti-d60a485735",
+          "sha256": "a1dbe57192004a3c965feed3b10a767be12bb384a7c75bb342342037d87a2eca"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+          "sha256": "cc3a3c491123bdb7ffd035ab2b6aeb262335c095bb0b59e0dbc5cc031a0a03b6"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-manmad-98cb8669b5",
+          "sha256": "297c699145805e5da4088ba89a587850dc1b70f63a48db10ce2a57eaba807623"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-nampur-b6e715cfba",
+          "sha256": "a87080be455939f74a7e871dc503a51449358e7859a31bcf80e6d82a0e8bea73"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-nandgaon-fa1072c3a8",
+          "sha256": "16d09ffc8666d8d08c42fe75b59091ba654058622f893f64ab94ddba3c882228"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-nasik-210c732adc",
+          "sha256": "9fef7c82bb6c6bcba07f2fb6bb61aae0c9a855a420544aef29d3da2e4b8c0c91"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-pimpalgaon-baswant-9bb032bde4",
+          "sha256": "d4a62de5b2724dc35b9ff93b6e3b01790a3306f9fce880c3c23102697bf1d296"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-satana-fd44b36367",
+          "sha256": "436b550e1d9dc97c1d5f2b283e2f27fe28dfc0712399ec11be6ce4cdf60cde3e"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-sinner-baea073944",
+          "sha256": "4e0cba49044c995e7ef1472ac4dc27fe8e45aafc05c953e3888093e79d64b33a"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-yeola-2aa55a40f2",
+          "sha256": "38205ed7d10cfcdf2209d602b63e256b85a9a237d0b1b7eb0e8897efcfb87da4"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-lasalgaon-niphad-4191a95e3d",
+          "sha256": "9d1db78d3563f4c1286488af3126b0962a44d7a4acabbe6e1abe01b18704e020"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-lasalgaon-vinchur-96d8a1f996",
+          "sha256": "261dab9bef8307dc5dc1be919ff764430206a3aa14da53f869b2fa508a992b8c"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-perfect-krishi-market-yard-pvt-ltd-dist-nashik-0f9119183f",
+          "sha256": "defa52f56a19398f115a9bffc81abdc895470e1abd960ed863a6ba9113dd16d8"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-pimpalgaon-baswant-saykheda-cc01a0c8a0",
+          "sha256": "13f75f2aa66744b899c303c9cfbe68c8b5a27b843efb8d0fc5cd6d62e942f090"
+        },
+        {
+          "marketId": "mkt-maharashtra-palghar-apmc-palghar-b38497cae8",
+          "sha256": "39c9197243f4ce4ed53f2f253d6b75f2c8ed84e50998b105ea33ddae1496f571"
+        },
+        {
+          "marketId": "mkt-maharashtra-palghar-apmc-vasai-7077d05164",
+          "sha256": "5a068acfe8320198da6c14a79dd559717118fe488d227bb90ac51f45c22cac9e"
+        },
+        {
+          "marketId": "mkt-maharashtra-parbhani-apmc-manwat-7743d89fbd",
+          "sha256": "c436fb73cd40eba7d3f9494f7f1ebfcde2a2dbf6843aeb72bb8e04c6f3cfda5b"
+        },
+        {
+          "marketId": "mkt-maharashtra-parbhani-apmc-parbhani-0f53edaa9b",
+          "sha256": "eccd903d429302972de63475d30c609a8ada7242f0d3dbcdee8f3ae6ef6bfaf3"
+        },
+        {
+          "marketId": "mkt-maharashtra-parbhani-apmc-tadkalas-3cfbb8b7ee",
+          "sha256": "fe4c26c72fd7fede24cf4297055ffb4736a591411cde06179d267392372d5151"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-apmc-baramati-a99c47a27b",
+          "sha256": "6981f75d5a5055908cbb2622a97d575595ddd914e963e1c2aad8dd7589788447"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-apmc-indapur-a0451458bc",
+          "sha256": "622bbd606daeb5e7e248f82f277b38ed46366971df11ea3be6528fcf1b8ef893"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-apmc-khed-c0ae8081df",
+          "sha256": "f64231a454d89fcf2d19abaa411a79dad2a2cab70dddb004d2ec9a6d1e8b312a"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-apmc-manchar-0bceaf81cb",
+          "sha256": "80f5d778d5b7f6af37e69f29c93ca3deccb2db1a4602feef97abe439ead2864d"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-apmc-pune-7a29569517",
+          "sha256": "ee6a9281aed778b9665191f40dca2d07af09175c583060b6445533e49303f369"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-junnar-narayangaon-701bc08168",
+          "sha256": "6849325fe52998f6968e04a25c2eb4d382cb6ee819be336f0f335903591a085d"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-junnar-otur-464b5d1c09",
+          "sha256": "f522c8bc6ddfbf826d3a79d398f1cf67cfa03e20bf07bfa799b53f2469701cf8"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-khed-chakan-46104a7ef4",
+          "sha256": "8f0d0b272808effb519c6b6443d17dabc081a549e0ce5c3dee7407ed0a0e1512"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-pune-khadiki-fec401cd8c",
+          "sha256": "d27ff6dd50bf5f321848efa4d36355eec7b4b124e6512ee70eef117a47d158c9"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-pune-manjri-fcf97ce58a",
+          "sha256": "b5e883374d6afc6f44c625a8021d3adacf228bf7082d9e7e11b607258ba54b2a"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-pune-moshi-eb1091f347",
+          "sha256": "19f5c979003c9cf5bb58e941cdc0e189566a1f9aef83164595eff91f8b9a8f62"
+        },
+        {
+          "marketId": "mkt-maharashtra-pune-pune-pimpri-83e7426b08",
+          "sha256": "74ce207d8af29b9b0308f46233343404f0147d4ffc16e5fb6cd1b08ffd1c5cad"
+        },
+        {
+          "marketId": "mkt-maharashtra-raigad-apmc-alibagh-494e8a5d97",
+          "sha256": "52d9db28714ac5c0eddd9b8a857c1eadb6b657c0c2ae7e95fd284729590456d3"
+        },
+        {
+          "marketId": "mkt-maharashtra-raigad-apmc-karjat-raigad-614caf0ef1",
+          "sha256": "f89c13720b0b30bd93bf4347531609d7727e8e3cc078ba3beb4e32776dd1beb1"
+        },
+        {
+          "marketId": "mkt-maharashtra-raigad-apmc-murud-2219bfa378",
+          "sha256": "def67a4878c5755e229fe440d0f9597800085b703f8952e4be62ec974182e717"
+        },
+        {
+          "marketId": "mkt-maharashtra-raigad-apmc-panvel-91ffde1644",
+          "sha256": "16d20beb8fa5eef6c7cf978f6df1c1c8feddc73350c74c981731e3f8ef995a56"
+        },
+        {
+          "marketId": "mkt-maharashtra-ratnagiri-apmc-ratnagiri-nachane-f9367a4f8a",
+          "sha256": "91ed305bbad43a9a7345e4abc4880ea18070495d2eac69c518682ed912cce6cd"
+        },
+        {
+          "marketId": "mkt-maharashtra-sangli-apmc-palus-4b33cf2428",
+          "sha256": "ba4c1b36cf1e6ba53e78374c84b46a6ee1fe4226d9d3c5cc90158319befc6c69"
+        },
+        {
+          "marketId": "mkt-maharashtra-sangli-apmc-sangli-fbc7a18a94",
+          "sha256": "fa14e2ab4677929ed8fe20cf99755f8e02e1824d6f03841ffdaf16d16a3f7f16"
+        },
+        {
+          "marketId": "mkt-maharashtra-sangli-apmc-tasgaon-c2543617ea",
+          "sha256": "72c71a5cdb4890f3369b3534d1e0cb4b9ec5f6d046ad073ec3f876b7a387c71f"
+        },
+        {
+          "marketId": "mkt-maharashtra-sangli-apmc-vita-b5b8c00172",
+          "sha256": "56ccd32869d4c8b91751ade6701f03e7743034ee86ed9c8e27cebf0ae1aeb117"
+        },
+        {
+          "marketId": "mkt-maharashtra-sangli-sangli-phale-bhajipala-market-f147ec0a2a",
+          "sha256": "a6f0f75bfbbdcd575c0f75e39d729df684879035ceb1cf892bfcc8711c9fd065"
+        },
+        {
+          "marketId": "mkt-maharashtra-satara-apmc-patan-f909791f62",
+          "sha256": "112d9c4edf1285593669238bd7d118b0becac1d511081382e41f7e850d5a7977"
+        },
+        {
+          "marketId": "mkt-maharashtra-satara-apmc-vai-c2d26506eb",
+          "sha256": "2719582e6ed77a9184ec41d4a798e9011a866bda1a0c14342559da10ea1a163d"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-akluj-5ce0b5c769",
+          "sha256": "4cd6998c67d600d57a3635e719cc8bcb716b86ced53578941599f4ac889ccfcd"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-barshi-65543614e2",
+          "sha256": "c1ff77231da7f6801344bdbb5fde411a605d7518b8847aa7afaca1478597f9c4"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-dudhani-4229fa9265",
+          "sha256": "ab1388a94ddf7017fe86f78b94fd65e85738c437f738388128c7a9f8a4eb383b"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-karmala-e61acc0a4e",
+          "sha256": "56bc391165cb3702ecfb3d8220ffce5089c14a1986b14908887659a517e4d6de"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-kurdwadi-cedbd5e988",
+          "sha256": "fdaf99dd68fa0931b98b8bee2429ae46b2cc14c377428b1dbb7e4306f872b8e1"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-mohol-7644927fb5",
+          "sha256": "5b1834ab960679a35dc21cc61624d7b103dc46752af03d03e5818593320f00aa"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-sangola-f259935fc2",
+          "sha256": "96e034720593d1b4ce98516a6d45c8cc96a058f6bfe46f0a3ac5e7665d44934d"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-solapur-8d4dd1e726",
+          "sha256": "f58ab225e4b71900435a02d235c53c09ca08e1d0423332557a32c67b5f7b3b0e"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-barshi-vairag-12c456945b",
+          "sha256": "de1b99a79b666d1c1e99373889e0e7c6c4b1e78b881d58c1d2fd3ceb6124b830"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-laxmi-sopan-agriculture-produce-marketing-co-ltd-barshi-dist-2bd5cc4089",
+          "sha256": "ebdaa828d770eb3423220ded98b15a023878c50cc34db9bc6a698dad796b045b"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-perfect-krushi-market-yard-tal-madha-dist-solapur-371d374fab",
+          "sha256": "0a9165ed297e8d0b5df2296cdb48dff7ee6be486a6d0526325d911e3b379a378"
+        },
+        {
+          "marketId": "mkt-maharashtra-thane-apmc-kalyan-fca85e98e8",
+          "sha256": "3d2e747ce26219eeb02847d1f28e01dba29464335955455b52b258bb08f1deb0"
+        },
+        {
+          "marketId": "mkt-maharashtra-thane-apmc-murbad-3460b64c07",
+          "sha256": "2d33a353ec084a8e490452886b3479d3455797a72397d9ca271bb7cd393abbee"
+        },
+        {
+          "marketId": "mkt-maharashtra-thane-apmc-ulhasnagar-7188392029",
+          "sha256": "b2082bfae6ac76647a63213fa1256cfc414f94abea018cfc3b87ecb38ebd4c20"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-apmc-arvi-67f503f064",
+          "sha256": "346ac03d103d405dfb8c6e14622addb59b4d62ba0402ad502872493db89d6e64"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-apmc-ashti-f433daa6bc",
+          "sha256": "bcd4400af4d2413a6cb0e5f37a95b9e32cd29a8ddb32cf90ce5318b08c9d601d"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-apmc-hinganghat-dd619c588c",
+          "sha256": "72ba4eaf6509b35accc5202600225b561dae01109347f4c7289db88139afbdad"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-apmc-pulgaon-6cecaacffc",
+          "sha256": "b0aaa15df256e09e37a242c3db535bc879fac30e5f4a40af1e14e924b5f4bbdf"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-apmc-samudrapur-cab66acc30",
+          "sha256": "1752956c5f50d0158b33c584b743f9e1a47f3657fbda45a6ee65825623ba21a5"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-apmc-sindi-0a754a4531",
+          "sha256": "324c4c62291317c5b3ed0491415e82054c53fad3a29e7db42d6f373380e18d54"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-ashti-karanja-5c2b8909c2",
+          "sha256": "80c0771a823307a9e6231f566c66a75522c9619657b1c93851420f32050bae54"
+        },
+        {
+          "marketId": "mkt-maharashtra-wardha-sindi-selu-adcdcaaf44",
+          "sha256": "826acf4e819fc0d9b94f6af0f73978d399fc1c975207ab2490f6845cbb05ad4b"
+        },
+        {
+          "marketId": "mkt-maharashtra-washim-agricaltur-produce-market-commitee-sub-yard-ansing-9e098cbb73",
+          "sha256": "865ca620412b977aee3d9ae8581d8337be06b8f895f02293092c813ddb25bb08"
+        },
+        {
+          "marketId": "mkt-maharashtra-washim-agriculture-produce-market-committee-washim-af8e87fb10",
+          "sha256": "dd062dc81f1b86a9593c273938b0707beea2452d84dae4348c66cea7e176e725"
+        },
+        {
+          "marketId": "mkt-maharashtra-washim-apmc-karanja-38c2c1a178",
+          "sha256": "4bea3dd45f56cb3d4f3400076170cc89b2f1f91dd1aee72d07e9de7dd49091fa"
+        },
+        {
+          "marketId": "mkt-maharashtra-washim-apmc-manora-8f61b4f6f7",
+          "sha256": "d28b479a5c7d7284ec64c3b3d9a7b656146f6e5c95ac45b66f164d688a60857b"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-babhulgaon-04e956eb06",
+          "sha256": "e6cab7a10e1b3a55c451bf8fa9cd374f08a42397d2ea08d0eab869c740b6a091"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-ghatanji-fcefdd7039",
+          "sha256": "7806aa51d4ff1700488b1334d62ac534d168ff3ceb8a200a3a712e63dbde507a"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-pandhakawada-98bfc07abd",
+          "sha256": "3d4e9d3b73372cfb69c9fe34cfea0471d4300c314dd84f64f11c94d685f2ba11"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-pusad-7f16d533d1",
+          "sha256": "3f29c0c5767c5f1d2c1aa69e8b04b3e72265b09afdfae820c76cb9d3ef9c9897"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-ralegaon-2fb8891ed6",
+          "sha256": "c83f73373ccb370fa2c0238c1b6aca531b5dd9a30db1292175c9df2949bb551c"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-umarkhed-c475b61781",
+          "sha256": "7c3cea31a36344b2a5b3c9fa4b9dcf2071eb5f2bc706beb88ac54fb2acd6eb8d"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-vani-d0c0d87372",
+          "sha256": "2c442667589a03772c2867af922753e0a90f2fb39ec06d6adfb2d918c5aa09be"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-yavatmal-3e3ae48804",
+          "sha256": "b71965222880e79b955c682afc45cf0b4e71f7b669a113e5dfd0b92af10f1aea"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-mahavira-agricare-pvt-ltd-lalguda-wani-dist-yevatmal-3bcb5ca21e",
+          "sha256": "8b55ec5c652be1522a8bfd1de145f19a348751e7e3ac079443cf1ae7392e2d68"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-mahesh-krushi-utpanna-bazar-digras-dist-yeotmal-ce4e673705",
+          "sha256": "52aee2ef9d54f683c7378fb8c395d4856c01c64b4d8da8eba3318256e846c430"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-shekari-krushi-khajgi-bazar-arni-dist-yavatmal-b341565ad0",
+          "sha256": "17391207529c19633bcd2b9d2dc76c3c133e2dfc0b1cb1f00382ec87de0fccb7"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-umarked-danki-99dc05920d",
+          "sha256": "460f50bb02a0d3dc2cfa1edbb6fddffb8493a3554fcafec726540fb8f64e2e90"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-15T22:13:36.742Z",
+      "records": [
+        {
+          "marketId": "mkt-maharashtra-beed-apmc-gevrai-728438c200",
+          "sha256": "c691c118b0b01ebe2a87ec4a6f45c3a9bcd28393f267276aa023b71e42521e4d"
+        },
+        {
+          "marketId": "mkt-maharashtra-kolhapur-apmc-vadgaonpeth-d48bba5979",
+          "sha256": "04424b334ca6e623b1888d17a4d0182628406a441b07cef8dfbead1f0b553ad7"
+        },
+        {
+          "marketId": "mkt-maharashtra-latur-apmc-ahmedpur-857d7d34fa",
+          "sha256": "edeca536f05753195fa417da61e757270510617ff48f65183f2d66c89e476fd6"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-parshiwani-f7c97b9a43",
+          "sha256": "2c50920ddda47a105f4901fce9a1f20180553a5fe6aadef081ae891395368d7c"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0",
+          "sha256": "ea141fa424b3f1e9609d4f2f49c40977f502f1a1a7ef158ded39f0417a1dae6c"
+        },
+        {
+          "marketId": "mkt-maharashtra-sangli-apmc-islampur-b76d002e24",
+          "sha256": "96f5a740aeca79c20f594b2d4ed24cd907a066e83a678a074d378d7fd25a7381"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-mangal-wedha-aa7f52fcf4",
+          "sha256": "f2dd10a1a9e5a53f240dde5e0256891da44e7766872b949d54ef198df5839648"
+        }
+      ]
+    },
+    {
+      "generatedAt": "2026-12-15T22:29:39.112Z",
+      "records": [
+        {
+          "marketId": "mkt-maharashtra-ahilyanagar-apmc-ahilyanagar-1a9e4b486f",
+          "sha256": "74683fa13a9403fb87a6be5a61dbd762147ef53ba42e2cb01684017c9fa3babe"
+        },
+        {
+          "marketId": "mkt-maharashtra-nashik-apmc-malegaon-7cbef104f4",
+          "sha256": "f098f887b8e97f4c4b3e9ba596de7fee90bd6cac1872893d57ffd66d347b5e3b"
+        },
+        {
+          "marketId": "mkt-maharashtra-satara-apmc-karad-1ca44c8cdb",
+          "sha256": "ee81a03e5d96e40e058828d986b180ec2e97cd5b76f2744570283e77c48a1631"
+        },
+        {
+          "marketId": "mkt-maharashtra-yavatmal-apmc-digras-61d1512e14",
+          "sha256": "26057e48b24df46b7e3bd3c680801d17fcd766ad141a1759da5d373603d1dae8"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { economicsContext } from "./context.ts";
 import { supportedLocationGeneration } from "../geo/market-locations.ts";
+import { LOCATION_GENERATED_AT } from "../geo/supplemental-market-locations.ts";
 import { z } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
   type: "json",
@@ -432,7 +433,7 @@ function snapshotProvenance() {
 function locationProvenance() {
   return {
     schemaVersion: marketLocationsJson.schemaVersion,
-    generatedAt: marketLocationsJson.generatedAt,
+    generatedAt: LOCATION_GENERATED_AT,
     sourceId: marketLocationsJson.sourceMetadata.id,
     publisher: marketLocationsJson.sourceMetadata.publisher,
     license: marketLocationsJson.sourceMetadata.license,
@@ -1268,13 +1269,18 @@ export function verifyDecisionEvidence(
   const locationGeneration = payload.provenance.marketLocations.generatedAt;
   const coordinatesExisted = payload.candidates.every(({ route }) =>
     [route.destination, ...("originKind" in route.origin ? [] : [route.origin])].every(
-      market => Date.parse(market.coordinateCapturedAt) <= Date.parse(locationGeneration),
+      market => {
+        const availableAt = economicsContext().locationAvailableAtByMarketId.get(market.id);
+        return availableAt !== undefined &&
+          Date.parse(market.coordinateCapturedAt) <= Date.parse(locationGeneration) &&
+          Date.parse(availableAt) <= Date.parse(locationGeneration);
+      },
     ),
   );
   collector.add(
     "snapshot_provenance",
     sameJson(payload.provenance.snapshot, snapshotProvenance()) &&
-      supportedLocationGeneration(locationGeneration, marketLocationsJson.generatedAt) &&
+      supportedLocationGeneration(locationGeneration, LOCATION_GENERATED_AT) &&
       coordinatesExisted &&
       sameJson(
         payload.provenance.marketLocations,

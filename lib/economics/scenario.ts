@@ -1,4 +1,5 @@
 import { economicsContext } from "./context.ts";
+import { LOCATION_GENERATED_AT } from "../geo/supplemental-market-locations.ts";
 import { z } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
   type: "json",
@@ -513,7 +514,7 @@ function snapshotProvenance() {
 function locationProvenance() {
   return {
     schemaVersion: marketLocationsJson.schemaVersion,
-    generatedAt: marketLocationsJson.generatedAt,
+    generatedAt: LOCATION_GENERATED_AT,
     sourceId: marketLocationsJson.sourceMetadata.id,
     publisher: marketLocationsJson.sourceMetadata.publisher,
     license: marketLocationsJson.sourceMetadata.license,
