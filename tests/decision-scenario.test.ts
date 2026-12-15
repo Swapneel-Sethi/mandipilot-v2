@@ -275,7 +275,7 @@ test("cost composition does not calculate economics locally", () => {
 });
 
 test("cost bar has an accessible text equivalent", () => {
-  assert.match(COST_SOURCE, /role="img"/);
+  assert.match(COST_SOURCE, /role="region"/);
   assert.match(
     COST_SOURCE,
     /Width is a visual proportion within its cost group, not an economic result\./,

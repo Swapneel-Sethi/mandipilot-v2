@@ -2,6 +2,7 @@ import { economicsContext } from "../../lib/economics/context.ts";
 import { compareRouteDestinations } from "../../lib/economics/compare.ts";
 import type { ComparisonResult } from "../../lib/economics/compare.ts";
 import { calculateRouteEconomics } from "../../lib/economics/route.ts";
+import type { SellerCostDetailsData } from "../../lib/economics/seller-cost-details.ts";
 
 /**
  * Server-side Overview data loader.
@@ -318,6 +319,7 @@ export type OverviewOpportunityRow = {
   distanceMetres: number;
   distanceEstimated: boolean;
   sellerBorneCostPaise: number;
+  sellerCostDetails: SellerCostDetailsData;
   buyerBorneCostPaise: number;
   netRealizationPaise: number;
   netPerKgPaise: number;
@@ -596,6 +598,12 @@ export async function loadOverviewOpportunities(
       distanceEstimated:
         candidate.route.distance.method === "great_circle_fallback",
       sellerBorneCostPaise: candidate.route.totalSellerBorneCostPaise,
+      sellerCostDetails: {
+        costLines: candidate.route.costLines,
+        totalSellerBorneCostPaise: candidate.route.totalSellerBorneCostPaise,
+        unresolvedSellerChargeTypes: candidate.route.unresolvedSellerChargeTypes,
+        warnings: candidate.route.warnings,
+      },
       buyerBorneCostPaise: candidate.route.totalBuyerBorneCostPaise,
       netRealizationPaise: candidate.route.netRealizationPaise,
       netPerKgPaise: candidate.route.netPerKg.roundedPaise,

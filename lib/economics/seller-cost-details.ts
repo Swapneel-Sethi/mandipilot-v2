@@ -1,0 +1,30 @@
+import type { RouteResult } from "./route.ts";
+
+export type SellerCostDetailsData = Pick<
+  RouteResult,
+  "costLines" | "totalSellerBorneCostPaise" | "unresolvedSellerChargeTypes" | "warnings"
+>;
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Read only matching, arithmetically consistent route details from the current artifact. */
+export function sellerCostDetailsFromArtifact(
+  artifact: unknown,
+  marketId: string | null,
+  expectedTotal: number | null,
+): SellerCostDetailsData | null {
+  if (!marketId || expectedTotal === null || !record(artifact) || !Array.isArray(artifact.rankedCandidates)) return null;
+  for (const candidate of artifact.rankedCandidates) {
+    if (!record(candidate) || !record(candidate.route)) continue;
+    const route = candidate.route;
+    if (!record(route.destination) || route.destination.id !== marketId || route.totalSellerBorneCostPaise !== expectedTotal) continue;
+    if (!Array.isArray(route.costLines) || !Array.isArray(route.warnings) || !route.warnings.every((v: unknown) => typeof v === "string") || !Array.isArray(route.unresolvedSellerChargeTypes) || !route.unresolvedSellerChargeTypes.every((v: unknown) => typeof v === "string")) return null;
+    if (!route.costLines.every((line: unknown) => record(line) && typeof line.deductedFromSellerNet === "boolean" && Number.isSafeInteger(line.amountPaise) && (line.amountPaise as number) >= 0 && [line.label, line.assumptionId, line.category, line.basis, line.source, line.evidenceKind].every(v => typeof v === "string"))) return null;
+    const total = route.costLines.filter((line: { deductedFromSellerNet: boolean }) => line.deductedFromSellerNet).reduce((sum: number, line: { amountPaise: number }) => sum + line.amountPaise, 0);
+    if (!Number.isSafeInteger(total) || total !== expectedTotal) return null;
+    return route as SellerCostDetailsData;
+  }
+  return null;
+}

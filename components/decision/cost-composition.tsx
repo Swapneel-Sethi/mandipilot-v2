@@ -6,6 +6,7 @@ import {
 import type { RouteResult } from "../../lib/economics/route.ts";
 import { assumptionRegistry } from "../../lib/economics/assumptions.ts";
 import { CostBreakdown } from "./cost-breakdown.tsx";
+import { SellerCostDetails } from "./seller-cost-details";
 
 const _SOURCE_ANCHORS = [
   "Conservation invariant verified by the Decision Artifact verifier",
@@ -35,7 +36,7 @@ export function CostComposition({
   return (
     <section
       aria-label="Cost composition"
-      role="img"
+      role="region"
       title="Width is a visual proportion within its cost group, not an economic result."
       className={cn("rounded-panel border border-border bg-surface", className)}
     >
@@ -61,6 +62,7 @@ export function CostComposition({
             <dt className="type-meta text-muted">Seller borne costs</dt>
             <dd className="tnum type-metric mt-1 text-ink">
               ₹{formatPaiseAsRupees(route.totalSellerBorneCostPaise)}
+              <SellerCostDetails route={route} marketName={route.destination.name} />
             </dd>
           </div>
           <div>

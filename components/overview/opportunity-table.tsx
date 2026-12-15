@@ -1,3 +1,4 @@
+import { SellerCostDetails } from "../decision/seller-cost-details";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
 import type {
@@ -240,6 +241,7 @@ export function OpportunityTable({
                 <td className="tnum py-2.5 pr-3 text-right text-ink">
                   {formatPaiseAsRupees(row.sellerBorneCostPaise)}
                   <span className="ml-1 text-[11px] text-muted">₹</span>
+                  <SellerCostDetails route={row.sellerCostDetails} marketName={row.destinationMarketName} />
                 </td>
                 <td className="tnum py-2.5 pr-3 text-right">
                   <span className="font-medium text-ink">

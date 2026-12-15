@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Panel } from "@/components/ui/panel";
+import { SellerCostDetails } from "@/components/decision/seller-cost-details";
+import { sellerCostDetailsFromArtifact } from "@/lib/economics/seller-cost-details";
 import { saveDecisionArtifact } from "@/components/decision/artifact-storage";
 import {
   formatKilometres,
@@ -178,6 +180,7 @@ export function AgentConsole() {
   const [previousDecisionArtifact, setPreviousDecisionArtifact] = useState<
     Record<string, unknown> | null
   >(null);
+  const [currentArtifact, setCurrentArtifact] = useState<unknown>(null);
   const [comparisonDisplay, setComparisonDisplay] = useState<Record<
     string,
     unknown
@@ -221,6 +224,7 @@ export function AgentConsole() {
     setState("running");
     setMessage(null);
     setAnswer("");
+    setCurrentArtifact(null);
     setTrace([]);
     latestComparisonDisplay.current = null;
     setComparisonDisplay(null);
@@ -304,6 +308,7 @@ export function AgentConsole() {
       setAnswer(finalAnswer);
 
       if (isRecord(event.decisionArtifact)) {
+        setCurrentArtifact(event.decisionArtifact);
         setPreviousDecisionArtifact(event.decisionArtifact);
         try {
           if (typeof window !== "undefined" && window.localStorage) {
@@ -406,6 +411,9 @@ export function AgentConsole() {
   const netPerKg = numberOrNull(comparisonDisplay?.netPerKgPaise);
   const sellerCost = numberOrNull(
     comparisonDisplay?.totalSellerBorneCostPaise,
+  );
+  const recommendedCostDetails = sellerCostDetailsFromArtifact(
+    currentArtifact, destinationId, sellerCost,
   );
   const buyerCost = numberOrNull(
     comparisonDisplay?.totalBuyerBorneCostPaise,
@@ -587,6 +595,11 @@ export function AgentConsole() {
                     const candidateDistance = numberOrNull(
                       candidate.distanceMetres,
                     );
+                    const costDetails = sellerCostDetailsFromArtifact(
+                      currentArtifact,
+                      stringOrNull(candidate.marketId),
+                      numberOrNull(candidate.sellerCostPaise),
+                    );
                     return (
                       <tr
                         key={stringOrNull(candidate.marketId) ?? String(index)}
@@ -620,6 +633,12 @@ export function AgentConsole() {
                           <PaiseValue
                             paise={numberOrNull(candidate.sellerCostPaise)}
                           />
+                          {costDetails ? (
+                            <SellerCostDetails
+                              route={costDetails}
+                              marketName={stringOrNull(candidate.marketName) ?? "market"}
+                            />
+                          ) : null}
                         </td>
                         <td className="tnum py-2 pr-3 text-right text-[13px] text-ink">
                           <PaiseValue
@@ -700,6 +719,9 @@ export function AgentConsole() {
                 <dt className="type-meta text-muted">Seller borne costs</dt>
                 <dd className="tnum type-metric mt-1 text-ink">
                   <PaiseValue paise={sellerCost} />
+                  {recommendedCostDetails ? (
+                    <SellerCostDetails route={recommendedCostDetails} marketName={destinationName} />
+                  ) : null}
                 </dd>
               </div>
               <div>

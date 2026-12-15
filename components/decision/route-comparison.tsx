@@ -1,3 +1,4 @@
+import { SellerCostDetails } from "./seller-cost-details";
 import { cn } from "../../lib/cn";
 import {
   formatCount,
@@ -140,6 +141,7 @@ export function RouteComparison({
                 </td>
                 <td className="tnum py-2 pr-3 text-right text-ink">
                   ₹{formatPaiseAsRupees(route.totalSellerBorneCostPaise)}
+                  <SellerCostDetails route={route} marketName={route.destination.name} />
                 </td>
                 <td className="tnum py-2 pr-3 text-right font-medium text-ink">
                   ₹{formatPaiseAsRupees(route.netRealizationPaise)}
