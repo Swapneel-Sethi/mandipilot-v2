@@ -849,7 +849,7 @@ test("cross layer: evidence verification passed for the rendered table", async (
 test("candidate scope is stated as the nearest four validated markets", async () => {
   const data = await available();
 
-  assert.equal(data.candidatePoolSize, 11, "eligible Nashik pool before the cap");
+  assert.equal(data.candidatePoolSize, 12, "eligible Nashik pool before the cap");
   assert.equal(data.candidateCountConsidered, 4, "destinations actually compared");
   assert.ok(data.candidatePoolSize > data.candidateCountConsidered);
 
@@ -888,10 +888,10 @@ test("the recommendation label cannot be presented as global", async () => {
 
   // Eligible markets excluded by the cap: the recommendation is by construction a
   // statement about the compared set, never about the whole district pool.
-  assert.equal(excluded.length, 7, "seven eligible markets are excluded");
+  assert.equal(excluded.length, 8, "eight eligible markets are excluded");
 
   // In the current snapshot the rank-1 destination happens to out-realize all
-  // seven excluded markets, so the cap does not change the answer today. That is
+  // eight excluded markets, so the cap does not change the answer today. That is
   // precisely why the scope must be stated explicitly: without it the table
   // would be indistinguishable from a global optimisation claim.
   const recommendedNet = data.rows[0]?.netRealizationPaise ?? 0;
@@ -943,14 +943,13 @@ test("the table states the candidate scope in plain words", () => {
 // Coordinate deduplication audit
 // ---------------------------------------------------------------------------
 
-test("real eligible Nashik pool is eleven markets before the cap", async () => {
+test("real eligible Nashik pool is twelve markets before the cap", async () => {
   const data = await available();
   const pool = await eligiblePool(data);
 
-  // Thirteen Nashik-district Onion/Red markets exist; two of them (APMC Devala
-  // and APMC Umrane) have no validated coordinate record, so the eligible pool
-  // is eleven.
-  assert.equal(pool.length, 11);
+  // Thirteen Nashik-district Onion/Red markets exist; APMC Devala remains
+  // without a validated coordinate, leaving twelve in the eligible pool.
+  assert.equal(pool.length, 12);
   assert.equal(data.candidatePoolSize, pool.length);
   assert.equal(data.candidateCountConsidered, 4);
   assert.ok(data.candidatePoolSize > data.candidateCountConsidered);
@@ -1038,7 +1037,7 @@ test("no real market is removed from the eligible pool by selection", async () =
   // The pool size is the count of distinct eligible market ids, so nothing was
   // collapsed before the nearest-few cap.
   const poolIds = new Set(await eligiblePool(data));
-  assert.equal(poolIds.size, 11);
+  assert.equal(poolIds.size, 12);
   assert.equal(data.candidatePoolSize, poolIds.size);
   assert.ok(data.candidateCountConsidered <= data.candidatePoolSize);
 

@@ -2,6 +2,14 @@ import { z } from "zod";
 
 export const MARKET_LOCATION_SCHEMA_VERSION = "1.0.0" as const;
 
+// The original registry remains an accepted historical provenance version.
+// Its entries must remain unchanged and a decision may not cite a coordinate
+// captured after the registry version it claims to use.
+export const HISTORICAL_LOCATION_GENERATED_AT = ["2026-12-11T15:33:40.384Z"] as const;
+export function supportedLocationGeneration(value: string, current: string): boolean {
+  return value === current || HISTORICAL_LOCATION_GENERATED_AT.some(item => item === value);
+}
+
 export const MARKET_LOCATION_SOURCES = [
   "openstreetmap_nominatim",
 ] as const;

@@ -8699,5 +8699,216 @@
         }
       }
     ]
+  },
+  "Georai, Beed, Maharashtra, India": {
+    "fetchedAt": "2026-12-15T22:10:06.896Z",
+    "results": [
+      {
+        "place_id": 249388282,
+        "osm_type": "relation",
+        "osm_id": 10348277,
+        "lat": "19.2621403",
+        "lon": "75.7396019",
+        "category": "boundary",
+        "type": "administrative",
+        "name": "Georai",
+        "display_name": "Georai, Beed District, Maharashtra, India",
+        "address": {
+          "county": "Georai",
+          "state_district": "Beed District",
+          "state": "Maharashtra",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 249397745,
+        "osm_type": "node",
+        "osm_id": 1350357058,
+        "lat": "19.2625294",
+        "lon": "75.7504928",
+        "category": "place",
+        "type": "town",
+        "name": "Georai",
+        "display_name": "Georai, Beed District, Maharashtra, 431127, India",
+        "address": {
+          "town": "Georai",
+          "county": "Georai",
+          "state_district": "Beed District",
+          "state": "Maharashtra",
+          "postcode": "431127",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Ahmadpur, Latur, Maharashtra, India": {
+    "fetchedAt": "2026-12-15T22:10:06.896Z",
+    "results": [
+      {
+        "place_id": 249032029,
+        "osm_type": "node",
+        "osm_id": 2502762865,
+        "lat": "18.7061242",
+        "lon": "76.9377313",
+        "category": "place",
+        "type": "town",
+        "name": "Ahmadpur",
+        "display_name": "Ahmadpur, Latur District, Maharashtra, 413515, India",
+        "address": {
+          "town": "Ahmadpur",
+          "county": "Ahmadpur",
+          "state_district": "Latur District",
+          "state": "Maharashtra",
+          "postcode": "413515",
+          "country": "India",
+          "country_code": "in"
+        }
+      },
+      {
+        "place_id": 245893779,
+        "osm_type": "relation",
+        "osm_id": 10348489,
+        "lat": "18.6944440",
+        "lon": "76.8845229",
+        "category": "boundary",
+        "type": "administrative",
+        "name": "Ahmadpur",
+        "display_name": "Ahmadpur, Latur District, Maharashtra, India",
+        "address": {
+          "county": "Ahmadpur",
+          "state_district": "Latur District",
+          "state": "Maharashtra",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Wadgaon Kasba, Kolhapur, Maharashtra, India": {
+    "fetchedAt": "2026-12-15T22:10:06.896Z",
+    "results": [
+      {
+        "place_id": 246891790,
+        "osm_type": "node",
+        "osm_id": 245638721,
+        "lat": "16.8349670",
+        "lon": "74.3152367",
+        "category": "place",
+        "type": "village",
+        "name": "Wadgaon Kasba",
+        "display_name": "Wadgaon Kasba, Hatkanangle, Kolhapur District, Maharashtra, 416112, India",
+        "address": {
+          "village": "Wadgaon Kasba",
+          "county": "Hatkanangle",
+          "state_district": "Kolhapur District",
+          "state": "Maharashtra",
+          "postcode": "416112",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Umbrane, Nashik, Maharashtra, India": {
+    "fetchedAt": "2026-12-15T22:10:06.896Z",
+    "results": [
+      {
+        "place_id": 245933939,
+        "osm_type": "node",
+        "osm_id": 12619108259,
+        "lat": "20.4210610",
+        "lon": "74.3476310",
+        "category": "place",
+        "type": "village",
+        "name": "Umbrane",
+        "display_name": "Umbrane, Deola Taluka, Nashik District, Maharashtra, 423110, India",
+        "address": {
+          "village": "Umbrane",
+          "county": "Deola Taluka",
+          "state_district": "Nashik District",
+          "state": "Maharashtra",
+          "postcode": "423110",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Ishwarpur, Sangli, Maharashtra, India": {
+    "fetchedAt": "2026-12-15T22:10:06.896Z",
+    "results": [
+      {
+        "place_id": 246676391,
+        "osm_type": "node",
+        "osm_id": 772628708,
+        "lat": "17.0502198",
+        "lon": "74.2661719",
+        "category": "place",
+        "type": "town",
+        "name": "Ishwarpur",
+        "display_name": "Ishwarpur, Walwa, Sangli District, Maharashtra, 415409, India",
+        "address": {
+          "town": "Ishwarpur",
+          "county": "Walwa",
+          "state_district": "Sangli District",
+          "state": "Maharashtra",
+          "postcode": "415409",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Mangalwedha, Solapur, Maharashtra, India": {
+    "fetchedAt": "2026-12-15T22:10:06.896Z",
+    "results": [
+      {
+        "place_id": 248248669,
+        "osm_type": "node",
+        "osm_id": 245640950,
+        "lat": "17.5128795",
+        "lon": "75.4486224",
+        "category": "place",
+        "type": "town",
+        "name": "Mangalwedha",
+        "display_name": "Mangalwedha, Mangalvedhe, Solapur District, Maharashtra, 413305, India",
+        "address": {
+          "town": "Mangalwedha",
+          "county": "Mangalvedhe",
+          "state_district": "Solapur District",
+          "state": "Maharashtra",
+          "postcode": "413305",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
+  },
+  "Parshivni, Nagpur, Maharashtra, India": {
+    "fetchedAt": "2026-12-15T22:13:36.346Z",
+    "results": [
+      {
+        "place_id": 247212718,
+        "osm_type": "node",
+        "osm_id": 5365875658,
+        "lat": "21.3737621",
+        "lon": "79.1510438",
+        "category": "place",
+        "type": "town",
+        "name": "Parshivni",
+        "display_name": "Parshivni, Parseoni, Nagpur, Maharashtra, 441105, India",
+        "address": {
+          "town": "Parshivni",
+          "county": "Parseoni",
+          "state_district": "Nagpur",
+          "state": "Maharashtra",
+          "postcode": "441105",
+          "country": "India",
+          "country_code": "in"
+        }
+      }
+    ]
   }
 }

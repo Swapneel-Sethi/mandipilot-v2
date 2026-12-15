@@ -11,7 +11,7 @@ const NASHIK = "mkt-maharashtra-nashik-apmc-nasik-210c732adc";
 const LASALGAON = "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b";
 const BHANDARA = "mkt-maharashtra-bhandara-apmc-bhandara-dca2640d2b";
 const JAMKHED = "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2";
-const GEVRAI = "mkt-maharashtra-beed-apmc-gevrai-728438c200";
+const DEVALA = "mkt-maharashtra-nashik-apmc-devala-4cc3f231de";
 
 const ONION_RED = "cmd-onion-red-4d86651905";
 const RICE_1009 = "cmd-rice-1009-kar-f910c2bae2";
@@ -308,12 +308,12 @@ test("rejects unresolved markets instead of inventing coordinates", async () => 
     async () =>
       await calculateRouteEconomics({
         ...baseRequest(),
-        destinationMarketId: GEVRAI,
+        destinationMarketId: DEVALA,
       }),
     "UNRESOLVED_MARKET",
   );
 
-  assert.equal(error.details.marketId, GEVRAI);
+  assert.equal(error.details.marketId, DEVALA);
   assert.equal(error.details.role, "destination");
 });
 

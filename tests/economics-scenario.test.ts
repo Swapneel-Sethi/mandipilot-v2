@@ -28,7 +28,7 @@ import {
 const NASHIK = "mkt-maharashtra-nashik-apmc-nasik-210c732adc";
 const LASALGAON = "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b";
 const JAMKHED = "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2";
-const GEVRAI = "mkt-maharashtra-beed-apmc-gevrai-728438c200";
+const DEVALA = "mkt-maharashtra-nashik-apmc-devala-4cc3f231de";
 const ONION_RED = "cmd-onion-red-4d86651905";
 const RED_GRAM = "cmd-red-gram-arhar-tur-whole-other-6c648ed535";
 
@@ -623,11 +623,11 @@ test("rejects invalid values and unsupported inputs instead of clamping", async 
   const unresolved = await expectRouteError(
     async () =>
       await calculateScenario({
-        baseline: { ...BASELINE, destinationMarketId: GEVRAI },
+        baseline: { ...BASELINE, destinationMarketId: DEVALA },
       }),
     "UNRESOLVED_MARKET",
   );
-  assert.equal(unresolved.details.marketId, GEVRAI);
+  assert.equal(unresolved.details.marketId, DEVALA);
   assert.equal(unresolved.details.role, "destination");
 
   const ambiguous = await expectRouteError(

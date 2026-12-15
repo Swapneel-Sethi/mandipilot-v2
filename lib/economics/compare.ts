@@ -1,4 +1,5 @@
 import { economicsContext } from "./context.ts";
+import { supportedLocationGeneration } from "../geo/market-locations.ts";
 import { z } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
   type: "json",
@@ -1264,12 +1265,20 @@ export function verifyDecisionEvidence(
     firstFailure(coordinateFailures),
   );
 
+  const locationGeneration = payload.provenance.marketLocations.generatedAt;
+  const coordinatesExisted = payload.candidates.every(({ route }) =>
+    [route.destination, ...("originKind" in route.origin ? [] : [route.origin])].every(
+      market => Date.parse(market.coordinateCapturedAt) <= Date.parse(locationGeneration),
+    ),
+  );
   collector.add(
     "snapshot_provenance",
     sameJson(payload.provenance.snapshot, snapshotProvenance()) &&
+      supportedLocationGeneration(locationGeneration, marketLocationsJson.generatedAt) &&
+      coordinatesExisted &&
       sameJson(
         payload.provenance.marketLocations,
-        locationProvenance(),
+        { ...locationProvenance(), generatedAt: locationGeneration },
       ),
     "Snapshot or coordinate provenance metadata does not match the validated registries.",
   );

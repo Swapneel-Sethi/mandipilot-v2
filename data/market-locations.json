@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-11T15:33:40.384Z",
+  "generatedAt": "2026-12-15T22:13:36.742Z",
   "sourceMetadata": {
     "id": "openstreetmap_nominatim",
     "publisher": "OpenStreetMap contributors",
@@ -13,23 +13,23 @@
     "referer": "https://mandipilot.example/",
     "requestIntervalMs": 1100,
     "runtimeGeocoding": false,
-    "note": "Coordinates were resolved once by scripts/build-market-locations.ts and cached in data/geocode-cache.json. Nominatim was called at most once per query with a descriptive User-Agent, a Referer, and a 1.1 second interval. The application must not geocode at runtime."
+    "note": "Coordinates are generated from cached Nominatim responses in data/geocode-cache.json, including separately reviewed curated alias queries. The build script uses a descriptive User-Agent and a 1.1 second minimum interval when requesting uncached queries. The application does not geocode at runtime."
   },
   "coverage": {
     "scope": "Maharashtra markets in the 2026-12-11 snapshot; the golden demo uses Nashik onion markets. All other snapshot markets are explicitly unresolved.",
     "snapshotMarketCount": 1851,
-    "resolvedMarketCount": 173,
-    "unresolvedMarketCount": 1678,
+    "resolvedMarketCount": 180,
+    "unresolvedMarketCount": 1671,
     "resolvedBySource": {
-      "openstreetmap_nominatim": 173
+      "openstreetmap_nominatim": 180
     },
     "resolvedByPrecision": {
-      "town_centroid": 172,
+      "town_centroid": 179,
       "marketplace": 1
     },
     "unresolvedByReason": {
       "outside_priority_scope": 1668,
-      "no_defensible_coordinate_match": 10
+      "no_defensible_coordinate_match": 3
     },
     "unresolvedMarkets": [
       {
@@ -6739,13 +6739,6 @@
         "reason": "outside_priority_scope"
       },
       {
-        "marketId": "mkt-maharashtra-beed-apmc-gevrai-728438c200",
-        "canonicalMarketName": "APMC Gevrai",
-        "district": "Beed",
-        "state": "Maharashtra",
-        "reason": "no_defensible_coordinate_match"
-      },
-      {
         "marketId": "mkt-maharashtra-dharashiv-apmc-murum-99cc7afe39",
         "canonicalMarketName": "APMC Murum",
         "district": "Dharashiv",
@@ -6753,51 +6746,9 @@
         "reason": "no_defensible_coordinate_match"
       },
       {
-        "marketId": "mkt-maharashtra-kolhapur-apmc-vadgaonpeth-d48bba5979",
-        "canonicalMarketName": "APMC Vadgaonpeth",
-        "district": "Kolhapur",
-        "state": "Maharashtra",
-        "reason": "no_defensible_coordinate_match"
-      },
-      {
-        "marketId": "mkt-maharashtra-latur-apmc-ahmedpur-857d7d34fa",
-        "canonicalMarketName": "APMC Ahmedpur",
-        "district": "Latur",
-        "state": "Maharashtra",
-        "reason": "no_defensible_coordinate_match"
-      },
-      {
-        "marketId": "mkt-maharashtra-nagpur-apmc-parshiwani-f7c97b9a43",
-        "canonicalMarketName": "APMC Parshiwani",
-        "district": "Nagpur",
-        "state": "Maharashtra",
-        "reason": "no_defensible_coordinate_match"
-      },
-      {
         "marketId": "mkt-maharashtra-nashik-apmc-devala-4cc3f231de",
         "canonicalMarketName": "APMC Devala",
         "district": "Nashik",
-        "state": "Maharashtra",
-        "reason": "no_defensible_coordinate_match"
-      },
-      {
-        "marketId": "mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0",
-        "canonicalMarketName": "APMC Umrane",
-        "district": "Nashik",
-        "state": "Maharashtra",
-        "reason": "no_defensible_coordinate_match"
-      },
-      {
-        "marketId": "mkt-maharashtra-sangli-apmc-islampur-b76d002e24",
-        "canonicalMarketName": "APMC Islampur",
-        "district": "Sangli",
-        "state": "Maharashtra",
-        "reason": "no_defensible_coordinate_match"
-      },
-      {
-        "marketId": "mkt-maharashtra-solapur-apmc-mangal-wedha-aa7f52fcf4",
-        "canonicalMarketName": "APMC Mangal Wedha",
-        "district": "Solapur",
         "state": "Maharashtra",
         "reason": "no_defensible_coordinate_match"
       },
@@ -12124,6 +12075,24 @@
       "matchReason": "Nominatim place/village result matched \"Rajura Bazar\" in Amarawati with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed."
     },
     {
+      "marketId": "mkt-maharashtra-beed-apmc-gevrai-728438c200",
+      "canonicalMarketName": "APMC Gevrai",
+      "district": "Beed",
+      "state": "Maharashtra",
+      "latitude": 19.2625294,
+      "longitude": 75.7504928,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/1350357058",
+      "capturedAt": "2026-12-15T22:10:06.896Z",
+      "distanceMethod": "haversine_town_centroid",
+      "coordinatePrecision": "town_centroid",
+      "osmType": "node",
+      "osmId": 1350357058,
+      "displayName": "Georai, Beed District, Maharashtra, 431127, India",
+      "geocodingQuery": "Georai, Beed, Maharashtra, India",
+      "matchReason": "Nominatim place/town result matched \"Georai\" in Beed with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed. Curated market-name association: https://beed.gov.in/en/public-utility/gevrai-municipal-council/."
+    },
+    {
       "marketId": "mkt-maharashtra-beed-apmc-kille-dharur-074e216949",
       "canonicalMarketName": "APMC Kille Dharur",
       "district": "Beed",
@@ -12862,6 +12831,24 @@
       "matchReason": "Nominatim place/city result matched \"Kolhapur\" in Kolhapur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed."
     },
     {
+      "marketId": "mkt-maharashtra-kolhapur-apmc-vadgaonpeth-d48bba5979",
+      "canonicalMarketName": "APMC Vadgaonpeth",
+      "district": "Kolhapur",
+      "state": "Maharashtra",
+      "latitude": 16.834967,
+      "longitude": 74.3152367,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245638721",
+      "capturedAt": "2026-12-15T22:10:06.896Z",
+      "distanceMethod": "haversine_town_centroid",
+      "coordinatePrecision": "town_centroid",
+      "osmType": "node",
+      "osmId": 245638721,
+      "displayName": "Wadgaon Kasba, Hatkanangle, Kolhapur District, Maharashtra, 416112, India",
+      "geocodingQuery": "Wadgaon Kasba, Kolhapur, Maharashtra, India",
+      "matchReason": "Nominatim place/village result matched \"Wadgaon Kasba\" in Kolhapur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed. Curated market-name association: https://www.earthtrip.in/maharashtra/vadgaon-kasba."
+    },
+    {
       "marketId": "mkt-maharashtra-kolhapur-kolhapur-laxmipuri-28ac41e8d3",
       "canonicalMarketName": "Kolhapur(Laxmipuri)",
       "district": "Kolhapur",
@@ -12878,6 +12865,24 @@
       "displayName": "Kolhapur, Karvir, Kolhapur District, Maharashtra, 416003, India",
       "geocodingQuery": "Kolhapur, Kolhapur, Maharashtra, India",
       "matchReason": "Nominatim place/city result matched \"Kolhapur\" in Kolhapur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed."
+    },
+    {
+      "marketId": "mkt-maharashtra-latur-apmc-ahmedpur-857d7d34fa",
+      "canonicalMarketName": "APMC Ahmedpur",
+      "district": "Latur",
+      "state": "Maharashtra",
+      "latitude": 18.7061242,
+      "longitude": 76.9377313,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/2502762865",
+      "capturedAt": "2026-12-15T22:10:06.896Z",
+      "distanceMethod": "haversine_town_centroid",
+      "coordinatePrecision": "town_centroid",
+      "osmType": "node",
+      "osmId": 2502762865,
+      "displayName": "Ahmadpur, Latur District, Maharashtra, 413515, India",
+      "geocodingQuery": "Ahmadpur, Latur, Maharashtra, India",
+      "matchReason": "Nominatim place/town result matched \"Ahmadpur\" in Latur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed. Curated market-name association: https://www.icbse.com/pincodes/ahmedpur-latur-office-72289."
     },
     {
       "marketId": "mkt-maharashtra-latur-apmc-aurad-shahajani-be6c817479",
@@ -13166,6 +13171,24 @@
       "displayName": "Nagpur, Nagpur Urban Taluka, Nagpur, Maharashtra, India",
       "geocodingQuery": "Nagpur, Nagpur, Maharashtra, India",
       "matchReason": "Nominatim boundary/administrative result matched \"Nagpur\" in Nagpur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed."
+    },
+    {
+      "marketId": "mkt-maharashtra-nagpur-apmc-parshiwani-f7c97b9a43",
+      "canonicalMarketName": "APMC Parshiwani",
+      "district": "Nagpur",
+      "state": "Maharashtra",
+      "latitude": 21.3737621,
+      "longitude": 79.1510438,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/5365875658",
+      "capturedAt": "2026-12-15T22:13:36.346Z",
+      "distanceMethod": "haversine_town_centroid",
+      "coordinatePrecision": "town_centroid",
+      "osmType": "node",
+      "osmId": 5365875658,
+      "displayName": "Parshivni, Parseoni, Nagpur, Maharashtra, 441105, India",
+      "geocodingQuery": "Parshivni, Nagpur, Maharashtra, India",
+      "matchReason": "Nominatim place/town result matched \"Parshivni\" in Nagpur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed. Curated market-name association: https://nagpur.dvet.gov.in/wp-content/uploads/sites/5/2025/03/Contact-Details-Nagpur-Region.pdf."
     },
     {
       "marketId": "mkt-maharashtra-nagpur-apmc-savner-a5233e6f6f",
@@ -13598,6 +13621,24 @@
       "displayName": "Sinnar, Sinnar Taluka, Nashik District, Maharashtra, 422103, India",
       "geocodingQuery": "Sinnar, Nashik, Maharashtra, India",
       "matchReason": "Nominatim place/town result matched \"Sinnar\" in Nashik with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed."
+    },
+    {
+      "marketId": "mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0",
+      "canonicalMarketName": "APMC Umrane",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "latitude": 20.421061,
+      "longitude": 74.347631,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/12619108259",
+      "capturedAt": "2026-12-15T22:10:06.896Z",
+      "distanceMethod": "haversine_town_centroid",
+      "coordinatePrecision": "town_centroid",
+      "osmType": "node",
+      "osmId": 12619108259,
+      "displayName": "Umbrane, Deola Taluka, Nashik District, Maharashtra, 423110, India",
+      "geocodingQuery": "Umbrane, Nashik, Maharashtra, India",
+      "matchReason": "Nominatim place/village result matched \"Umbrane\" in Nashik with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed. Curated market-name association: https://mahamarkfed.org/godowns/."
     },
     {
       "marketId": "mkt-maharashtra-nashik-apmc-yeola-2aa55a40f2",
@@ -14086,6 +14127,24 @@
       "matchReason": "Nominatim place/town result matched \"Ratnagiri\" in Ratnagiri with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed."
     },
     {
+      "marketId": "mkt-maharashtra-sangli-apmc-islampur-b76d002e24",
+      "canonicalMarketName": "APMC Islampur",
+      "district": "Sangli",
+      "state": "Maharashtra",
+      "latitude": 17.0502198,
+      "longitude": 74.2661719,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/772628708",
+      "capturedAt": "2026-12-15T22:10:06.896Z",
+      "distanceMethod": "haversine_town_centroid",
+      "coordinatePrecision": "town_centroid",
+      "osmType": "node",
+      "osmId": 772628708,
+      "displayName": "Ishwarpur, Walwa, Sangli District, Maharashtra, 415409, India",
+      "geocodingQuery": "Ishwarpur, Sangli, Maharashtra, India",
+      "matchReason": "Nominatim place/town result matched \"Ishwarpur\" in Sangli with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed. Curated market-name association: https://indianexpress.com/article/cities/mumbai/centre-approves-renaming-maharashtras-islampur-to-ishwarpur-10345828/."
+    },
+    {
       "marketId": "mkt-maharashtra-sangli-apmc-palus-4b33cf2428",
       "canonicalMarketName": "APMC Palus",
       "district": "Sangli",
@@ -14300,6 +14359,24 @@
       "displayName": "Kurduvadi, Madha, Solapur District, Maharashtra, 413230, India",
       "geocodingQuery": "Kurduvadi, Solapur, Maharashtra, India",
       "matchReason": "Nominatim place/town result matched \"Kurduvadi\" in Solapur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed."
+    },
+    {
+      "marketId": "mkt-maharashtra-solapur-apmc-mangal-wedha-aa7f52fcf4",
+      "canonicalMarketName": "APMC Mangal Wedha",
+      "district": "Solapur",
+      "state": "Maharashtra",
+      "latitude": 17.5128795,
+      "longitude": 75.4486224,
+      "source": "openstreetmap_nominatim",
+      "sourceUrl": "https://www.openstreetmap.org/node/245640950",
+      "capturedAt": "2026-12-15T22:10:06.896Z",
+      "distanceMethod": "haversine_town_centroid",
+      "coordinatePrecision": "town_centroid",
+      "osmType": "node",
+      "osmId": 245640950,
+      "displayName": "Mangalwedha, Mangalvedhe, Solapur District, Maharashtra, 413305, India",
+      "geocodingQuery": "Mangalwedha, Solapur, Maharashtra, India",
+      "matchReason": "Nominatim place/town result matched \"Mangalwedha\" in Solapur with state Maharashtra. Precision recorded as town_centroid; no runtime geocoding is performed. Curated market-name association: https://solapur.gov.in/en/public-utility-category/municipality/."
     },
     {
       "marketId": "mkt-maharashtra-solapur-apmc-mohol-7644927fb5",

@@ -27,7 +27,7 @@ const SINNER = "mkt-maharashtra-nashik-apmc-sinner-baea073944";
 const YEOLA = "mkt-maharashtra-nashik-apmc-yeola-2aa55a40f2";
 const NANDGAON = "mkt-maharashtra-nashik-apmc-nandgaon-fa1072c3a8";
 const JAMKHED = "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2";
-const GEVRAI = "mkt-maharashtra-beed-apmc-gevrai-728438c200";
+const DEVALA = "mkt-maharashtra-nashik-apmc-devala-4cc3f231de";
 const ONION_RED = "cmd-onion-red-4d86651905";
 const RED_GRAM = "cmd-red-gram-arhar-tur-whole-other-6c648ed535";
 const RICE = "cmd-rice-1009-kar-f910c2bae2";
@@ -674,7 +674,7 @@ test("compare rejects unknown references with typed 404 codes", async () => {
 });
 
 test("compare rejects unresolved destinations and ambiguous grades", async () => {
-  const unresolved = await postCompare(compareRequest([GEVRAI, SINNER]));
+  const unresolved = await postCompare(compareRequest([DEVALA, SINNER]));
   assert.equal(unresolved.status, 400);
   assert.equal(errorOf(unresolved.body).code, "UNRESOLVED_MARKET");
 
@@ -723,7 +723,7 @@ test("compare never returns a recommendation on any failure path", async () => {
     await postCompare(compareRequest([LASALGAON, LASALGAON])),
     await postCompare(compareRequest(["mkt-a", "mkt-b"])),
     await postCompare(compareRequest([LASALGAON, SINNER], { originMarketId: "mkt-x" })),
-    await postCompare(compareRequest([GEVRAI, SINNER])),
+    await postCompare(compareRequest([DEVALA, SINNER])),
     await postCompare({
       originMarketId: NASIK,
       commodityId: RED_GRAM,

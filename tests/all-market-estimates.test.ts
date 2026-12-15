@@ -112,3 +112,20 @@ test("negative net routes stay signed and verifiable through comparison and scen
   const scenarioBody = await scenarioResponse.json();
   assert.ok(scenarioBody.scenario.netRealizationPaise < 0);
 });
+
+test("newly sourced coordinates cannot claim the historical location registry", async () => {
+  const comparison = await compareRouteDestinations({
+    originMarketId: NASIK, commodityId: ONION, quantityKg: 10_000,
+    destinationMarketIds: [LASALGAON, "mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0"],
+    priceSelection: { field: "modal", grade: "Local" },
+  });
+  assert.equal(verifyDecisionEvidence(comparison).passed, true);
+  const tampered = structuredClone(comparison);
+  tampered.provenance.marketLocations.generatedAt = "2026-12-11T15:33:40.384Z";
+  const result = verifyDecisionEvidence(tampered);
+  assert.equal(result.passed, false);
+  assert.ok(result.failedCheckIds.includes("snapshot_provenance"));
+  const route = comparison.candidates.find(item => item.route.destination.id.endsWith("5aa0b06fc0"))!.route;
+  assert.equal(route.destination.coordinatePrecision, "town_centroid");
+  assert.equal(route.destination.coordinateSourceUrl, "https://www.openstreetmap.org/node/12619108259");
+});

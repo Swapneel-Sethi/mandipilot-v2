@@ -99,7 +99,7 @@ test("basis bar uses the actual loader values", async () => {
 test("candidate pool size and compared count are both displayed", async () => {
   const data = await available();
 
-  assert.equal(data.candidatePoolSize, 11);
+  assert.equal(data.candidatePoolSize, 12);
   assert.equal(data.candidateCountConsidered, 4);
 
   assert.match(BASIS_SOURCE, /candidateCountConsidered/);
@@ -491,7 +491,7 @@ test("integration: full Overview renders the deterministic loader result", async
     quantity: data.context.quantityKg,
   };
 
-  assert.equal(displayed.candidatePoolSize, 11);
+  assert.equal(displayed.candidatePoolSize, 12);
   assert.equal(displayed.compared, 4);
   assert.equal(displayed.rankOne, "APMC Sinner");
   assert.equal(displayed.rankOneNet, 22_271_665);

@@ -959,8 +959,8 @@ test("Maharashtra coverage is exact and its unresolved markets stay named", () =
   );
 
   assert.equal(maharashtra.length, 183);
-  assert.equal(resolvedMaharashtra.length, 173);
-  assert.equal(unresolvedMaharashtra.length, 10);
+  assert.equal(resolvedMaharashtra.length, 180);
+  assert.equal(unresolvedMaharashtra.length, 3);
   assert.equal(
     resolvedMaharashtra.length + unresolvedMaharashtra.length,
     maharashtra.length,
@@ -969,15 +969,8 @@ test("Maharashtra coverage is exact and its unresolved markets stay named", () =
   assert.deepEqual(
     unresolvedMaharashtra.map((market) => market.canonicalMarketName).sort(),
     [
-      "APMC Ahmedpur",
       "APMC Devala",
-      "APMC Gevrai",
-      "APMC Islampur",
-      "APMC Mangal Wedha",
       "APMC Murum",
-      "APMC Parshiwani",
-      "APMC Umrane",
-      "APMC Vadgaonpeth",
       "APMC ZariZamini",
     ],
   );

@@ -17,7 +17,7 @@ const YEOLA = "mkt-maharashtra-nashik-apmc-yeola-2aa55a40f2";
 const NANDGAON = "mkt-maharashtra-nashik-apmc-nandgaon-fa1072c3a8";
 const JAMKHED = "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2";
 const SOLAPUR = "mkt-maharashtra-solapur-apmc-solapur-8d4dd1e726";
-const GEVRAI = "mkt-maharashtra-beed-apmc-gevrai-728438c200";
+const DEVALA = "mkt-maharashtra-nashik-apmc-devala-4cc3f231de";
 
 const ONION_RED = "cmd-onion-red-4d86651905";
 const RED_GRAM = "cmd-red-gram-arhar-tur-whole-other-6c648ed535";
@@ -263,12 +263,12 @@ test("rejects unresolved destination markets", async () => {
     async () =>
       await compareRouteDestinations({
         ...demoRequest(),
-        destinationMarketIds: [LASALGAON, GEVRAI],
+        destinationMarketIds: [LASALGAON, DEVALA],
       }),
     "UNRESOLVED_MARKET",
   );
 
-  assert.equal(error.details.marketId, GEVRAI);
+  assert.equal(error.details.marketId, DEVALA);
   assert.equal(error.details.role, "destination");
 });
 

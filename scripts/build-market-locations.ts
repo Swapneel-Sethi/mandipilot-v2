@@ -183,6 +183,19 @@ const DISTRICT_QUERY_FIXES: Record<string, string> = {
   "Chattrapati Sambhajinagar": "Chhatrapati Sambhajinagar",
 };
 
+// Curated alternate town names apply to these exact market identities only.
+// These are town/village proxies, never claims of an APMC premise coordinate.
+// Evidence for the name association is recorded in each generated matchReason.
+const MARKET_PLACE_ALIASES: Record<string, { place: string; evidence: string }> = {
+  "mkt-maharashtra-beed-apmc-gevrai-728438c200": { place: "Georai", evidence: "https://beed.gov.in/en/public-utility/gevrai-municipal-council/" },
+  "mkt-maharashtra-latur-apmc-ahmedpur-857d7d34fa": { place: "Ahmadpur", evidence: "https://www.icbse.com/pincodes/ahmedpur-latur-office-72289" },
+  "mkt-maharashtra-kolhapur-apmc-vadgaonpeth-d48bba5979": { place: "Wadgaon Kasba", evidence: "https://www.earthtrip.in/maharashtra/vadgaon-kasba" },
+  "mkt-maharashtra-nagpur-apmc-parshiwani-f7c97b9a43": { place: "Parshivni", evidence: "https://nagpur.dvet.gov.in/wp-content/uploads/sites/5/2025/03/Contact-Details-Nagpur-Region.pdf" },
+  "mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0": { place: "Umbrane", evidence: "https://mahamarkfed.org/godowns/" },
+  "mkt-maharashtra-sangli-apmc-islampur-b76d002e24": { place: "Ishwarpur", evidence: "https://indianexpress.com/article/cities/mumbai/centre-approves-renaming-maharashtras-islampur-to-ishwarpur-10345828/" },
+  "mkt-maharashtra-solapur-apmc-mangal-wedha-aa7f52fcf4": { place: "Mangalwedha", evidence: "https://solapur.gov.in/en/public-utility-category/municipality/" },
+};
+
 function canonicalPlace(value: string): string {
   const normalized = normalize(value);
   return PLACE_ALIASES[normalized] ?? normalized;
@@ -415,6 +428,9 @@ async function requestNominatim(query: string): Promise<CacheEntry> {
   if (cached !== undefined && !("error" in cached)) {
     return cached;
   }
+  if (process.env.MANDIPILOT_GEOCODE_OFFLINE === "1") {
+    return { fetchedAt: new Date().toISOString(), error: "Offline cache miss" };
+  }
 
   const waitFor = REQUEST_INTERVAL_MS - (Date.now() - lastRequestAt);
   if (waitFor > 0) {
@@ -504,7 +520,12 @@ async function main(): Promise<void> {
     const districtQuery =
       DISTRICT_QUERY_FIXES[market.district] ?? market.district;
     const candidates = buildQueryCandidates(market);
+    const curatedAlias = MARKET_PLACE_ALIASES[market.id];
+    const aliasQuery = curatedAlias === undefined
+      ? undefined
+      : `${curatedAlias.place}, ${districtQuery}, Maharashtra, India`;
     const queries = [
+      ...(aliasQuery === undefined ? [] : [aliasQuery]),
       ...candidates.map(
         (candidate) =>
           `${candidate}, ${districtQuery}, Maharashtra, India`,
@@ -526,7 +547,9 @@ async function main(): Promise<void> {
           (result) =>
             stateMatches(result) &&
             namesMatch(candidate, result) &&
-            districtMatches(market, result),
+            districtMatches(market, result) &&
+            // Never treat an administrative district boundary as a town centroid.
+            (query !== aliasQuery || (resultCategory(result) === "place" && ["city", "town", "village", "hamlet", "locality"].includes(result.type))),
         )
         .sort((left, right) => {
           const rank = (result: NominatimResult): number =>
@@ -567,7 +590,7 @@ async function main(): Promise<void> {
         osmId: match.osm_id,
         displayName: match.display_name,
         geocodingQuery: query,
-        matchReason: `Nominatim ${resultCategory(match)}/${match.type} result matched "${candidate}" in ${market.district} with state ${market.state}. Precision recorded as ${precision}; no runtime geocoding is performed.`,
+        matchReason: `Nominatim ${resultCategory(match)}/${match.type} result matched "${candidate}" in ${market.district} with state ${market.state}. Precision recorded as ${precision}; no runtime geocoding is performed.${query === aliasQuery && curatedAlias ? ` Curated market-name association: ${curatedAlias.evidence}.` : ""}`,
       };
       break;
     }
@@ -618,7 +641,7 @@ async function main(): Promise<void> {
       referer: REFERER,
       requestIntervalMs: REQUEST_INTERVAL_MS,
       runtimeGeocoding: false,
-      note: "Coordinates were resolved once by scripts/build-market-locations.ts and cached in data/geocode-cache.json. Nominatim was called at most once per query with a descriptive User-Agent, a Referer, and a 1.1 second interval. The application must not geocode at runtime.",
+      note: "Coordinates are generated from cached Nominatim responses in data/geocode-cache.json, including separately reviewed curated alias queries. The build script uses a descriptive User-Agent and a 1.1 second minimum interval when requesting uncached queries. The application does not geocode at runtime.",
     },
     coverage: {
       scope: "Maharashtra markets in the 2026-12-11 snapshot; the golden demo uses Nashik onion markets. All other snapshot markets are explicitly unresolved.",

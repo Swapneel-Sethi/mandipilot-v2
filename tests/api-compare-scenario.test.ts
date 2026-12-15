@@ -26,7 +26,7 @@ const YEOLA = "mkt-maharashtra-nashik-apmc-yeola-2aa55a40f2";
 const NANDGAON = "mkt-maharashtra-nashik-apmc-nandgaon-fa1072c3a8";
 const JAMKHED = "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2";
 const SOLAPUR = "mkt-maharashtra-solapur-apmc-solapur-8d4dd1e726";
-const GEVRAI = "mkt-maharashtra-beed-apmc-gevrai-728438c200";
+const DEVALA = "mkt-maharashtra-nashik-apmc-devala-4cc3f231de";
 const ONION_RED = "cmd-onion-red-4d86651905";
 const RED_GRAM = "cmd-red-gram-arhar-tur-whole-other-6c648ed535";
 const SOURCE_ID = "src-ogd-agmarknet-daily-mandi";
@@ -290,7 +290,7 @@ test("compare rejects more than four destinations", async () => {
 
 test("compare rejects unresolved destinations", async () => {
   const result = await postCompareBody(
-    compareRequest([GEVRAI, SINNER]),
+    compareRequest([DEVALA, SINNER]),
   );
   assert.equal(result.status, 400);
   assert.equal(errorOf(result.body).code, "UNRESOLVED_MARKET");

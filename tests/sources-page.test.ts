@@ -358,8 +358,8 @@ test("coordinate coverage is rendered from location registry", async () => {
     markets.length,
   );
   assert.equal(maharashtraMarkets.length, 183);
-  assert.equal(resolvedMaharashtra.length, 173);
-  assert.equal(unresolvedMaharashtra.length, 10);
+  assert.equal(resolvedMaharashtra.length, 180);
+  assert.equal(unresolvedMaharashtra.length, 3);
 
   assert.match(SOURCES_SOURCE, /maharashtraMarkets\.length/);
   assert.match(SOURCES_SOURCE, /resolvedMaharashtra\.length/);
@@ -372,7 +372,7 @@ test("unresolved Maharashtra markets stay unresolved", () => {
     (market) => market.state === "Maharashtra",
   );
 
-  assert.equal(unresolved.length, 10);
+  assert.equal(unresolved.length, 3);
   assert.deepEqual(
     [...new Set(unresolved.map((market) => market.reason))],
     ["no_defensible_coordinate_match"],
