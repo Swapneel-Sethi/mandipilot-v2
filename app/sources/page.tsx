@@ -498,8 +498,9 @@ export default async function SourcesPage() {
         <Callout tone="neutral" className="mt-4" title="Captured snapshot, not a live feed">
           This is a captured official snapshot. It is not a live feed, not real
           time, and not streaming. An operator can refresh it on demand from the
-          official source; the observation date shown above is the date the
-          official source published, and it is never described as today&apos;s
+          official source. The observation dates describe the recorded prices,
+          not when the source published them. A source update timestamp is shown
+          separately only when available. It is never described as today&apos;s
           data.
         </Callout>
       </Panel>
