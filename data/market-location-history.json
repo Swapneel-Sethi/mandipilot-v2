@@ -751,6 +751,51 @@
           "sha256": "26057e48b24df46b7e3bd3c680801d17fcd766ad141a1759da5d373603d1dae8"
         }
       ]
+    },
+    {
+      "generatedAt": "2026-12-16T07:37:15.910Z",
+      "records": [
+        {
+          "marketId": "mkt-maharashtra-akola-apmc-akot-3a048511a1",
+          "sha256": "50bd0298e4a5b5c9eada9117843f40b9d73e205ab9dc23efd5160b712723385a"
+        },
+        {
+          "marketId": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-paithan-1936d503a4",
+          "sha256": "f1547790fa73caef245e358064fe40fd8a19694563570294110b7b09f959f1e0"
+        },
+        {
+          "marketId": "mkt-maharashtra-dhule-apmc-dhule-4ff6fc054f",
+          "sha256": "a423f1ad865f7df152f4082fb8a5d62d43c53da014a34a8b6cf3f7cb40c08424"
+        },
+        {
+          "marketId": "mkt-maharashtra-dhule-apmc-dondaicha-472b8e60f8",
+          "sha256": "673893bb9aa14ab6d954aa37bf8a54659c64371da776591d671b1958a09fdfcb"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalgaon-apmc-amalner-a86419ab2e",
+          "sha256": "2199fa018f2392b918a3c171f981ca233fbeb09f9f308d2d7cbedf610f91349c"
+        },
+        {
+          "marketId": "mkt-maharashtra-jalna-apmc-partur-d04cd5a31d",
+          "sha256": "6026ab8c50873b875610f72849a35304719b677c2f8def29674bae847dfdb70c"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-bhiwapur-eb4e9deb23",
+          "sha256": "76a823ddee72d19eebb20eaec18f8374a5acd6d4b35613e08dae9b17c1f77da3"
+        },
+        {
+          "marketId": "mkt-maharashtra-nagpur-apmc-narkhed-ae487115da",
+          "sha256": "f5d056098cbef7eccc0b9698376fbcf62078ef44396d7fb6981e3d462eda7304"
+        },
+        {
+          "marketId": "mkt-maharashtra-satara-apmc-satara-cd431aa900",
+          "sha256": "dbb7604bdba3e0ced70ba38001c2b838e4301ea21d863c41a51320dc20777c2d"
+        },
+        {
+          "marketId": "mkt-maharashtra-solapur-apmc-pandharpur-621672980f",
+          "sha256": "bbe46632699e139f631aeebb838faa75620e584387cf2cbc8252e35626f5c27c"
+        }
+      ]
     }
   ]
 }

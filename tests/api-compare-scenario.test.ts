@@ -1333,3 +1333,28 @@ test("scenario preserves geographic origin from the comparison artifact", async 
   assert.ok("originKind" in parsed.scenario.origin);
   assert.match(parsed.scenario.origin.resolvedLabel, /nashik/i);
 });
+
+test("administrative boundary precision is corrected in new decisions while historical decisions and scenarios remain verifiable", async () => {
+  const legacy = JSON.parse(readFileSync(new URL("./fixtures/decision-legacy-admin-precision.json", import.meta.url), "utf8")) as DecisionArtifact;
+  assert.equal(verifyDecisionArtifact(legacy).passed, true);
+  assert.equal(legacy.rankedCandidates[0].route.destination.coordinatePrecision, "town_centroid");
+  const oldScenario = await postScenarioBody({ baseline: legacy, overrides: { storageDays: 30 } });
+  assert.equal(oldScenario.status, 200, oldScenario.raw);
+  const parsedOldScenario = ScenarioResponseSchema.parse(oldScenario.body);
+  assert.equal(parsedOldScenario.verification.passed, true);
+  assert.equal(parsedOldScenario.baseline.route.destination.coordinatePrecision, "town_centroid");
+  assert.equal(parsedOldScenario.scenario.destination.coordinatePrecision, "administrative_area_centroid");
+
+  const comparison = await compareRouteDestinations(legacy.request);
+  for (const candidate of comparison.candidates) {
+    assert.equal(candidate.route.destination.coordinatePrecision, "administrative_area_centroid");
+    assert.ok(candidate.evidence.reasons.some(reason => reason.code === "coordinate_precision_administrative_area_centroid"));
+  }
+  assert.equal(verifyDecisionEvidence(comparison).passed, true);
+  const forgery = structuredClone(comparison);
+  forgery.candidates[0].route.destination.coordinatePrecision = "town_centroid";
+  assert.ok(verifyDecisionEvidence(forgery).failedCheckIds.includes("coordinate_provenance"));
+  const backdated = structuredClone(comparison);
+  backdated.provenance.marketLocations.generatedAt = legacy.provenance.marketLocations.generatedAt;
+  assert.ok(verifyDecisionEvidence(backdated).failedCheckIds.includes("coordinate_provenance"));
+});

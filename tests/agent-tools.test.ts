@@ -15,6 +15,8 @@ import { bundledMarketRepository } from "../lib/market/repository.ts";
 import { maharashtraRepository } from "../lib/market/maharashtra.ts";
 const marketRepository = maharashtraRepository(bundledMarketRepository);
 import { parseMarketLocationRegistry } from "../lib/geo/market-locations.ts";
+import { LOCATION_GENERATED_AT } from "../lib/geo/supplemental-market-locations.ts";
+import { economicsContext } from "../lib/economics/context.ts";
 import marketLocationsJson from "../data/market-locations.json" with {
   type: "json",
 };
@@ -303,14 +305,9 @@ test("get_provenance matches existing deterministic provenance structures", asyn
 
   const marketLocations = parsed.marketLocations as Record<string, unknown>;
   assert.equal(marketLocations.sourceId, registry.sourceMetadata.id);
-  assert.equal(
-    marketLocations.resolvedMarketCount,
-    registry.coverage.resolvedMarketCount,
-  );
-  assert.equal(
-    marketLocations.unresolvedMarketCount,
-    registry.coverage.unresolvedMarketCount,
-  );
+  assert.equal(marketLocations.generatedAt, LOCATION_GENERATED_AT);
+  assert.equal(marketLocations.resolvedMarketCount, economicsContext().locationByMarketId.size);
+  assert.equal(marketLocations.unresolvedMarketCount, economicsContext().snapshot.markets.length - economicsContext().locationByMarketId.size);
   assert.equal(marketLocations.runtimeGeocoding, false);
 });
 

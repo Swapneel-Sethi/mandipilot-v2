@@ -5,6 +5,8 @@ import test from "node:test";
 import {
   MARKET_LOCATION_SCHEMA_VERSION,
   MarketLocationRegistrySchema,
+  ADMINISTRATIVE_PRECISION_GENERATION,
+  reportedMarketCoordinatePrecision,
   type MarketLocationRegistry,
 } from "../lib/geo/market-locations.ts";
 import { MarketSnapshotSchema } from "../lib/market/snapshot-schema.ts";
@@ -187,4 +189,16 @@ test("rejects source metadata that permits runtime geocoding", () => {
   tooFast.sourceMetadata.requestIntervalMs = 500;
 
   assert.equal(MarketLocationRegistrySchema.safeParse(tooFast).success, false);
+});
+
+test("legacy administrative OSM boundaries are not reported as town centroids in current routes", () => {
+  const boundary = registry.locations.filter(location => location.matchReason.includes("Nominatim boundary/administrative result"));
+  assert.equal(boundary.length, 78);
+  for (const location of boundary) {
+    assert.equal(reportedMarketCoordinatePrecision(location, "2026-12-15T22:29:39.112Z"), "town_centroid");
+    assert.equal(reportedMarketCoordinatePrecision(location, ADMINISTRATIVE_PRECISION_GENERATION), "administrative_area_centroid");
+  }
+  for (const location of registry.locations.filter(location => !boundary.includes(location))) {
+    assert.equal(reportedMarketCoordinatePrecision(location, ADMINISTRATIVE_PRECISION_GENERATION), location.coordinatePrecision);
+  }
 });

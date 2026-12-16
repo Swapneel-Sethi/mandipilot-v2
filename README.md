@@ -219,13 +219,13 @@ Bundled snapshot coordinate coverage (the refreshed live snapshot can differ):
 | Full snapshot | 1,851 | 180 | 1,671 |
 | Maharashtra | 183 | 180 | 3 |
 
-Four additional reviewed locality proxies cover Malegaon, Karad, Ahilyanagar and Digras when those exact market identities occur in a refreshed snapshot. They are not verified market premises.
+Fourteen additional reviewed locality proxies cover identities seen in refreshed snapshots, including Malegaon, Karad, Ahilyanagar, Digras, Akot, Amalner, Bhiwapur, Narkhed, Dhule, Dondaicha, Paithan, Partur, Satara and Pandharpur. They are not verified market premises.
 
 Unresolved markets remain unresolved. The system does not guess coordinates or fabricate matches.
 
 Distance currently uses Haversine great-circle estimation over validated coordinates. It is an estimated straight-line distance, not road routing distance. No runtime routing API is called.
 
-Coordinates come from cached OpenStreetMap Nominatim geocoding. Attribution and license metadata are stored in `data/market-locations.json`. Runtime geocoding is disabled. Some legacy records labeled town centroids are actually administrative-boundary centroids and can be much less precise than market-yard locations.
+Coordinates come from cached OpenStreetMap Nominatim geocoding. Attribution and license metadata are stored in `data/market-locations.json`. Runtime geocoding is disabled. Some legacy registry records labeled town centroids are actually administrative-boundary centroids and can be much less precise than market-yard locations. New routes disclose these as `administrative_area_centroid`; historical artifacts retain their original labels for verification.
 
 `data/market-location-history.json` pins the registration generation and content hash of each primary and supplemental location. Do not backdate a newly reviewed identity to the date its coordinates were first captured. Registry updates must preserve historical records and deliberately update the immutable generation history, provenance support, and tests; unregistered or altered records fail closed at startup.
 

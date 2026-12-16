@@ -10,8 +10,10 @@ import type {
   SourceRef,
 } from "../market/snapshot-schema.ts";
 import {
+  reportedMarketCoordinatePrecision,
   type MarketLocation,
 } from "../geo/market-locations.ts";
+import { LOCATION_GENERATED_AT } from "../geo/supplemental-market-locations.ts";
 import { ResolvedOriginSchema } from "../geo/origin.ts";
 import {
   COST_BEARERS,
@@ -235,6 +237,7 @@ export const RouteMarketRefSchema = z.strictObject({
     "market_premise",
     "marketplace",
     "town_centroid",
+    "administrative_area_centroid",
   ]),
   coordinateSource: z.literal("openstreetmap_nominatim"),
   coordinateSourceUrl: z.httpUrl(),
@@ -611,7 +614,7 @@ function marketRef(
     state: market.state,
     latitude: location.latitude,
     longitude: location.longitude,
-    coordinatePrecision: location.coordinatePrecision,
+    coordinatePrecision: reportedMarketCoordinatePrecision(location, LOCATION_GENERATED_AT),
     coordinateSource: location.source,
     coordinateSourceUrl: location.sourceUrl,
     coordinateCapturedAt: location.capturedAt,

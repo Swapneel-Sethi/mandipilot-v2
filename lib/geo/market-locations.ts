@@ -5,7 +5,11 @@ export const MARKET_LOCATION_SCHEMA_VERSION = "1.0.0" as const;
 // The original registry remains an accepted historical provenance version.
 // Its entries must remain unchanged and a decision may not cite a coordinate
 // captured after the registry version it claims to use.
-export const HISTORICAL_LOCATION_GENERATED_AT = ["2026-12-11T15:33:40.384Z", "2026-12-15T22:13:36.742Z"] as const;
+export const HISTORICAL_LOCATION_GENERATED_AT = [
+  "2026-12-11T15:33:40.384Z",
+  "2026-12-15T22:13:36.742Z",
+  "2026-12-15T22:29:39.112Z",
+] as const;
 export function supportedLocationGeneration(value: string, current: string): boolean {
   return value === current || HISTORICAL_LOCATION_GENERATED_AT.some(item => item === value);
 }
@@ -25,6 +29,21 @@ export const COORDINATE_PRECISIONS = [
   "marketplace",
   "town_centroid",
 ] as const;
+
+// Older immutable registry records incorrectly used town_centroid for Nominatim
+// administrative-boundary results. Preserve their original serialized form for
+// historical decisions, but report the coarser type in newly generated routes.
+export const ADMINISTRATIVE_PRECISION_GENERATION = "2026-12-16T07:37:15.910Z";
+export function reportedMarketCoordinatePrecision(
+  location: { coordinatePrecision: (typeof COORDINATE_PRECISIONS)[number]; matchReason: string },
+  generation: string,
+): (typeof COORDINATE_PRECISIONS)[number] | "administrative_area_centroid" {
+  return Date.parse(generation) >= Date.parse(ADMINISTRATIVE_PRECISION_GENERATION) &&
+    location.coordinatePrecision === "town_centroid" &&
+    location.matchReason.includes("Nominatim boundary/administrative result")
+    ? "administrative_area_centroid"
+    : location.coordinatePrecision;
+}
 
 export const UNRESOLVED_REASONS = [
   "outside_priority_scope",

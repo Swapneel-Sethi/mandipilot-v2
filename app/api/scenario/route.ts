@@ -1,4 +1,5 @@
 import { economicsContext, withEconomicsContext } from "../../../lib/economics/context.ts";
+import { ADMINISTRATIVE_PRECISION_GENERATION } from "../../../lib/geo/market-locations.ts";
 import { repositoryForArtifact } from "../../../lib/market/artifact-repository.ts";
 import { z } from "zod";
 import {
@@ -743,6 +744,23 @@ async function scenarioPost(request: Request): Promise<Response> {
         );
       }
       throw error;
+    }
+
+    // Historical artifacts used the old town-centroid label for some OSM
+    // administrative boundaries. Preserve the verified baseline verbatim if
+    // and only if precision labels are the sole recalculation difference.
+    if (Date.parse(baseline.provenance.marketLocations.generatedAt) < Date.parse(ADMINISTRATIVE_PRECISION_GENERATION)) {
+      const comparable = structuredClone(result.baseline);
+      const oldRefs = [baselineRoute.origin, baselineRoute.destination];
+      const newRefs = [comparable.origin, comparable.destination];
+      for (let i = 0; i < oldRefs.length; i++) {
+        const oldRef = oldRefs[i];
+        const newRef = newRefs[i];
+        if ("id" in oldRef && "id" in newRef && oldRef.coordinatePrecision === "town_centroid" && newRef.coordinatePrecision === "administrative_area_centroid") {
+          newRef.coordinatePrecision = oldRef.coordinatePrecision;
+        }
+      }
+      if (sameJson(comparable, baselineRoute)) result.baseline = baselineRoute;
     }
 
     const scenarioVerification = verifyScenarioResult(

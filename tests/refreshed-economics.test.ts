@@ -132,6 +132,12 @@ test("supplemental live identities use reviewed town proxies without rewriting h
     assert.equal(verifyDecisionEvidence(comparison).passed, true);
     const artifact = JSON.parse(JSON.stringify(createDecisionArtifact({ comparison })));
     assert.equal(verifyDecisionArtifact(artifact).passed, true);
+    // The original live-only supplement existed at the previous generation.
+    const historical = structuredClone(comparison);
+    historical.provenance.marketLocations.generatedAt = "2026-12-15T22:29:39.112Z";
+    assert.equal(verifyDecisionEvidence(historical).passed, true);
+    const historicalArtifact = JSON.parse(JSON.stringify(createDecisionArtifact({ comparison: historical })));
+    assert.equal(verifyDecisionArtifact(historicalArtifact).passed, true);
     const forgery = structuredClone(comparison);
     forgery.provenance.marketLocations.generatedAt = "2026-12-15T22:13:36.742Z";
     assert.ok(verifyDecisionEvidence(forgery).failedCheckIds.includes("snapshot_provenance"));
@@ -150,7 +156,14 @@ test("all supplemental identities require exact unique state, district and marke
   }
   snapshot.metadata.marketCount = snapshot.markets.length;
   snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
-  const context = contextFor(createMarketRepository(snapshot));
+  const repository = createMarketRepository(snapshot);
+  const context = contextFor(repository);
+  await withEconomicsContext(repository, async () => {
+    const provenance = JSON.parse((await executeAgentTool("get_provenance", {})).output);
+    assert.equal(provenance.marketLocations.generatedAt, supplementalLocations.generatedAt);
+    assert.equal(provenance.marketLocations.resolvedMarketCount, context.locationByMarketId.size);
+    assert.equal(provenance.marketLocations.unresolvedMarketCount, snapshot.markets.length - context.locationByMarketId.size);
+  });
   for (const { location, registeredAt } of supplementalLocations.entries) {
     assert.equal(context.locationByMarketId.get(location.marketId)?.sourceUrl, location.sourceUrl);
     assert.equal(context.locationAvailableAtByMarketId.get(location.marketId), registeredAt);
@@ -162,4 +175,24 @@ test("all supplemental identities require exact unique state, district and marke
   malformed.entries.pop();
   malformed.entries[0].registeredAt = "2000-01-01T00:00:00.000Z";
   assert.equal(SupplementalLocationsSchema.safeParse(malformed).success, false);
+});
+
+test("newly reviewed locations cannot be attributed to a previous supplemental generation", async () => {
+  const { compareRouteDestinations, verifyDecisionEvidence } = await import("../lib/economics/compare.ts");
+  const snapshot = MarketSnapshotSchema.parse(structuredClone(snapshotJson));
+  const template = snapshot.markets.find(m => m.id === "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b")!;
+  const id = "mkt-maharashtra-akola-apmc-akot-3a048511a1";
+  snapshot.markets.push({ ...template, id, name: "APMC Akot", district: "Akola" });
+  const row = snapshot.priceObservations.find(o => o.marketId === template.id && o.commodityId === "cmd-onion-red-4d86651905")!;
+  snapshot.priceObservations.push({ ...row, id: "obs-test-akot", marketId: id });
+  snapshot.metadata.rowCount = snapshot.priceObservations.length;
+  snapshot.metadata.marketCount = snapshot.markets.length;
+  snapshot.metadata.sha256 = computeSnapshotSha256(snapshot);
+  await withEconomicsContext(createMarketRepository(snapshot), async () => {
+    const comparison = await compareRouteDestinations({ originMarketId: "mkt-maharashtra-nashik-apmc-nasik-210c732adc", commodityId: row.commodityId, quantityKg: 10_000, destinationMarketIds: [id, "mkt-maharashtra-nashik-apmc-sinner-baea073944"], priceSelection: { field: "modal", grade: "Local" } });
+    assert.equal(verifyDecisionEvidence(comparison).passed, true);
+    const backdated = structuredClone(comparison);
+    backdated.provenance.marketLocations.generatedAt = "2026-12-15T22:29:39.112Z";
+    assert.ok(verifyDecisionEvidence(backdated).failedCheckIds.includes("snapshot_provenance"));
+  });
 });

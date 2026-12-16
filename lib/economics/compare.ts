@@ -1,5 +1,5 @@
 import { economicsContext } from "./context.ts";
-import { supportedLocationGeneration } from "../geo/market-locations.ts";
+import { reportedMarketCoordinatePrecision, supportedLocationGeneration } from "../geo/market-locations.ts";
 import { LOCATION_GENERATED_AT } from "../geo/supplemental-market-locations.ts";
 import { z } from "zod";
 import marketLocationsJson from "../../data/market-locations.json" with {
@@ -81,6 +81,7 @@ export const EVIDENCE_REASON_CODES = [
   "coordinate_precision_marketplace",
   "coordinate_precision_market_premise",
   "coordinate_precision_town_centroid",
+  "coordinate_precision_administrative_area_centroid",
   "distance_estimated_haversine",
   "distance_directly_sourced",
 ] as const;
@@ -346,6 +347,12 @@ function precisionReason(route: RouteResult): z.infer<typeof EvidenceReasonSchem
     return {
       code: "coordinate_precision_market_premise",
       detail: `Destination coordinate is a market-premise OpenStreetMap record: ${route.destination.coordinateSourceUrl}.`,
+    };
+  }
+  if (route.destination.coordinatePrecision === "administrative_area_centroid") {
+    return {
+      code: "coordinate_precision_administrative_area_centroid",
+      detail: `Destination coordinate is an administrative-area centroid, not a market yard or necessarily a town centre. Distance and freight estimates may be substantially imprecise: ${route.destination.coordinateSourceUrl}.`,
     };
   }
   return {
@@ -791,6 +798,7 @@ function verifyGeographicOriginProvenance(
 function verifyCoordinateProvenance(
   role: "origin" | "destination",
   route: RouteResult,
+  locationGeneration: string,
 ): string | undefined {
   if (role === "origin" && "originKind" in route.origin) {
     return verifyGeographicOriginProvenance(route.origin);
@@ -827,7 +835,7 @@ function verifyCoordinateProvenance(
   if (location.source !== market.coordinateSource) {
     return `${role} market ${market.id} coordinate source does not match the registry.`;
   }
-  if (location.coordinatePrecision !== market.coordinatePrecision) {
+  if (reportedMarketCoordinatePrecision(location, locationGeneration) !== market.coordinatePrecision) {
     return `${role} market ${market.id} coordinate precision does not match the registry.`;
   }
   if (location.capturedAt !== market.coordinateCapturedAt) {
@@ -1256,9 +1264,10 @@ export function verifyDecisionEvidence(
     firstFailure(buyerFailures),
   );
 
+  const locationGeneration = payload.provenance.marketLocations.generatedAt;
   const coordinateFailures = payload.candidates.flatMap((candidate) => [
-    verifyCoordinateProvenance("origin", candidate.route),
-    verifyCoordinateProvenance("destination", candidate.route),
+    verifyCoordinateProvenance("origin", candidate.route, locationGeneration),
+    verifyCoordinateProvenance("destination", candidate.route, locationGeneration),
   ]);
   collector.add(
     "coordinate_provenance",
@@ -1266,7 +1275,6 @@ export function verifyDecisionEvidence(
     firstFailure(coordinateFailures),
   );
 
-  const locationGeneration = payload.provenance.marketLocations.generatedAt;
   const coordinatesExisted = payload.candidates.every(({ route }) =>
     [route.destination, ...("originKind" in route.origin ? [] : [route.origin])].every(
       market => {

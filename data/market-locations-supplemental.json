@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-15T22:29:39.112Z",
+  "generatedAt": "2026-12-16T07:37:15.910Z",
   "scope": "Reviewed market identities absent from the bundled snapshot; town-centroid proxies, not verified market premises.",
   "entries": [
     {
@@ -85,6 +85,216 @@
         "displayName": "Digras, Yavatmal District, Maharashtra, 445203, India",
         "geocodingQuery": "Digras, Yavatmal, Maharashtra, India",
         "matchReason": "Reviewed Digras locality proxy, not an APMC premise location. Market locality association: https://www.tradeindia.com/products/chickpeas-desi-chana-488370.html"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-akola-apmc-akot-3a048511a1",
+        "canonicalMarketName": "APMC Akot",
+        "district": "Akola",
+        "state": "Maharashtra",
+        "latitude": 21.0949,
+        "longitude": 77.0526,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245692878",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245692878,
+        "displayName": "Akot, Akola District, Maharashtra, 444100, India",
+        "geocodingQuery": "Akot, Akola, Maharashtra, India",
+        "matchReason": "Reviewed Akot locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://mswarehousing.com/aplcsn/search"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-jalgaon-apmc-amalner-a86419ab2e",
+        "canonicalMarketName": "APMC Amalner",
+        "district": "Jalgaon",
+        "state": "Maharashtra",
+        "latitude": 21.0400032,
+        "longitude": 75.0703748,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245692508",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245692508,
+        "displayName": "Amalner, Jalgaon District, Maharashtra, 425400, India",
+        "geocodingQuery": "Amalner, Jalgaon, Maharashtra, India",
+        "matchReason": "Reviewed Amalner locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://mswarehousing.com/aplcsn/search"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-nagpur-apmc-bhiwapur-eb4e9deb23",
+        "canonicalMarketName": "APMC Bhiwapur",
+        "district": "Nagpur",
+        "state": "Maharashtra",
+        "latitude": 20.7638074,
+        "longitude": 79.5198922,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/2684013699",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 2684013699,
+        "displayName": "Bhiwapur, Bhiwapur Taluka, Nagpur, Maharashtra, 441200, India",
+        "geocodingQuery": "Bhiwapur, Nagpur, Maharashtra, India",
+        "matchReason": "Reviewed Bhiwapur locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://www.apmcbhiwapur.com/en"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-nagpur-apmc-narkhed-ae487115da",
+        "canonicalMarketName": "APMC Narkhed",
+        "district": "Nagpur",
+        "state": "Maharashtra",
+        "latitude": 21.4713218,
+        "longitude": 78.5337171,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/3090430759",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 3090430759,
+        "displayName": "Narkhed, Nagpur, Maharashtra, 441304, India",
+        "geocodingQuery": "Narkhed, Nagpur, Maharashtra, India",
+        "matchReason": "Reviewed Narkhed locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://www.napanta.com/cold-storage/maharashtra/nagpur/"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-dhule-apmc-dhule-4ff6fc054f",
+        "canonicalMarketName": "APMC Dhule",
+        "district": "Dhule",
+        "state": "Maharashtra",
+        "latitude": 20.898,
+        "longitude": 74.7732,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245691673",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245691673,
+        "displayName": "Dhule, Dhule Taluka, Dhule District, Maharashtra, 424001, India",
+        "geocodingQuery": "Dhule, Dhule, Maharashtra, India",
+        "matchReason": "Reviewed Dhule locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://mswarehousing.com/aplcsn/search"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-dhule-apmc-dondaicha-472b8e60f8",
+        "canonicalMarketName": "APMC Dondaicha",
+        "district": "Dhule",
+        "state": "Maharashtra",
+        "latitude": 21.3256248,
+        "longitude": 74.5611974,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/3196025298",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 3196025298,
+        "displayName": "Dondaicha, Shindkheda Taluka, Dhule District, Maharashtra, 425408, India",
+        "geocodingQuery": "Dondaicha, Dhule, Maharashtra, India",
+        "matchReason": "Reviewed Dondaicha locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://mswarehousing.com/aplcsn/search"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-paithan-1936d503a4",
+        "canonicalMarketName": "APMC Paithan",
+        "district": "Chattrapati Sambhajinagar",
+        "state": "Maharashtra",
+        "latitude": 19.4733594,
+        "longitude": 75.3868103,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/5925895157",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 5925895157,
+        "displayName": "Paithan, Chhatrapati Sambhajinagar District, Maharashtra, 431107, India",
+        "geocodingQuery": "Paithan, Chhatrapati Sambhajinagar, Maharashtra, India",
+        "matchReason": "Reviewed Paithan locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://mswarehousing.com/MSwhs/all-districts-list/"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-jalna-apmc-partur-d04cd5a31d",
+        "canonicalMarketName": "APMC Partur",
+        "district": "Jalna",
+        "state": "Maharashtra",
+        "latitude": 19.5856691,
+        "longitude": 76.2139769,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245684766",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245684766,
+        "displayName": "Partur, Jalna District, Maharashtra, 431501, India",
+        "geocodingQuery": "Partur, Jalna, Maharashtra, India",
+        "matchReason": "Reviewed Partur locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://mswarehousing.com/MSwhs/all-districts-list/"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-satara-apmc-satara-cd431aa900",
+        "canonicalMarketName": "APMC Satara",
+        "district": "Satara",
+        "state": "Maharashtra",
+        "latitude": 17.688321,
+        "longitude": 74.0041726,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245641635",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245641635,
+        "displayName": "Satara, Maharashtra, 415002, India",
+        "geocodingQuery": "Satara, Satara, Maharashtra, India",
+        "matchReason": "Reviewed Satara locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://www.commodityinsightsx.com/commodities/mandi-prices/market/satara/2120"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:37:15.910Z",
+      "location": {
+        "marketId": "mkt-maharashtra-solapur-apmc-pandharpur-621672980f",
+        "canonicalMarketName": "APMC Pandharpur",
+        "district": "Solapur",
+        "state": "Maharashtra",
+        "latitude": 17.676884,
+        "longitude": 75.3326966,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245641554",
+        "capturedAt": "2026-12-16T07:37:15.910Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245641554,
+        "displayName": "Pandharpur, Solapur District, Maharashtra, 413300, India",
+        "geocodingQuery": "Pandharpur, Solapur, Maharashtra, India",
+        "matchReason": "Reviewed Pandharpur locality proxy; approximate town/city centroid, not an APMC premise location. Market locality association: https://www.mandiprices.com/wheat-price/maharashtra/pandharpur/maharashtra-2189.html"
       }
     }
   ]

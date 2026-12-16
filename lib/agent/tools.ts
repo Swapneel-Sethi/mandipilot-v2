@@ -7,6 +7,7 @@ import {
   MarketRepositoryError,
 } from "../market/repository.ts";
 import { parseMarketLocationRegistry } from "../geo/market-locations.ts";
+import { LOCATION_GENERATED_AT } from "../geo/supplemental-market-locations.ts";
 import { resolveOriginLocation } from "../geo/origin.ts";
 import {
   COMPARISON_OBJECTIVE,
@@ -925,14 +926,14 @@ function executeGetProvenance(
     },
     marketLocations: {
       schemaVersion: locationRegistry.schemaVersion,
-      generatedAt: locationRegistry.generatedAt,
+      generatedAt: LOCATION_GENERATED_AT,
       sourceId: locationRegistry.sourceMetadata.id,
       publisher: locationRegistry.sourceMetadata.publisher,
       geocoder: locationRegistry.sourceMetadata.geocoder,
       license: locationRegistry.sourceMetadata.license,
       runtimeGeocoding: locationRegistry.sourceMetadata.runtimeGeocoding,
-      resolvedMarketCount: locationRegistry.coverage.resolvedMarketCount,
-      unresolvedMarketCount: locationRegistry.coverage.unresolvedMarketCount,
+      resolvedMarketCount: economicsContext().locationByMarketId.size,
+      unresolvedMarketCount: economicsContext().snapshot.markets.length - economicsContext().locationByMarketId.size,
     },
     decisionArtifact:
       artifact === null
