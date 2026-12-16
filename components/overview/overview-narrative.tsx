@@ -64,7 +64,7 @@ export function OverviewNarrative({
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-ink-soft">
               A farmer sees a headline price per quintal and picks that mandi.
               Freight and seller-borne handling costs can reduce what the farmer
-              receives. Buyer-borne fees are tracked separately. The market
+              receives. The market
               quoting the most can return the least.
             </p>
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-muted">

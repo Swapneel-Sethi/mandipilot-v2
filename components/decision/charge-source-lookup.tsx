@@ -57,7 +57,7 @@ export function ChargeSourceLookup({
         kind: "done",
         message: body.message ?? "No sources returned.",
         sources: Array.isArray(body.sources) ? body.sources : [],
-        estimates: Array.isArray(body.estimates) ? body.estimates : [],
+        estimates: Array.isArray(body.estimates) ? body.estimates.filter(estimate => estimate.payer !== "buyer") : [],
         searchedAt: body.searchedAt,
       });
     } catch {

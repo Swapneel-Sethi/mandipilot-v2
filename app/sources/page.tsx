@@ -340,12 +340,9 @@ export default async function SourcesPage() {
       .sort((left, right) => compareText(left.grade, right.grade));
   }
 
-  const assumptions = [...assumptionRegistry.assumptions].sort((left, right) =>
-    compareText(left.id, right.id),
-  );
-  const supervision = assumptions.find(
-    (assumption) => assumption.id === "supervision-cost-maharashtra-apmc",
-  );
+  const assumptions = assumptionRegistry.assumptions
+    .filter((assumption) => assumption.costBearer === "farmer_seller")
+    .sort((left, right) => compareText(left.id, right.id));
   const lasalgaonScoped = assumptions.filter((assumption) =>
     /lasalgaon/i.test(assumption.appliesTo),
   );
@@ -748,7 +745,7 @@ export default async function SourcesPage() {
 
       <Panel
         title="Assumption registry"
-        description={`All ${formatCount(assumptions.length)} validated economic assumptions with source evidence and limitations.`}
+        description={`${formatCount(assumptions.length)} seller-cost assumptions with source evidence and limitations.`}
         action={<Badge variant="outline">Registry {assumptionRegistry.registryVersion}</Badge>}
         flush
         className="mb-4"
@@ -783,32 +780,6 @@ export default async function SourcesPage() {
           <Badge variant="outline">Model assumption</Badge>
         </div>
 
-        {supervision === undefined ? (
-          <Callout tone="neutral" className="mt-4" title="Supervision assumption absent">
-            Maharashtra supervision assumption is not present in the current
-            registry.
-          </Callout>
-        ) : (
-          <div className="mt-4 rounded-panel border border-border bg-canvas p-4">
-            <h3 className="type-meta text-muted">Maharashtra APMC supervision</h3>
-            <p className="mt-1 text-[13px] text-ink">
-              Applied model rate: {formatCount(supervision.value)} bps
-            </p>
-            <p className="mt-1 text-[13px] text-ink">
-              Statutory ceiling:{" "}
-              {formatCount(supervision.range?.max ?? 0)} bps
-            </p>
-            <p className="mt-2 text-[13px] text-ink-soft">
-              {supervision.limitations}
-            </p>
-            <p className="mt-2 text-[12px] leading-4 text-ink-soft">
-              {supervision.legalReference ?? "No legal reference recorded"}
-            </p>
-            <p className="mt-2 text-[12px] leading-4 text-muted">
-              Source: {supervision.sourceTitle}
-            </p>
-          </div>
-        )}
       </Panel>
 
       <Panel
@@ -886,12 +857,6 @@ export default async function SourcesPage() {
           <div>
             <dt className="font-medium text-ink">Seller net realization</dt>
             <dd>= gross sale value − seller borne costs</dd>
-          </div>
-          <div>
-            <dt className="font-medium text-ink">Buyer borne costs</dt>
-            <dd>
-              = tracked separately and excluded from seller net realization
-            </dd>
           </div>
         </dl>
         <ul className="mt-4 space-y-1 text-[13px] leading-[18px] text-ink-soft">
@@ -1061,10 +1026,6 @@ export default async function SourcesPage() {
           <li>
             Lasalgaon schedule rates are reused where destination-specific costs
             are unavailable.
-          </li>
-          <li>
-            The applied supervision model rate is separate from the statutory
-            ceiling.
           </li>
           <li>
             Storage sentinel may mean storage cost is not quantified.

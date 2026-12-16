@@ -82,7 +82,6 @@ export function BasisBar({ data, snapshotDate, className }: BasisBarProps) {
   const marketScoped = assumptions.filter((assumption) =>
     /Lasalgaon APMC|market schedule rate/i.test(assumption.appliesTo),
   );
-  const buyerBorne = data.rows[0]?.buyerBorneCostPaise ?? null;
 
   const items: Array<{ label: string; value: string; meta?: string }> = [
     {
@@ -191,13 +190,6 @@ export function BasisBar({ data, snapshotDate, className }: BasisBarProps) {
                 </li>
               ))}
             </ul>
-          ) : null}
-
-          {buyerBorne !== null ? (
-            <p className="mt-2 text-[12px] leading-4 text-muted">
-              Buyer borne charges of {formatCount(buyerBorne)} paise are
-              excluded from seller net realization.
-            </p>
           ) : null}
 
           <p className="mt-2 text-[12px] leading-4 text-muted">

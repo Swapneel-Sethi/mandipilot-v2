@@ -437,7 +437,7 @@ function ScenarioResultTable({ result }: { result: ScenarioResponse }): React.Re
           <p><strong>Route engine version:</strong> {result.scenario.engineVersion}</p>
           <p><strong>Scenario rounding:</strong> {result.scenario.rounding}</p>
           <p><strong>Delta rounding:</strong> {result.deltas.rounding}</p>
-          {result.warnings.structured.map((warning) => (
+          {result.warnings.structured.filter((warning) => warning.code !== "buyer_borne_excluded").map((warning) => (
             <p key={warning.code}>{ENGINE_WARNING} {warning.message}</p>
           ))}
           {result.scenario.costLines.filter(line => line.category === "storage").map(line => (
@@ -449,14 +449,14 @@ function ScenarioResultTable({ result }: { result: ScenarioResponse }): React.Re
           <p><strong>Assumption registry version:</strong> {result.assumptions.registryVersion}</p>
           <p><strong>Grade:</strong> {result.assumptions.price.grade}</p>
           <p><strong>Price field:</strong> {result.assumptions.price.field}</p>
-          <p><strong>Assumptions used count:</strong> {result.assumptions.used.length}</p>
+          <p><strong>Assumptions used count:</strong> {result.assumptions.used.filter(assumption => !result.scenario.costLines.some(line => line.assumptionId === assumption.id && !line.deductedFromSellerNet)).length}</p>
           <p><strong>Baseline source ID:</strong> <span className="font-mono text-[11px]">{result.baseline.route.price.sourceId}</span></p>
           <p><strong>Scenario source ID:</strong> <span className="font-mono text-[11px]">{result.scenario.price.sourceId}</span></p>
         </div>
         <div className="mt-4">
           <h3 className="type-meta text-muted">Assumptions used</h3>
           <ul className="mt-1 space-y-1">
-            {result.assumptions.used.map((assumption) => (
+            {result.assumptions.used.filter(assumption => !result.scenario.costLines.some(line => line.assumptionId === assumption.id && !line.deductedFromSellerNet)).map((assumption) => (
               <li key={`${assumption.id}-${assumption.version}`} className="text-[12px] leading-4 text-ink-soft">
                 <span className="break-all font-mono text-[11px] text-ink">{assumption.id} · {assumption.version}</span>
                 <span className="block text-[12px] leading-4 text-muted">{assumption.appliesTo}</span>

@@ -162,8 +162,7 @@ function answerPlaceholder(comparisonDisplay: Record<string, unknown> | null): s
     lines.push(`Evidence grade: ${evidenceLevel}.`);
   }
   lines.push(
-    "Buyer borne charges are shown separately and never deducted from seller net realization. " +
-      "Distance is a straight-line Haversine estimate, not road routing.",
+    "Distance is a straight-line Haversine estimate, not road routing.",
   );
 
   return lines.join(" ");
@@ -415,9 +414,6 @@ export function AgentConsole() {
   const recommendedCostDetails = sellerCostDetailsFromArtifact(
     currentArtifact, destinationId, sellerCost,
   );
-  const buyerCost = numberOrNull(
-    comparisonDisplay?.totalBuyerBorneCostPaise,
-  );
   const price = numberOrNull(comparisonDisplay?.pricePaisePerQtl);
   const distance = numberOrNull(comparisonDisplay?.distanceMetres);
   const evidenceLevel = stringOrNull(comparisonDisplay?.evidenceLevel);
@@ -569,12 +565,6 @@ export function AgentConsole() {
                       scope="col"
                       className="type-meta py-2 pr-3 text-right text-muted"
                     >
-                      Buyer costs
-                    </th>
-                    <th
-                      scope="col"
-                      className="type-meta py-2 pr-3 text-right text-muted"
-                    >
                       Net realization
                     </th>
                     <th
@@ -640,11 +630,6 @@ export function AgentConsole() {
                             />
                           ) : null}
                         </td>
-                        <td className="tnum py-2 pr-3 text-right text-[13px] text-ink">
-                          <PaiseValue
-                            paise={numberOrNull(candidate.buyerCostPaise)}
-                          />
-                        </td>
                         <td className="tnum py-2 pr-3 text-right text-[13px] font-medium text-ink">
                           <PaiseValue
                             paise={numberOrNull(candidate.netRealizationPaise)}
@@ -667,10 +652,8 @@ export function AgentConsole() {
               </table>
             </div>
             <p className="mt-3 text-[12px] leading-4 text-muted">
-              Buyer borne charges are shown for completeness and are never
-              deducted from seller net realization. Distance is a straight-line
-              Haversine estimate between validated coordinates, not road
-              distance.
+              Distance is a straight-line Haversine estimate between
+              validated coordinates, not road distance.
             </p>
           </Panel>
         )}
@@ -722,12 +705,6 @@ export function AgentConsole() {
                   {recommendedCostDetails ? (
                     <SellerCostDetails route={recommendedCostDetails} marketName={destinationName} />
                   ) : null}
-                </dd>
-              </div>
-              <div>
-                <dt className="type-meta text-muted">Buyer borne costs</dt>
-                <dd className="tnum type-metric mt-1 text-ink">
-                  <PaiseValue paise={buyerCost} />
                 </dd>
               </div>
               <div>

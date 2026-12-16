@@ -174,55 +174,18 @@ test("assumption disclosures come from validated appliesTo", async () => {
   );
 });
 
-test("five bps supervision is never described as a statutory ceiling", async () => {
+test("buyer supervision is not listed in farmer-facing assumptions", async () => {
   const data = await available();
+  assert.ok(data.rows.every(row => !row.assumptionAppliesTo.some(a => a.id === SUPERVISION_ID)));
   const supervision = getAssumption(SUPERVISION_ID);
-
-  const scope = data.rows[0]?.assumptionAppliesTo.find(
-    (assumption) => assumption.id === SUPERVISION_ID,
-  );
-  assert.ok(scope);
-  assert.match(scope.appliesTo, /five paise per hundred rupees model rate/);
-
   assert.equal(supervision.value, 5);
   assert.equal(supervision.range?.max, 10);
-  assert.equal(supervision.evidenceKind, "model_assumption");
-
-  // Neither the route scope nor the component calls 5 bps the ceiling.
-  const haystack = `${basisText(data)}${BASIS_SOURCE}`.toLowerCase();
-  for (const phrase of [
-    "statutory ceiling is five",
-    "statutory maximum is five",
-    "maximum is five paise",
-    "does not exceed five paise",
-    "ceiling of five paise",
-  ]) {
-    assert.equal(
-      haystack.includes(phrase),
-      false,
-      `"${phrase}" must not appear`,
-    );
-  }
 });
 
-test("ten bps is identified as the statutory ceiling", async () => {
+test("supervision statutory limit remains in the underlying registry", () => {
   const supervision = getAssumption(SUPERVISION_ID);
-  const data = await available();
-  const scope = data.rows[0]?.assumptionAppliesTo.find(
-    (assumption) => assumption.id === SUPERVISION_ID,
-  );
-  assert.ok(scope);
-
   assert.equal(supervision.range?.max, 10);
-  assert.match(scope.appliesTo, /five paise per hundred rupees model rate/);
-  assert.match(
-    supervision.legalReference ?? "",
-    /ten paise per hundred rupees \(10 bps\)/,
-  );
-  assert.match(
-    supervision.range?.note ?? "",
-    /Statutory maximum under s\.34A\(2\)/,
-  );
+  assert.match(supervision.legalReference ?? "", /ten paise per hundred rupees \(10 bps\)/);
 });
 
 test("buyer borne charges are explicitly excluded from seller net", async () => {
@@ -232,11 +195,7 @@ test("buyer borne charges are explicitly excluded from seller net", async () => 
     assert.ok(row.buyerBorneCostPaise > 0);
   }
 
-  assert.match(
-    BASIS_SOURCE,
-    /Buyer borne charges of \{formatCount\(buyerBorne\)\} paise are\s*excluded from seller net realization/,
-  );
-  assert.match(BASIS_SOURCE, /excluded from seller net realization/);
+  assert.doesNotMatch(BASIS_SOURCE, /Buyer borne charges|buyerBorneCostPaise/i);
 
   // Economics are untouched: net is gross minus seller-borne.
   const recommended = data.rows[0];
@@ -570,8 +529,7 @@ test("Lasalgaon disclosure does not imply observed destination charges", () => {
   assert.match(flat, /assumptions\.used and appliesTo/);
   assert.match(flat, /not assumed by the interface/);
 
-  // Buyer-borne exclusion stays intact.
-  assert.match(flat, /excluded from seller net realization/);
+  assert.doesNotMatch(flat, /Buyer borne charges/i);
 });
 
 test("empty and unavailable states are honest", async () => {

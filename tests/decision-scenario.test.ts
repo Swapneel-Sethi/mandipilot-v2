@@ -136,34 +136,18 @@ test("cost composition gross is displayed from the artifact", async () => {
   );
 });
 
-test("cost composition seller cost lines are displayed from the artifact", async () => {
+test("cost composition displays seller cost lines from the artifact", async () => {
   const route = recommendedRoute(await artifact());
-  const sellerLines = route.costLines.filter(
-    (line) => line.deductedFromSellerNet,
-  );
-
-  assert.ok(sellerLines.length > 0);
-  assert.match(
-    COST_SOURCE,
-    /line\.deductedFromSellerNet/,
-  );
-  assert.match(
-    COST_SOURCE,
-    /line\.amountPaise/,
-  );
+  assert.ok(route.costLines.some(line => line.deductedFromSellerNet));
+  assert.match(COST_SOURCE, /<CostBreakdown route=\{route\}/);
+  assert.match(COST_BREAKDOWN_SOURCE, /line\.deductedFromSellerNet/);
+  assert.match(COST_BREAKDOWN_SOURCE, /line\.amountPaise/);
 });
 
-test("cost composition buyer cost lines are displayed from the artifact", async () => {
+test("buyer cost lines remain in verified artifacts but are not displayed in cost composition", async () => {
   const route = recommendedRoute(await artifact());
-  const buyerLines = route.costLines.filter(
-    (line) => !line.deductedFromSellerNet,
-  );
-
-  assert.ok(buyerLines.length > 0);
-  assert.match(
-    COST_SOURCE,
-    /!line\.deductedFromSellerNet/,
-  );
+  assert.ok(route.costLines.some(line => !line.deductedFromSellerNet));
+  assert.doesNotMatch(COST_SOURCE, /Buyer borne costs|totalBuyerBorneCostPaise|buyerLines/);
 });
 
 test("cost composition net realization is displayed from the artifact", async () => {
@@ -203,54 +187,26 @@ test("cost composition conservation relationship is displayed, not calculated", 
   );
 });
 
-test("buyer borne lines are visibly excluded from seller net", () => {
-  assert.match(
-    COST_SOURCE,
-    /Excluded from seller net/,
-  );
-  assert.match(
-    COST_SOURCE,
-    /excluded from seller net/,
-  );
-  assert.match(
-    COST_SOURCE,
-    /never reduce seller net realization/,
-  );
+test("farmer cost composition focuses on seller net", () => {
+  assert.doesNotMatch(COST_SOURCE, /buyer borne/i);
+  assert.match(COST_SOURCE, /Gross sale value minus seller borne costs equals net realization/);
 });
 
-test("assumption scope is rendered from the artifact", async () => {
+test("seller details show the scope and source of seller cost lines", async () => {
   const route = recommendedRoute(await artifact());
   assert.ok(route.assumptions.used.length > 0);
-  assert.match(
-    COST_SOURCE,
-    /route\.assumptions\.used/,
-  );
-  assert.match(
-    COST_SOURCE,
-    /assumption\?\.appliesTo/,
-  );
+  assert.match(COST_BREAKDOWN_SOURCE, /line\.deductedFromSellerNet/);
+  assert.match(COST_SOURCE, /<SellerCostDetails route=\{route\}/);
 });
 
-test("supervision is shown as a 5 bps model rate", () => {
-  assert.match(
-    COST_SOURCE,
-    /bps model rate/,
-  );
-  assert.equal(
-    COST_SOURCE.includes("5 bps statutory ceiling"),
-    false,
-  );
+test("buyer supervision is not shown as a farmer cost", async () => {
+  const route = recommendedRoute(await artifact());
+  assert.ok(route.costLines.some(line => line.assumptionId === "supervision-cost-maharashtra-apmc" && !line.deductedFromSellerNet));
+  assert.doesNotMatch(COST_SOURCE, /Supervision basis|bps model rate/);
 });
 
-test("supervision statutory ceiling is shown separately", () => {
-  assert.match(
-    COST_SOURCE,
-    /bps statutory ceiling/,
-  );
-  assert.match(
-    COST_SOURCE,
-    /assumption\.range\.max/,
-  );
+test("buyer supervision ceiling is not shown in the farmer cost panel", () => {
+  assert.doesNotMatch(COST_SOURCE, /bps statutory ceiling/);
 });
 
 test("cost composition has no paise/rupee inversion", () => {

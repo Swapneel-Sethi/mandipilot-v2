@@ -551,7 +551,6 @@ async function executeCalculateRoute(raw: unknown): Promise<AgentToolExecution> 
         netRealizationPaise: route.netRealizationPaise,
         netPerKgPaise: route.netPerKg.roundedPaise,
         totalSellerBorneCostPaise: route.totalSellerBorneCostPaise,
-        totalBuyerBorneCostPaise: route.totalBuyerBorneCostPaise,
         distanceMetres: route.distance.metres,
         observationDate: route.price.date,
       },
@@ -719,15 +718,12 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
         evidenceLevel: comparison.evidence.level,
         observationDate: recommendedCandidate?.route.price.date ?? null,
         snapshotCapturedAt: comparison.provenance.snapshot.capturedAt,
-        totalBuyerBorneCostPaise:
-          recommendedCandidate?.route.totalBuyerBorneCostPaise ?? null,
         candidates: comparison.candidates.map((candidate) => ({
           rank: candidate.rank,
           marketId: candidate.route.destination.id,
           marketName: candidate.route.destination.name,
           pricePaisePerQtl: candidate.route.price.paisePerQtl,
           sellerCostPaise: candidate.route.totalSellerBorneCostPaise,
-          buyerCostPaise: candidate.route.totalBuyerBorneCostPaise,
           netRealizationPaise: candidate.route.netRealizationPaise,
           netPerKgPaise: candidate.route.netPerKg.roundedPaise,
           distanceMetres: candidate.route.distance.metres,

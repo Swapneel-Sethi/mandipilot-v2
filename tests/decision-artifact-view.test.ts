@@ -480,8 +480,8 @@ test("buyer borne charges are excluded from seller net", async () => {
   }
 
   assert.match(REPORT_SOURCE, /CostComposition/);
-  assert.match(COST_SOURCE, /!line\.deductedFromSellerNet/);
-  assert.match(COST_SOURCE, /Excluded from seller net/);
+  assert.doesNotMatch(COST_SOURCE, /Buyer borne costs|totalBuyerBorneCostPaise/);
+  assert.equal(recommended.route.netRealizationPaise, recommended.route.grossSaleValuePaise - recommended.route.totalSellerBorneCostPaise);
 });
 
 test("snapshot SHA and provenance match the validated snapshot", async () => {

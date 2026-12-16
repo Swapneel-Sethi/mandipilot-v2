@@ -8,7 +8,11 @@ export type SellerCostDetailsData = Pick<
 /** Historical route warnings embedded a Lasalgaon template for other markets.
  * Display unresolved types separately, without asserting that a search occurred. */
 export function displayableSellerCostWarnings(warnings: readonly string[]): string[] {
-  return warnings.filter(warning => !warning.startsWith("Unresolved seller charge:"));
+  return warnings
+    .filter(warning => !warning.startsWith("Unresolved seller charge:") && !warning.startsWith("Buyer market fee is an estimate"))
+    .map(warning => warning.startsWith("Buyer commission is estimated")
+      ? "Commission payer is uncertain: the cited schedule describes a seller charge, but it is not included in this estimate. Confirm the actual payer and rate with the market."
+      : warning);
 }
 
 export function safeSourceUrl(value: unknown): value is string {

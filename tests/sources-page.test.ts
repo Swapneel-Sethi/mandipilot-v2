@@ -211,14 +211,12 @@ test("multi-grade Jamkhed red gram example is derived from repository", () => {
 // Assumptions and scope
 // ---------------------------------------------------------------------------
 
-test("all current assumptions are rendered from the registry", () => {
+test("seller assumptions are rendered from the registry", () => {
   assert.equal(assumptionRegistry.assumptions.length, 17);
   assert.match(SOURCES_SOURCE, /assumptionRegistry\.assumptions/);
+  assert.match(SOURCES_SOURCE, /assumption\.costBearer === "farmer_seller"/);
   assert.match(SOURCES_SOURCE, /assumptions\.map\(/);
-  assert.match(
-    SOURCES_SOURCE,
-    /description=\{`All \$\{formatCount\(assumptions\.length\)\} validated economic assumptions/,
-  );
+  assert.match(SOURCES_SOURCE, /seller-cost assumptions with source evidence and limitations/);
 });
 
 test("assumption evidence kinds are explicit", () => {
@@ -234,26 +232,18 @@ test("assumption evidence kinds are explicit", () => {
   assert.match(SOURCES_SOURCE, /Model assumption/);
 });
 
-test("supervision 5 bps is labelled model rate, not statutory ceiling", () => {
-  const supervision = assumptionRegistry.assumptions.find(
-    (assumption) => assumption.id === "supervision-cost-maharashtra-apmc",
-  );
+test("buyer supervision is not presented as a seller assumption", () => {
+  const supervision = assumptionRegistry.assumptions.find(a => a.id === "supervision-cost-maharashtra-apmc");
   assert.ok(supervision);
+  assert.equal(supervision.costBearer, "buyer_trader");
   assert.equal(supervision.value, 5);
   assert.equal(supervision.range?.max, 10);
-
-  assert.match(SOURCES_SOURCE, /Applied model rate:/);
-  assert.match(SOURCES_SOURCE, /Statutory ceiling:/);
-  assert.equal(
-    SOURCES_SOURCE.includes("5 bps statutory ceiling"),
-    false,
-    "5 bps must not be called the statutory ceiling",
-  );
+  assert.doesNotMatch(SOURCES_SOURCE, /Maharashtra APMC supervision/);
 });
 
-test("supervision statutory ceiling is disclosed separately", () => {
-  assert.match(SOURCES_SOURCE, /supervision\.range\?\.max/);
-  assert.match(SOURCES_SOURCE, /Maharashtra APMC supervision/);
+test("underlying supervision assumption retains its statutory ceiling", () => {
+  const supervision = assumptionRegistry.assumptions.find(a => a.id === "supervision-cost-maharashtra-apmc");
+  assert.equal(supervision?.range?.max, 10);
 });
 
 test("Lasalgaon schedule scope is explicit", () => {
@@ -277,15 +267,10 @@ test("Lasalgaon schedule scope is explicit", () => {
   );
 });
 
-test("buyer borne costs are shown separately from seller net", () => {
-  const buyerBorne = assumptionRegistry.assumptions.filter(
-    (assumption) => assumption.costBearer === "buyer_trader",
-  );
-  assert.ok(buyerBorne.length > 0);
-
-  assert.match(SOURCES_SOURCE, /Buyer borne costs/);
-  assert.match(SOURCES_SOURCE, /excluded from seller net realization/);
-  assert.match(SOURCES_SOURCE, /Not deducted from seller net/);
+test("buyer cost panel is omitted from sources while registry is retained", () => {
+  assert.ok(assumptionRegistry.assumptions.some(a => a.costBearer === "buyer_trader"));
+  assert.doesNotMatch(SOURCES_SOURCE, /<dt className="font-medium text-ink">Buyer borne costs/);
+  assert.match(SOURCES_SOURCE, /assumption\.costBearer === "farmer_seller"/);
 });
 
 test("freight is described as benchmark assumption", () => {

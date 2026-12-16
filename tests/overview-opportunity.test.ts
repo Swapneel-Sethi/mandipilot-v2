@@ -399,7 +399,7 @@ test("assumption scope disclosure is derived from assumptions.used[]", async () 
   // Every scope string comes straight from the verified route result.
   const route = await directRoute(data, row.destinationMarketId);
   assert.deepEqual(
-    route.assumptions.used.map((used) => ({
+    route.assumptions.used.filter((used) => !route.costLines.some(line => line.assumptionId === used.id && !line.deductedFromSellerNet)).map((used) => ({
       id: used.id,
       appliesTo: used.appliesTo,
     })),
@@ -427,25 +427,12 @@ test("Lasalgaon assumption scope is available and its disclosure is supported", 
   );
 });
 
-test("supervision is disclosed as a model rate, not a statutory ceiling", async () => {
+test("buyer supervision remains in route provenance but not farmer assumption scopes", async () => {
   const data = await available();
-  const scope = data.rows[0]?.assumptionAppliesTo.find(
-    (assumption) => assumption.id === SUPERVISION_ID,
-  );
-  assert.ok(scope);
-
-  assert.match(scope.appliesTo, /five paise per hundred rupees model rate/);
-  assert.match(scope.appliesTo, /model rate/);
-  assert.equal(
-    /statutory (maximum|ceiling|cap)/i.test(scope.appliesTo),
-    false,
-    "the disclosed scope must not call 5 bps the statutory ceiling",
-  );
+  const route = await directRoute(data, data.rows[0].destinationMarketId);
+  assert.ok(route.costLines.some(line => line.assumptionId === SUPERVISION_ID && !line.deductedFromSellerNet));
+  assert.ok(data.rows.every(row => !row.assumptionAppliesTo.some(assumption => assumption.id === SUPERVISION_ID)));
 });
-
-// ---------------------------------------------------------------------------
-// Multi grade ambiguity
-// ---------------------------------------------------------------------------
 
 test("multi grade Jamkhed ambiguity is rejected, never collapsed", async () => {
   // Jamkhed red gram exposes FAQ and Non-FAQ. The Overview context is scoped

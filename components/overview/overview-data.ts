@@ -618,10 +618,9 @@ export async function loadOverviewOpportunities(
       evidenceReasonCodes: candidate.evidence.reasons.map(
         (reason) => reason.code,
       ),
-      assumptionAppliesTo: candidate.route.assumptions.used.map((used) => ({
-        id: used.id,
-        appliesTo: used.appliesTo,
-      })),
+      assumptionAppliesTo: candidate.route.assumptions.used
+        .filter((used) => !candidate.route.costLines.some((line) => line.assumptionId === used.id && !line.deductedFromSellerNet))
+        .map((used) => ({ id: used.id, appliesTo: used.appliesTo })),
     }),
   );
 

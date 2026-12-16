@@ -92,3 +92,29 @@ test("Amravati to Nagpur apples: fallback labour and weighing are sourced and in
   assert.equal(route.netRealizationPaise, route.grossSaleValuePaise - sellerTotal);
   assert.equal(route.economicCoverageStatus, "PROVISIONAL");
 });
+
+test("farmer-facing panels omit buyer amounts without concealing seller commission uncertainty", async () => {
+  const source = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const ask = source("../components/ask/agent-console.tsx");
+  const composition = source("../components/decision/cost-composition.tsx");
+  const breakdown = source("../components/decision/seller-cost-details.tsx");
+  const basis = source("../components/overview/basis-bar.tsx");
+  const scenario = source("../components/decision/scenario-lab.tsx");
+  const lookup = source("../components/decision/charge-source-lookup.tsx");
+  for (const text of [ask, composition, breakdown, basis]) {
+    assert.doesNotMatch(text, /Buyer[ -]borne costs|Buyer[ -]borne charges|Buyer costs|totalBuyerBorneCostPaise|buyerCostPaise/i);
+  }
+  assert.match(breakdown, /line\.deductedFromSellerNet/);
+  assert.match(breakdown, /Commission payer is uncertain/);
+  assert.match(lookup, /estimate\.payer !== "buyer"/);
+  assert.match(scenario, /warning\.code !== "buyer_borne_excluded"/);
+  assert.match(scenario, /!line\.deductedFromSellerNet/);
+  const warning = "Buyer commission is estimated from an undated Lasalgaon onion schedule, not a local rate. The schedule states a different payer; buyer incidence is an assumption and requires confirmation.";
+  const [disclosure] = displayableSellerCostWarnings([warning]);
+  assert.match(disclosure, /seller charge.*not included.*Confirm/);
+  assert.deepEqual(displayableSellerCostWarnings(["Buyer market fee is an estimate based on an undated Lasalgaon schedule, not a local rate; exemptions and actual fees may differ."]), []);
+
+  const route = await calculateRouteEconomics({ originMarketId: nashik, destinationMarketId: lasalgaon, commodityId: onion, quantityKg: 10_000 });
+  assert.ok(route.costLines.some(line => !line.deductedFromSellerNet), "historical and verifier metadata is retained");
+  assert.equal(route.netRealizationPaise, route.grossSaleValuePaise - route.totalSellerBorneCostPaise);
+});

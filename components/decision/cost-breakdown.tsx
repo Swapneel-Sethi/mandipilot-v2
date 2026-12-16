@@ -266,7 +266,6 @@ export function CostBreakdown({
         <h2 className="type-section text-ink">Seller borne costs</h2>
         <p className="mt-1 max-w-[72ch] text-[13px] leading-[18px] text-muted">
           Gross sale value minus seller borne costs equals net realization.
-          Buyer borne charges are excluded from seller net realization.
         </p>
       </div>
 
@@ -279,9 +278,6 @@ export function CostBreakdown({
             <span className="tnum font-medium">{rupees(sellerCost)}</span>{" "}
             = farmer net realization{" "}
             <span className="tnum font-medium">{rupees(netRealization)}</span>
-          </p>
-          <p className="mt-1 text-[12px] leading-4 text-muted">
-            Buyer borne costs are excluded from this subtraction.
           </p>
         </div>
 
