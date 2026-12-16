@@ -14,4 +14,4 @@
 
 Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`. Run `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit-guided-options.ts` for the bundled snapshot; pass a verified snapshot file to audit another snapshot. Test the actual production deployment separately.
 
-The checked-in PPT/PDF and `assets/` were created for an older agent UI and historical data. They are not a reliable representation of the current guided product; refresh them before using them for judging.
+The checked-in `assets/` were created for an older agent UI and historical data. They are not a reliable representation of the current guided product; refresh them before presenting.

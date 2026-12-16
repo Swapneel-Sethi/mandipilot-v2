@@ -9,6 +9,6 @@ Check these items against the exact commit and live deployment to be submitted; 
 - [ ] Verify that `/sources` and `/api/sources` identify the current source and method. Describe a third-party mirror as a mirror, not the official API.
 - [ ] Test the live endpoint and the current snapshot; `scripts/audit-guided-options.ts` against the bundled snapshot alone is not a live deployment test.
 - [ ] Read `demo-script.md`, `demo-shot-list.md` and `judge-notes.md` before presenting.
-- [ ] Refresh and verify the old PPT/PDF and screenshots before submitting them: they currently depict an earlier agent-based UI and historical figures.
+- [ ] Capture and verify current screenshots before presenting; the existing screenshots depict an earlier interface and historical figures.
 - [ ] State that prices are dated observations; geographic distances, costs and net returns are estimates, and candidate rankings do not include all markets.
 - [ ] Verify hyperlinks and avoid including credentials or unpublished personal information.

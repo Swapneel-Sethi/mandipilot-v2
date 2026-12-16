@@ -6,4 +6,4 @@
 4. **Decision**: open the full-costs/evidence link. Show verification, assumptions and the scenario lab; do not display buyer charges as seller expenses.
 5. **Sources** (`/sources`): show the actual source method, date and scope. If it says mirror, call it a third-party mirror. Explain district/locality proxies and straight-line distance when applicable.
 
-Commodity availability, values and snapshot source may change, so run the exact demo before recording. The existing `assets/` screenshots and PPT/PDF are historic and show an earlier interface; do not present them as current screenshots.
+Commodity availability, values and snapshot source may change, so run the exact demo before recording. The existing `assets/` screenshots are historic and show an earlier interface; do not present them as current screenshots.

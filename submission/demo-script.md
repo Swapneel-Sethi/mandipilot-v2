@@ -22,4 +22,4 @@ Point out the observed price, estimated seller costs and net for the selected qu
 
 Open `/sources`. Read the actual source, method, observation date and coverage shown there. District origins and some destination coordinates are proxies; when road routing is not configured, distance is straight-line. Explain that freight and some costs are estimates. Do not claim pan-India coverage, current/live prices, all-market ranking, or exact farm-to-yard road distance.
 
-The older checked-in PPT/PDF and screenshots reflect a previous agent-based interface and historic data; they must be refreshed and verified before using them as a current-product demo.
+The older checked-in screenshots reflect a previous agent-based interface and historic data; they must be refreshed and verified before using them as a current-product demo.
