@@ -497,3 +497,16 @@ test("the Nashik onion golden journey still works", async () => {
   assert.equal(verifyDecisionArtifact(artifact).passed, true);
   assert.equal(artifact.verification.checks.length, 18);
 });
+
+test("corrected named market origin is generation-aware", () => {
+  const current = resolveOriginLocation("APMC Dhamngaon-Railway");
+  const previous = resolveOriginLocation("APMC Dhamngaon-Railway", { locationGeneration: "2026-12-16T07:37:15.910Z" });
+  assert.equal(current.status, "resolved");
+  assert.equal(previous.status, "resolved");
+  if (current.status !== "resolved" || previous.status !== "resolved") throw new Error("unreachable");
+  assert.equal(current.origin.latitude, 20.7857563);
+  assert.equal(current.origin.longitude, 78.1400186);
+  assert.equal(current.origin.coordinatePrecision, "town_centroid");
+  assert.equal(previous.origin.latitude, 21.3481232);
+  assert.equal(previous.origin.coordinatePrecision, "administrative_centroid");
+});

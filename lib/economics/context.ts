@@ -5,6 +5,7 @@ import marketLocationsJson from "../../data/market-locations.json" with { type: 
 import { maharashtraRepository } from "../market/maharashtra.ts";
 import { parseMarketLocationRegistry, supportedLocationGeneration } from "../geo/market-locations.ts";
 import { LOCATION_GENERATED_AT, supplementalLocations } from "../geo/supplemental-market-locations.ts";
+import { correctedMarketLocation } from "../geo/market-location-corrections.ts";
 import { bundledMarketRepository, type MarketRepository } from "../market/repository.ts";
 
 const registry = parseMarketLocationRegistry(marketLocationsJson);
@@ -68,12 +69,15 @@ export function createEconomicsContext(repository: MarketRepository) {
     marketCounts.set(key, (marketCounts.get(key) ?? 0) + 1);
   }
   const locationByMarketId = new Map<string, Location>();
+  const originalLocationByMarketId = new Map<string, Location>();
   const locationAvailableAtByMarketId = new Map<string, string>();
   for (const market of snapshot.markets) {
     const key = identity(market.state, market.district, market.name);
     const candidates = byIdentity.get(key);
     if (marketCounts.get(key) === 1 && candidates?.length === 1) {
-      locationByMarketId.set(market.id, { ...candidates[0].location, marketId: market.id });
+      const original = candidates[0].location;
+      originalLocationByMarketId.set(market.id, original);
+      locationByMarketId.set(market.id, { ...correctedMarketLocation(original, LOCATION_GENERATED_AT), marketId: market.id });
       locationAvailableAtByMarketId.set(market.id, candidates[0].availableAt);
     }
   }
@@ -119,6 +123,10 @@ export function createEconomicsContext(repository: MarketRepository) {
     observationById: new Map(snapshot.priceObservations.map(o => [o.id, o])),
     sourceById: new Map(snapshot.sources.map(s => [s.id, s])),
     locationByMarketId,
+    locationForGeneration: (marketId: string, generation: string) => {
+      const original = originalLocationByMarketId.get(marketId);
+      return original === undefined ? undefined : { ...correctedMarketLocation(original, generation), marketId };
+    },
     locationAvailableAtByMarketId,
   };
 }

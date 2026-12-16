@@ -1,5 +1,6 @@
 import { economicsContext, withEconomicsContext } from "../../../lib/economics/context.ts";
 import { ADMINISTRATIVE_PRECISION_GENERATION } from "../../../lib/geo/market-locations.ts";
+import { resolveOriginLocation } from "../../../lib/geo/origin.ts";
 import { repositoryForArtifact } from "../../../lib/market/artifact-repository.ts";
 import { z } from "zod";
 import {
@@ -722,6 +723,25 @@ async function scenarioPost(request: Request): Promise<Response> {
       return errorResponse("INVALID_BASELINE", "This historical decision uses an earlier cost model. Run a new comparison to use the current scenario calculator; the historical decision remains unchanged.", 409);
     }
     const scenarioBaseline = scenarioBaselineFromArtifact(baseline);
+    // A corrected coordinate can materially change freight and ranking. Never
+    // silently recalculate a historic baseline against a different location.
+    const references = [baselineRoute.origin, baselineRoute.destination];
+    const locationChanged = references.some(reference => {
+      if ("originKind" in reference && reference.resolutionMethod === "market_registry") {
+        const current = resolveOriginLocation(reference.canonicalQuery);
+        return current.status !== "resolved" || current.origin.latitude !== reference.latitude ||
+          current.origin.longitude !== reference.longitude || current.origin.sourceUrl !== reference.sourceUrl;
+      }
+      const marketId = "id" in reference ? reference.id : undefined;
+      if (marketId === undefined) return false;
+      const historical = economicsContext().locationForGeneration(marketId, baseline.provenance.marketLocations.generatedAt);
+      const current = economicsContext().locationByMarketId.get(marketId);
+      return historical !== undefined && current !== undefined &&
+        (historical.latitude !== current.latitude || historical.longitude !== current.longitude || historical.sourceUrl !== current.sourceUrl);
+    });
+    if (locationChanged) {
+      return errorResponse("INVALID_BASELINE", "A market coordinate has been corrected since this decision. Run a new comparison before using the current scenario calculator; the historical decision remains unchanged.", 409);
+    }
 
     // 4. Only now is the deterministic scenario engine invoked.
     let result: ScenarioResult;

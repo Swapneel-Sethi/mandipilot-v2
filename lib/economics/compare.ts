@@ -812,7 +812,7 @@ function verifyCoordinateProvenance(
     return `${role} market reference is missing a market identity.`;
   }
 
-  const location = economicsContext().locationByMarketId.get(market.id);
+  const location = economicsContext().locationForGeneration(market.id, locationGeneration);
 
   if (location === undefined) {
     return `${role} market ${market.id} has no validated coordinate record.`;

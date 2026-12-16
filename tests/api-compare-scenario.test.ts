@@ -1376,3 +1376,36 @@ test("named market origins disclose administrative centroids without invalidatin
   assert.equal(result.status, 200, result.raw);
   assert.equal(ScenarioResponseSchema.parse(result.body).verification.passed, true);
 });
+
+test("corrected Dhamangaon location preserves historical verification and rejects stale scenarios", async () => {
+  const legacy = JSON.parse(readFileSync(new URL("./fixtures/decision-legacy-dhamangaon-location.json", import.meta.url), "utf8")) as DecisionArtifact;
+  assert.equal(verifyDecisionArtifact(legacy).passed, true);
+  assert.equal(legacy.rankedCandidates[0].route.destination.latitude, 21.3481232);
+  const oldScenario = await postScenarioBody({ baseline: legacy, overrides: { storageDays: 30 } });
+  assert.equal(oldScenario.status, 409, oldScenario.raw);
+  assert.match(errorOf(oldScenario.body).message, /coordinate has been corrected/);
+
+  const comparison = await compareRouteDestinations(legacy.request);
+  const corrected = comparison.candidates.find(candidate => candidate.route.destination.id === legacy.recommendation.destinationMarketId);
+  assert.ok(corrected);
+  assert.equal(corrected.route.destination.latitude, 20.7857563);
+  assert.equal(corrected.route.destination.longitude, 78.1400186);
+  assert.equal(corrected.route.destination.coordinatePrecision, "town_centroid");
+  assert.equal(verifyDecisionEvidence(comparison).passed, true);
+  const forged = structuredClone(comparison);
+  forged.provenance.marketLocations.generatedAt = legacy.provenance.marketLocations.generatedAt;
+  assert.ok(verifyDecisionEvidence(forged).failedCheckIds.includes("coordinate_provenance"));
+  const tampered = structuredClone(comparison);
+  const destination = tampered.candidates.find(candidate => candidate.route.destination.id === legacy.recommendation.destinationMarketId)!.route.destination;
+  destination.latitude = 21.3481232;
+  destination.longitude = 77.4313607;
+  assert.ok(verifyDecisionEvidence(tampered).failedCheckIds.includes("coordinate_provenance"));
+
+  const api = await postCompareBody({ ...legacy.request, quantityUnit: "kg" });
+  assert.equal(api.status, 200, api.raw);
+  const fresh = CompareResponseSchema.parse(api.body).decisionArtifact;
+  assert.equal(verifyDecisionArtifact(fresh).passed, true);
+  const scenario = await postScenarioBody({ baseline: fresh, overrides: { storageDays: 30 } });
+  assert.equal(scenario.status, 200, scenario.raw);
+  assert.equal(ScenarioResponseSchema.parse(scenario.body).verification.passed, true);
+});

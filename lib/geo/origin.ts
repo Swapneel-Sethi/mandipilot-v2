@@ -11,6 +11,7 @@ import {
   reportedMarketCoordinatePrecision,
 } from "./market-locations.ts";
 import { LOCATION_GENERATED_AT } from "./supplemental-market-locations.ts";
+import { correctedMarketLocation } from "./market-location-corrections.ts";
 import {
   normalizeOriginQuery,
   parseOriginLocationRegistry,
@@ -249,24 +250,25 @@ export function resolveOriginLocation(
       // silently collapsed into one origin.
       const [first] = markets;
       if (markets.length === 1 && first !== undefined) {
-        const precision = reportedMarketCoordinatePrecision(first, options.locationGeneration ?? LOCATION_GENERATED_AT);
+        const location = correctedMarketLocation(first, options.locationGeneration ?? LOCATION_GENERATED_AT);
+        const precision = reportedMarketCoordinatePrecision(location, options.locationGeneration ?? LOCATION_GENERATED_AT);
         return {
           status: "resolved",
           origin: {
             originKind: "geographic",
-            resolvedLabel: first.canonicalMarketName,
+            resolvedLabel: location.canonicalMarketName,
             canonicalQuery: key,
-            district: first.district,
-            state: first.state,
-            latitude: first.latitude,
-            longitude: first.longitude,
+            district: location.district,
+            state: location.state,
+            latitude: location.latitude,
+            longitude: location.longitude,
             coordinatePrecision: precision === "administrative_area_centroid" ? "administrative_centroid" : precision,
-            source: first.source,
-            sourceUrl: first.sourceUrl,
-            capturedAt: first.capturedAt,
+            source: location.source,
+            sourceUrl: location.sourceUrl,
+            capturedAt: location.capturedAt,
             resolutionMethod: "market_registry",
-            geocodingQuery: first.geocodingQuery,
-            displayName: first.displayName,
+            geocodingQuery: location.geocodingQuery,
+            displayName: location.displayName,
             warnings: [
               "Origin coordinates come from the validated market location registry for the named market.",
             ],

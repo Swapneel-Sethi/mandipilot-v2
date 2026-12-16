@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-16T07:49:42.868Z",
+  "corrections": [
+    {
+      "registeredAt": "2026-12-16T07:49:42.868Z",
+      "previousSha256": "115b3c32d0d8371877d8228d01acf127ed165c456f147bf2b2429f4022411fb1",
+      "correctedSha256": "3c0d7ba80618fe2fb0ef04df20c7f06106e350b27f53e97129350b1828fe7cc1",
+      "location": {
+        "marketId": "mkt-maharashtra-amarawati-apmc-dhamngaon-railway-92d2cf692d",
+        "canonicalMarketName": "APMC Dhamngaon-Railway",
+        "district": "Amarawati",
+        "state": "Maharashtra",
+        "latitude": 20.7857563,
+        "longitude": 78.1400186,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/245691085",
+        "capturedAt": "2026-12-16T07:49:42.868Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 245691085,
+        "displayName": "Dhamangaon, Dhamangaon Railway, Amravati, Maharashtra, 444717, India",
+        "geocodingQuery": "Dhamangaon, Amravati, Maharashtra, India",
+        "matchReason": "Reviewed Dhamangaon Railway town centroid, not an APMC premises point. Earlier registry point was a different Dhamangaon in Achalpur; APMC market locality: https://www.apmcdhamangaonrly.com/en/contact-en/contact-details-en"
+      }
+    }
+  ]
+}
