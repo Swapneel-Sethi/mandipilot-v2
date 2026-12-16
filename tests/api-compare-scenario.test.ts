@@ -1409,3 +1409,40 @@ test("corrected Dhamangaon location preserves historical verification and reject
   assert.equal(scenario.status, 200, scenario.raw);
   assert.equal(ScenarioResponseSchema.parse(scenario.body).verification.passed, true);
 });
+
+test("Nashik submarkets use their own localities without rewriting historical decisions", async () => {
+  const legacy = JSON.parse(readFileSync(new URL("./fixtures/decision-legacy-nashik-submarkets.json", import.meta.url), "utf8")) as DecisionArtifact[];
+  const expected: Record<string, [number, number]> = {
+    "Lasalgaon(Niphad)": [20.0796924, 74.1071124],
+    "Lasalgaon(Vinchur)": [20.1053152, 74.2252387],
+    "Pimpalgaon Baswant(Saykheda)": [20.0161966, 74.0090789],
+  };
+  for (const artifact of legacy) {
+    assert.equal(verifyDecisionArtifact(artifact).passed, true, JSON.stringify(verifyDecisionArtifact(artifact).failedCheckIds));
+    const historicDestination = artifact.rankedCandidates.find(candidate => candidate.route.destination.name in expected)!.route.destination;
+    const comparison = await compareRouteDestinations(artifact.request);
+    const destination = comparison.candidates.find(candidate => candidate.route.destination.id === historicDestination.id)!.route.destination;
+    assert.deepEqual([destination.latitude, destination.longitude], expected[destination.name]);
+    assert.notDeepEqual([destination.latitude, destination.longitude], [historicDestination.latitude, historicDestination.longitude]);
+    assert.equal(destination.coordinatePrecision, "town_centroid");
+    assert.equal(verifyDecisionEvidence(comparison).passed, true);
+    const forgery = structuredClone(comparison);
+    forgery.provenance.marketLocations.generatedAt = artifact.provenance.marketLocations.generatedAt;
+    assert.ok(verifyDecisionEvidence(forgery).failedCheckIds.includes("coordinate_provenance"));
+
+    const oldScenario = await postScenarioBody({ baseline: artifact, overrides: { storageDays: 30 } });
+    if (artifact.recommendation.destinationMarketId === historicDestination.id) {
+      assert.equal(oldScenario.status, 409, oldScenario.raw);
+      assert.match(errorOf(oldScenario.body).message, /coordinate has been corrected/);
+    } else {
+      assert.equal(oldScenario.status, 200, oldScenario.raw);
+      assert.equal(ScenarioResponseSchema.parse(oldScenario.body).verification.passed, true);
+    }
+    const response = await postCompareBody({ ...artifact.request, quantityUnit: "kg" });
+    assert.equal(response.status, 200, response.raw);
+    const fresh = CompareResponseSchema.parse(response.body).decisionArtifact;
+    const scenario = await postScenarioBody({ baseline: fresh, overrides: { storageDays: 30 } });
+    assert.equal(scenario.status, 200, scenario.raw);
+    assert.equal(ScenarioResponseSchema.parse(scenario.body).verification.passed, true);
+  }
+});

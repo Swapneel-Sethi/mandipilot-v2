@@ -10,6 +10,7 @@ export const HISTORICAL_LOCATION_GENERATED_AT = [
   "2026-12-15T22:13:36.742Z",
   "2026-12-15T22:29:39.112Z",
   "2026-12-16T07:37:15.910Z",
+  "2026-12-16T07:49:42.868Z",
 ] as const;
 export function supportedLocationGeneration(value: string, current: string): boolean {
   return value === current || HISTORICAL_LOCATION_GENERATED_AT.some(item => item === value);

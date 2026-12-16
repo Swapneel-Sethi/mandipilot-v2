@@ -510,3 +510,23 @@ test("corrected named market origin is generation-aware", () => {
   assert.equal(previous.origin.latitude, 21.3481232);
   assert.equal(previous.origin.coordinatePrecision, "administrative_centroid");
 });
+
+test("submarket origins use locality proxies and retain the prior generation", () => {
+  for (const [query, latitude, longitude] of [
+    ["Lasalgaon(Niphad)", 20.0796924, 74.1071124],
+    ["Lasalgaon(Vinchur)", 20.1053152, 74.2252387],
+    ["Pimpalgaon Baswant(Saykheda)", 20.0161966, 74.0090789],
+  ] as const) {
+    const now = resolveOriginLocation(query);
+    const old = resolveOriginLocation(query, { locationGeneration: "2026-12-16T07:49:42.868Z" });
+    assert.equal(now.status, "resolved");
+    assert.equal(old.status, "resolved");
+    if (now.status !== "resolved" || old.status !== "resolved") throw new Error("unreachable");
+    assert.deepEqual([now.origin.latitude, now.origin.longitude], [latitude, longitude]);
+    assert.notDeepEqual([now.origin.latitude, now.origin.longitude], [old.origin.latitude, old.origin.longitude]);
+    assert.equal(now.origin.coordinatePrecision, "town_centroid");
+  }
+  const previouslyCorrected = resolveOriginLocation("APMC Dhamngaon-Railway", { locationGeneration: "2026-12-16T07:49:42.868Z" });
+  assert.equal(previouslyCorrected.status, "resolved");
+  if (previouslyCorrected.status === "resolved") assert.equal(previouslyCorrected.origin.latitude, 20.7857563);
+});

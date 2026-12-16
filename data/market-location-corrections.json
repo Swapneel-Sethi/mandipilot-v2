@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-16T07:49:42.868Z",
+  "generatedAt": "2026-12-16T07:59:07.101Z",
   "corrections": [
     {
       "registeredAt": "2026-12-16T07:49:42.868Z",
@@ -23,6 +23,75 @@
         "displayName": "Dhamangaon, Dhamangaon Railway, Amravati, Maharashtra, 444717, India",
         "geocodingQuery": "Dhamangaon, Amravati, Maharashtra, India",
         "matchReason": "Reviewed Dhamangaon Railway town centroid, not an APMC premises point. Earlier registry point was a different Dhamangaon in Achalpur; APMC market locality: https://www.apmcdhamangaonrly.com/en/contact-en/contact-details-en"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:59:07.101Z",
+      "previousSha256": "9d1db78d3563f4c1286488af3126b0962a44d7a4acabbe6e1abe01b18704e020",
+      "correctedSha256": "f2113175aee78d870b24b3054e0ee785643ba4090a7102b3a162b6074f0015fc",
+      "location": {
+        "marketId": "mkt-maharashtra-nashik-lasalgaon-niphad-4191a95e3d",
+        "canonicalMarketName": "Lasalgaon(Niphad)",
+        "district": "Nashik",
+        "state": "Maharashtra",
+        "latitude": 20.0796924,
+        "longitude": 74.1071124,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/650711320",
+        "capturedAt": "2026-12-16T07:59:07.101Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 650711320,
+        "displayName": "Niphad, Niphad Taluka, Nashik District, Maharashtra, 422230, India",
+        "geocodingQuery": "Niphad, Nashik, Maharashtra, India",
+        "matchReason": "Reviewed sub-market locality proxy, not market premises; parent-market centroid was previously used. Locality corroboration: https://apmclasalgaon.com/eng/niphad.php"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:59:07.101Z",
+      "previousSha256": "261dab9bef8307dc5dc1be919ff764430206a3aa14da53f869b2fa508a992b8c",
+      "correctedSha256": "a27da2df114f6ae467bf7db5c9f4dd502c5d93842034260eb908a3f4b05a85d2",
+      "location": {
+        "marketId": "mkt-maharashtra-nashik-lasalgaon-vinchur-96d8a1f996",
+        "canonicalMarketName": "Lasalgaon(Vinchur)",
+        "district": "Nashik",
+        "state": "Maharashtra",
+        "latitude": 20.1053152,
+        "longitude": 74.2252387,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/4026062333",
+        "capturedAt": "2026-12-16T07:59:07.101Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 4026062333,
+        "displayName": "Vinchur, Niphad Taluka, Nashik District, Maharashtra, 422305, India",
+        "geocodingQuery": "Vinchur, Niphad, Nashik, Maharashtra, India",
+        "matchReason": "Reviewed sub-market locality proxy, not market premises; parent-market centroid was previously used. Locality corroboration: https://apmclasalgaon.com/eng/vinchur.php"
+      }
+    },
+    {
+      "registeredAt": "2026-12-16T07:59:07.101Z",
+      "previousSha256": "13f75f2aa66744b899c303c9cfbe68c8b5a27b843efb8d0fc5cd6d62e942f090",
+      "correctedSha256": "4bedc679c746586c28e3dbb8a0c910262ca3dac233ae4bb41b3eec858ce2d108",
+      "location": {
+        "marketId": "mkt-maharashtra-nashik-pimpalgaon-baswant-saykheda-cc01a0c8a0",
+        "canonicalMarketName": "Pimpalgaon Baswant(Saykheda)",
+        "district": "Nashik",
+        "state": "Maharashtra",
+        "latitude": 20.0161966,
+        "longitude": 74.0090789,
+        "source": "openstreetmap_nominatim",
+        "sourceUrl": "https://www.openstreetmap.org/node/3062694614",
+        "capturedAt": "2026-12-16T07:59:07.101Z",
+        "distanceMethod": "haversine_town_centroid",
+        "coordinatePrecision": "town_centroid",
+        "osmType": "node",
+        "osmId": 3062694614,
+        "displayName": "Saikheda, Niphad Taluka, Nashik District, Maharashtra, 422201, India",
+        "geocodingQuery": "Saikheda, Nashik, Maharashtra, India",
+        "matchReason": "Reviewed sub-market locality proxy, not market premises; parent-market centroid was previously used. Locality corroboration: https://apmclasalgaon.com/eng/about.php"
       }
     }
   ]

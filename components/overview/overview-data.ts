@@ -390,13 +390,24 @@ function buildContext(
   };
 }
 
+/** Select by distance and market identity, never by coordinate uniqueness. */
+export function selectNearestOpportunityMarkets(
+  candidates: ReadonlyArray<{ marketId: string; distanceMetres: number }>,
+): string[] {
+  return [...candidates]
+    .sort((left, right) => left.distanceMetres - right.distanceMetres || left.marketId.localeCompare(right.marketId))
+    .slice(0, OVERVIEW_OPPORTUNITY_DESTINATION_LIMIT)
+    .map(candidate => candidate.marketId);
+}
+
 /**
  * Ranked route opportunities for the Overview.
  *
  * Destination selection is structural, never a hand-picked list: only markets
  * in the origin's district that have a validated coordinate record and a
- * current observation resolvable by the route engine are considered, distinct
- * coordinate pairs are kept once, and the nearest few are compared. Rank order,
+ * current observation resolvable by the route engine are considered. Distinct
+ * market identities remain separate even when coordinates coincide, and the
+ * nearest few are compared. Rank order,
  * economics, and evidence grade all come from the existing comparison engine;
  * nothing is recomputed here.
  */
@@ -531,17 +542,8 @@ export async function loadOverviewOpportunities(
   }
 
   // Nearest eligible markets, with ascending market id breaking ties. No
-  // coordinate deduplication: the current snapshot has three distinct
-  // Lasalgaon market records on one coordinate pair, and deduplicating them
-  // would silently drop two valid markets.
-  const selected = [...candidates]
-    .sort(
-      (left, right) =>
-        left.distanceMetres - right.distanceMetres ||
-        left.marketId.localeCompare(right.marketId),
-    )
-    .slice(0, OVERVIEW_OPPORTUNITY_DESTINATION_LIMIT)
-    .map((candidate) => candidate.marketId);
+  // coordinate deduplication: colocated markets remain distinct observations.
+  const selected = selectNearestOpportunityMarkets(candidates);
 
   if (selected.length < 2) {
     return {

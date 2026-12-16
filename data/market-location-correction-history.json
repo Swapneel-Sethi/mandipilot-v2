@@ -4,6 +4,21 @@
       "generatedAt": "2026-12-16T07:49:42.868Z",
       "marketId": "mkt-maharashtra-amarawati-apmc-dhamngaon-railway-92d2cf692d",
       "sha256": "3c0d7ba80618fe2fb0ef04df20c7f06106e350b27f53e97129350b1828fe7cc1"
+    },
+    {
+      "generatedAt": "2026-12-16T07:59:07.101Z",
+      "marketId": "mkt-maharashtra-nashik-lasalgaon-niphad-4191a95e3d",
+      "sha256": "f2113175aee78d870b24b3054e0ee785643ba4090a7102b3a162b6074f0015fc"
+    },
+    {
+      "generatedAt": "2026-12-16T07:59:07.101Z",
+      "marketId": "mkt-maharashtra-nashik-lasalgaon-vinchur-96d8a1f996",
+      "sha256": "a27da2df114f6ae467bf7db5c9f4dd502c5d93842034260eb908a3f4b05a85d2"
+    },
+    {
+      "generatedAt": "2026-12-16T07:59:07.101Z",
+      "marketId": "mkt-maharashtra-nashik-pimpalgaon-baswant-saykheda-cc01a0c8a0",
+      "sha256": "4bedc679c746586c28e3dbb8a0c910262ca3dac233ae4bb41b3eec858ce2d108"
     }
   ]
 }

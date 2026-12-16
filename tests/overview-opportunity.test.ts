@@ -8,6 +8,7 @@ import {
   OVERVIEW_DEFAULT_PRICE_FIELD,
   OVERVIEW_DEFAULT_QUANTITY_KG,
   loadOverviewOpportunities,
+  selectNearestOpportunityMarkets,
 } from "../components/overview/overview-data.ts";
 import { compareRouteDestinations } from "../lib/economics/compare.ts";
 import type { OverviewOpportunities } from "../components/overview/overview-data.ts";
@@ -151,12 +152,13 @@ test("rank ordering equals the comparison engine output for the same inputs", as
   );
 });
 
-test("APMC Sinner and APMC Lasalgaon both appear when valid", async () => {
+test("APMC Sinner and eligible Lasalgaon submarkets appear within the nearest cap", async () => {
   const data = await available();
   const names = data.rows.map((row) => row.destinationMarketName);
 
   assert.ok(names.includes("APMC Sinner"), names.join(", "));
-  assert.ok(names.includes("APMC Lasalgaon"), names.join(", "));
+  assert.ok(names.includes("Lasalgaon(Niphad)"), names.join(", "));
+  assert.ok(names.includes("Lasalgaon(Vinchur)"), names.join(", "));
 
   assert.equal(data.rows[0]?.destinationMarketName, "APMC Sinner");
   assert.equal(data.recommendedRank, 1);
@@ -405,13 +407,11 @@ test("assumption scope disclosure is derived from assumptions.used[]", async () 
   );
 });
 
-test("Lasalgaon assumption scope is visible", async () => {
+test("Lasalgaon assumption scope is available and its disclosure is supported", async () => {
   const data = await available();
-  const scopes = new Set(
-    data.rows.flatMap((row) =>
-      row.assumptionAppliesTo.map((assumption) => assumption.appliesTo),
-    ),
-  );
+  // The nearest-four selection may not include the main Lasalgaon market.
+  const route = await directRoute(data, LASALGAON);
+  const scopes = new Set(route.assumptions.used.map(assumption => assumption.appliesTo));
 
   const marketScoped = [...scopes].filter((scope) =>
     /Lasalgaon APMC|market schedule rate/i.test(scope),
@@ -959,9 +959,7 @@ test("coordinate deduplication is removed so distinct markets survive", async ()
   const data = await available();
   const names = data.rows.map((row) => row.destinationMarketName);
 
-  // The current snapshot has three distinct Lasalgaon market records on one
-  // coordinate pair. Deduplicating by coordinates dropped two of them, so the
-  // loader preserves market identity by market id.
+  // Market identity, not coordinates, determines whether a row survives.
   const rawLoader = readFileSync(
     new URL("../components/overview/overview-data.ts", import.meta.url),
     "utf8",
@@ -987,41 +985,18 @@ test("coordinate deduplication is removed so distinct markets survive", async ()
   );
 });
 
-test("distinct markets sharing coordinates remain separate candidates", async () => {
-  const data = await available();
-
-  const byCoordinates = new Map<string, string[]>();
-  for (const row of data.rows) {
-    const route = await calculateRouteEconomics({
-      originMarketId: data.context.originMarketId,
-      destinationMarketId: row.destinationMarketId,
-      commodityId: data.context.commodityId,
-      quantityKg: data.context.quantityKg,
-    });
-    const key = `${route.destination.latitude}|${route.destination.longitude}`;
-    if (!byCoordinates.has(key)) {
-      byCoordinates.set(key, []);
-    }
-    byCoordinates.get(key)?.push(row.destinationMarketId);
-  }
-
-  const shared = [...byCoordinates.values()].filter((ids) => ids.length > 1);
-  assert.equal(shared.length, 1, "one shared coordinate pair in the selection");
-  assert.equal(shared[0]?.length, 2, "two distinct markets on it");
-
-  // They are distinct markets with distinct observations, not duplicates.
-  for (const marketId of shared[0] ?? []) {
-    const observations = marketRepository.getPriceObservations({
-      marketId,
-      commodityId: data.context.commodityId,
-    });
-    assert.equal(observations.length, 1);
-    const row = data.rows.find(
-      (item) => item.destinationMarketId === marketId,
-    );
-    assert.ok(row);
-    assert.equal(row.observationId, observations[0]?.id);
-  }
+test("distinct markets sharing coordinates remain separate candidates", () => {
+  // The selector receives distance, not coordinates: identical distance is
+  // necessary for colocated markets but must never collapse their identities.
+  const candidates = [
+    { marketId: "market-b", distanceMetres: 100 },
+    { marketId: "market-a", distanceMetres: 100 },
+    { marketId: "market-c", distanceMetres: 200 },
+    { marketId: "market-d", distanceMetres: 300 },
+    { marketId: "market-e", distanceMetres: 400 },
+  ];
+  assert.deepEqual(selectNearestOpportunityMarkets(candidates), ["market-a", "market-b", "market-c", "market-d"]);
+  assert.deepEqual(candidates.map(candidate => candidate.marketId), ["market-b", "market-a", "market-c", "market-d", "market-e"]);
 });
 
 test("no real market is removed from the eligible pool by selection", async () => {
