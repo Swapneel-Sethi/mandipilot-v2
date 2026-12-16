@@ -45,6 +45,10 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
+          if ! preflight=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e 'import {readFileSync} from "node:fs"; import {createMarketRepository} from "./lib/market/repository.ts"; try {createMarketRepository(JSON.parse(readFileSync("snapshot.json","utf8"))); console.log("ok")} catch (e) {console.log(JSON.stringify({message:e.message,details:e.details})); process.exit(1)}' 2>&1); then
+            echo "::error title=Snapshot preflight::$preflight"
+            exit 1
+          fi
           if output=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit-guided-options.ts snapshot.json 2>&1); then
             echo "$output"
             echo "::warning title=Guided audit::$output"
