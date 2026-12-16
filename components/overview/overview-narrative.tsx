@@ -34,7 +34,7 @@ const STEPS = [
   {
     step: "3",
     title: "Destinations must have evidence",
-    body: "Only markets with a validated official price observation for that commodity and validated coordinates become candidates.",
+    body: "Only markets with a validated price observation for that commodity and validated coordinates become candidates.",
   },
   {
     step: "4",
@@ -131,7 +131,7 @@ export function OverviewNarrative({
 
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-4 lg:grid-cols-4">
           <div>
-            <dt className="type-meta text-muted">Official source</dt>
+            <dt className="type-meta text-muted">Dataset</dt>
             <dd className="mt-1 text-[12px] leading-[17px] text-ink">
               {snapshot.sourceTitle}
             </dd>
@@ -184,14 +184,14 @@ export function OverviewNarrative({
           <div>
             <p className="type-meta text-muted">Market prices</p>
             <p className="mt-1 text-[12px] leading-[17px] text-ink-soft">
-              Ministry of Agriculture and Farmers Welfare, via{" "}
+              {snapshot.publisher}, via{" "}
               <a
                 href={snapshot.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-action-strong hover:underline"
               >
-                data.gov.in
+                recorded source
               </a>
               . Captured snapshot, not a live feed.
             </p>

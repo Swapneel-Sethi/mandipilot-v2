@@ -1,171 +1,25 @@
-# MandiPilot v2 — three minute demo script
+# MandiPilot — guided demo
 
-Rack It Up 2026 · Production: https://mandipilot-v2.vercel.app
+Production: https://mandipilot-v2.vercel.app · Source: https://github.com/Swapneel-Sethi/mandipilot-v2/tree/arena/90483448-mandipilot-v2
 
-Total: 3:00. Every number in this script was read from the live production API on
-2026-12-13 and is reproducible with the request in `judge-notes.md`.
+**Before presenting:** open the live site, check `/sources` for the active observation date and source method, then run the demonstration once. The active snapshot, available commodity varieties, prices and markets change after refresh. Do not read old numerical examples or prior screenshots as current results.
 
----
+## 1. Problem
 
-## 0:00 — 0:20 · The problem
+A higher reported mandi price does not necessarily mean the seller keeps more after freight and other seller-borne costs. MandiPilot compares estimated seller net rather than the headline price alone.
 
-**Say:**
+## 2. Compare markets
 
-> A farmer with ten tonnes of onions sees one number per market: the modal price.
-> That is not what they keep. Freight, commission, market charges, labour and
-> handling are deducted after the sale, and they grow with distance.
->
-> So the question is not "which mandi shows the highest price". It is "where do I
-> actually keep the most money". MandiPilot answers that second question, and it
-> refuses to guess.
+Open `/ask`. Select an available commodity and variety (for example Red Onion if present), enter **100 quintals**, and select **Nashik**. Press **Compare markets**. The list includes only commodity varieties with matching dated and graded price observations at two or more mapped markets.
 
-**Show:** production home page. Do not scroll.
+Point to the observation date and the stated source. A source labelled a third-party mirror is not a direct government API response. The app prefers eligible markets in the origin district and otherwise broadens to Maharashtra; it ranks up to four nearby eligible markets, not every market.
 
----
+## 3. Seller return and evidence
 
-## 0:20 — 0:40 · Open the Ask surface
+Point out the observed price, estimated seller costs and net for the selected quantity. A negative amount is an **estimated loss**, not an error. Open **View full costs and evidence** to show the Decision Artifact, assumptions and verification. The result is an estimate, not a promise or a live quote; unknown charges and payer uncertainty remain disclosed.
 
-**Do:** open `https://mandipilot-v2.vercel.app/ask`
+## 4. Limitations and source
 
-**Say:**
+Open `/sources`. Read the actual source, method, observation date and coverage shown there. District origins and some destination coordinates are proxies; when road routing is not configured, distance is straight-line. Explain that freight and some costs are estimates. Do not claim pan-India coverage, current/live prices, all-market ranking, or exact farm-to-yard road distance.
 
-> This is the Ask surface. It is an agent, but the agent is not the source of
-> truth. It can only call deterministic tools, and it is forbidden from producing
-> a monetary value itself.
-
-**Point at:** the prompt field.
-
----
-
-## 0:40 — 1:15 · The golden question
-
-**Do:** type exactly:
-
-```text
-I have 10 tonnes of onions in Nashik. Where should I sell?
-```
-
-**Press enter. Let the run complete.**
-
-**Say while it runs:**
-
-> Watch the tool calls. First it resolves canonical market and commodity IDs from
-> the official snapshot. Then it calls the comparison engine.
-
-**When the answer lands, point at the tool result, not the prose:**
-
-> The agent's sentences are explanation. Every numeric literal in model prose is
-> stripped before it reaches the browser and replaced with "the deterministic
-> value". The figures you can trust come from the tool result panel and from the
-> Decision Artifact.
-
----
-
-## 1:15 — 1:45 · Why the winner wins
-
-**Do:** open the decision page linked from the answer, or use the deterministic
-comparison in `/markets` with these two destinations:
-
-```text
-Origin:      APMC Nasik
-Commodity:   Onion, Red · Local grade · modal price
-Quantity:    10,000 kg
-Destinations: Amrawati (Frui & Veg. Market) and APMC Manmad
-```
-
-**Say:**
-
-> Here is the whole argument in two rows.
->
-> Amrawati quotes 2,100 rupees per quintal. Manmad quotes 2,000. Amrawati looks
-> better by 100 rupees a quintal.
->
-> Amrawati is 425.9 km away, so the seller borne cost is 25,282 rupees and 42
-> paise. Manmad is 72.9 km away, so the cost is 11,537 rupees and 81 paise.
->
-> Net realization: Manmad 188,462 rupees 19 paise. Amrawati 184,717 rupees 58
-> paise.
->
-> The higher price loses by 3,744 rupees 61 paise. That is the product.
-
-**Point at:** gross sale value, seller borne cost, net realization, distance.
-
----
-
-## 1:45 — 2:05 · Verification and the Decision Artifact
-
-**Do:** scroll to the verification panel on the decision page.
-
-**Say:**
-
-> This is not a chat transcript. It is a Decision Artifact, version 1.1.0. Its ID
-> is content addressed with SHA-256, so tampering breaks verification.
->
-> Eighteen deterministic checks ran: schema, price evidence, route arithmetic,
-> buyer borne exclusion, coordinate provenance, ranking consistency, artifact ID
-> recomputation. All eighteen passed. Evidence level: medium, because the
-> coordinates are town centroids and the distance is Haversine, not road
-> distance.
-
-**Do:** click **Copy JSON** next to the Verified badge.
-
-**Say:**
-
-> Copy JSON copies the exact verified artifact object, through one serializer.
-> It does not rebuild the artifact from the model's prose, and it does not
-> recompute a single paisa.
-
-**Point at:** the small "Copied" status.
-
----
-
-## 2:05 — 2:35 · Provenance, in one screen
-
-**Do:** open `https://mandipilot-v2.vercel.app/sources`
-
-**Say:**
-
-> Provenance is a product surface, not a paragraph in the README.
->
-> The snapshot is 17,357 observations across 1,851 markets and 854 commodities,
-> captured from the Ministry of Agriculture's Agmarknet daily mandi dataset. The
-> snapshot hash is verified when the repository loads. It is a captured snapshot,
-> not a live feed, and the product says so.
->
-> Coordinates cover 173 markets, from OpenStreetMap, with the licence recorded.
-> 1,678 markets remain unresolved, and the system refuses to guess them.
->
-> Twelve versioned assumptions, each with payer, scope and evidence kind.
-
----
-
-## 2:35 — 3:00 · Close
-
-**Say:**
-
-> MandiPilot does not show the highest mandi price. It determines where a farmer
-> achieves the best seller net realization after the costs that apply, using
-> official market data, deterministic economics, explicit provenance,
-> verification, and an agent that explains the result without ever becoming the
-> source of truth.
->
-> Live at mandipilot-v2.vercel.app. Source on GitHub. Thank you.
-
-**Show:** home page or the decision artifact page. Stop talking.
-
----
-
-## If the agent is slow or unavailable
-
-Do not improvise numbers and do not wait silently past 2:15.
-
-1. Say: "The agent is a network call. The economics are not."
-2. Go straight to `/markets`, run the same comparison manually.
-3. Everything after 1:15 in this script is unchanged, because the comparison,
-   the Decision Artifact, the verification and Copy JSON are all deterministic
-   and do not depend on the model.
-
-## If Copy JSON is blocked by the browser
-
-Say: "Clipboard permission is a browser control." Then open the artifact ID on
-the decision page and continue. Do not claim the copy succeeded.
+The older checked-in PPT/PDF and screenshots reflect a previous agent-based interface and historic data; they must be refreshed and verified before using them as a current-product demo.

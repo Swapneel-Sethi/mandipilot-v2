@@ -188,7 +188,7 @@ export function SnapshotContext({
       ) : null}
 
       <p className="mt-4 text-[12px] leading-4 text-muted">
-        Observed prices come from the validated official snapshot. Distance,
+        Observed prices come from the validated snapshot. Distance,
         seller borne cost, net realization and rank are derived; net
         realization is not profit. Location proxies can represent wider
         administrative areas rather than market yards. Not live or real time.

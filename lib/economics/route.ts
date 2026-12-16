@@ -1,8 +1,5 @@
 import { economicsContext } from "./context.ts";
 import { z } from "zod";
-import marketEconomicsJson from "../../data/market-economics.json" with {
-  type: "json",
-};
 import type {
   Commodity,
   Market,
@@ -20,7 +17,6 @@ import {
   FARMER_NET_EFFECTS,
   type EconomicAssumption,
   assumptionRegistry,
-  getAssumption,
 } from "./assumptions.ts";
 import {
   resolveAssumption as resolveRegistryAssumption,

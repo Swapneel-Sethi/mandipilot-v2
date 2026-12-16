@@ -1,19 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Roboto } from "next/font/google";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/roboto";
 import { AppShell } from "@/components/shell/app-shell";
 import "./globals.css";
-
-const figtree = Figtree({
-  variable: "--font-figtree",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const roboto = Roboto({
-  variable: "--font-roboto",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -34,7 +23,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${figtree.variable} ${roboto.variable}`}>
+    <html lang="en">
       <body className="min-h-screen bg-canvas text-ink antialiased">
         <AppShell>{children}</AppShell>
       </body>

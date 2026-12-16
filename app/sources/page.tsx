@@ -403,29 +403,26 @@ export default async function SourcesPage() {
       />
 
       <Panel
-        title="Latest available official data"
-        description="Fetch the newest published observation date from the official source, validate it, and activate it for the whole application."
+        title="Refresh market data"
+        description="Check for newer market observations, validate them, and activate an eligible snapshot."
         action={<Badge variant="outline">On demand refresh</Badge>}
         className="mb-4"
       >
         <p className="mt-3 text-[12px] leading-4 text-ink-soft">
-          Official data is refreshed on a daily schedule. A rate limited public
-          refresh check is also available from this page.
+          The scheduled refresh tries the government API first and may use a
+          third-party AGMARKNET mirror if it is unavailable.
         </p>
         <p className="mt-3 text-[12px] leading-4 text-muted">
-          A refresh only replaces the active snapshot when the official source
-          publishes a different observation date. Every refreshed snapshot is
-          validated, content addressed with the same canonical SHA-256 the
-          verifier uses, and only served after that verification passes. If the
-          official source or storage is unavailable, the application keeps
-          serving the last verified snapshot.
+          A refresh is validated and content addressed before activation. If
+          the configured sources or storage are unavailable, the last verified
+          snapshot or the bundled snapshot remains available.
         </p>
       </Panel>
 
       <Panel
         title="Snapshot source"
-        description="Validated official market snapshot used by the current application."
-        action={<Badge variant="outline">Captured official snapshot</Badge>}
+        description="Validated market snapshot used by the current application."
+        action={<Badge variant="outline">{source.method === "official_fallback" ? "Third-party mirror" : "Official source"}</Badge>}
         className="mb-4"
       >
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
@@ -462,7 +459,7 @@ export default async function SourcesPage() {
           <dd className="break-all font-mono text-[11px] text-ink">
             {snapshot.sha256}
           </dd>
-          <dt className="type-meta text-muted">Source payload SHA-256</dt>
+          <dt className="type-meta text-muted">Recorded source SHA-256</dt>
           <dd className="break-all font-mono text-[11px] text-ink">
             {source.hash}
           </dd>
@@ -493,9 +490,9 @@ export default async function SourcesPage() {
         </dl>
 
         <Callout tone="neutral" className="mt-4" title="Captured snapshot, not a live feed">
-          This is a captured official snapshot. It is not a live feed, not real
-          time, and not streaming. An operator can refresh it on demand from the
-          official source. The observation dates describe the recorded prices,
+          This is a captured snapshot, not a live feed. It may be refreshed from
+          the government API or, when unavailable, a third-party mirror. The
+          source and method are shown above. Observation dates describe the recorded prices,
           not when the source published them. A source update timestamp is shown
           separately only when available. It is never described as today&apos;s
           data.
@@ -508,7 +505,7 @@ export default async function SourcesPage() {
         className="mb-4"
       >
         <p className="text-[13px] leading-[18px] text-ink-soft">
-          Official source → fetch → validate → normalize → reject invalid rows →
+          Government API or third-party mirror → fetch → validate → normalize → reject invalid rows →
           preserve grade → canonicalize → SHA-256 hash → immutable validated
           snapshot.
         </p>
@@ -610,7 +607,7 @@ export default async function SourcesPage() {
                 </th>
                 <td className="py-2 pr-3 text-ink">sha256</td>
                 <td className="py-2 pr-3 text-ink-soft">
-                  Canonical snapshot hashing and source payload hashing.
+                  Canonical snapshot hash is verified on load. The source hash is recorded, but the original payload is not retained for re-verification.
                 </td>
               </tr>
             </tbody>
@@ -1046,7 +1043,7 @@ export default async function SourcesPage() {
             {snapshot.sha256}
           </li>
           <li className="break-all">
-            <strong className="font-medium text-ink">Source payload SHA-256:</strong>{" "}
+            <strong className="font-medium text-ink">Recorded source SHA-256:</strong>{" "}
             {source.hash}
           </li>
           <li className="break-all">

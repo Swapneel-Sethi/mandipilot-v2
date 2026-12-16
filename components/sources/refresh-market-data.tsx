@@ -28,7 +28,7 @@ function statusText(state: RefreshState): string {
     case "updated":
       return `Updated · observation date ${state.observationDate ?? "not reported"}`;
     case "unchanged":
-      return `No newer official data available · observation date ${state.observationDate ?? "not reported"}`;
+      return `No newer market data available · observation date ${state.observationDate ?? "not reported"}`;
     case "unavailable":
       return state.message;
   }
@@ -153,8 +153,8 @@ export function RefreshMarketData({
         </Button>
         <span className="type-meta text-muted">
           {currentObservationDate === null
-            ? "Latest available official data"
-            : `Latest available official data · observation date ${currentObservationDate}`}
+            ? "Latest available market data"
+            : `Latest available market data · observation date ${currentObservationDate}`}
         </span>
       </div>
 
@@ -177,7 +177,7 @@ export function RefreshMarketData({
         ) : null}
         {state.kind === "unchanged" ? (
           <>
-            No newer official data available · observation date{" "}
+            No newer market data available · observation date{" "}
             {state.observationDate ?? "not reported"}
           </>
         ) : null}

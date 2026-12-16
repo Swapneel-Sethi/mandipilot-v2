@@ -524,12 +524,11 @@ test("the refresh control is one implementation shown in the global shell", () =
   );
   assert.match(TOP_NAV_SOURCE, /import \{ RefreshMarketData \} from "@\/components\/sources\/refresh-market-data";/);
 
-  // The Sources page no longer shows a public refresh button;
-  // refresh is operator-only.
+  // Sources describes the refresh policy; the public control is in the shell.
   assert.match(
     SOURCES_PAGE_SOURCE,
-    /An operator can refresh it on demand/,
-    "Sources page discloses operator-only refresh",
+    /third-party AGMARKNET mirror/,
+    "Sources page discloses the fallback source",
   );
   assert.equal(
     (SOURCES_PAGE_SOURCE.match(/<RefreshMarketData/g) ?? []).length,
@@ -556,7 +555,7 @@ test("the refresh control reports the server reason rather than a generic failur
   // prints the observation date the server returned, never the browser's date.
   assert.match(REFRESH_UI_SOURCE, /payload\.message \?\? "Refresh unavailable"/);
   assert.match(REFRESH_UI_SOURCE, /Updated · observation date/);
-  assert.match(REFRESH_UI_SOURCE, /No newer official data available · observation date/);
+  assert.match(REFRESH_UI_SOURCE, /No newer market data available · observation date/);
   assert.equal(
     /new Date\(\)/.test(REFRESH_UI_SOURCE),
     false,

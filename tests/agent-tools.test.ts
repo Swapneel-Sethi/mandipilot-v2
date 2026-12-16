@@ -301,7 +301,7 @@ test("get_provenance matches existing deterministic provenance structures", asyn
   assert.deepEqual(parsed.snapshot, snapshot);
   assert.deepEqual(parsed.source, source);
   assert.equal(parsed.snapshotHashVerifiedAtLoad, true);
-  assert.equal(parsed.sourcePayloadHashVerifiedAtLoad, true);
+  assert.equal(parsed.sourcePayloadHashVerifiedAtLoad, false);
 
   const marketLocations = parsed.marketLocations as Record<string, unknown>;
   assert.equal(marketLocations.sourceId, registry.sourceMetadata.id);

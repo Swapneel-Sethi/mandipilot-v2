@@ -150,7 +150,7 @@ test("source payload hash metadata is displayed", async () => {
   const source = marketRepository.getSourceMetadata();
 
   assert.equal(response.source.hash, source.hash);
-  assert.equal(response.provenance.sourcePayloadHashVerifiedAtLoad, true);
+  assert.equal(response.provenance.sourcePayloadHashVerifiedAtLoad, false);
 });
 
 test("snapshot counts match repository and derived observations", async () => {
@@ -186,7 +186,7 @@ test("ingestion methodology is displayed", async () => {
 
   assert.equal(response.methodology.ingestionMethod, source.method);
   assert.equal(response.methodology.hashAlgorithm, "sha256");
-  assert.match(SOURCES_SOURCE, /Official source → fetch → validate → normalize/);
+  assert.match(SOURCES_SOURCE, /Government API or third-party mirror → fetch → validate → normalize/);
   assert.match(SOURCES_SOURCE, /immutable validated\s+snapshot/);
 });
 
@@ -395,7 +395,7 @@ test("sources page makes no live or prediction claim", () => {
   // present itself as live, real time, or streaming.
   assert.match(
     SOURCES_SOURCE,
-    /It is not a live feed, not real\s+time, and not streaming\./,
+    /This is a captured snapshot, not a live feed\./,
   );
   assert.match(SOURCES_SOURCE, /It is not\s+a\s+prediction\./);
   assert.match(SOURCES_SOURCE, /There is no predictive price forecasting\./);

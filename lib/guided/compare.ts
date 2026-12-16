@@ -24,6 +24,11 @@ export function guidedOptions() {
       label: commodity.variety ? `${commodity.name} — ${commodity.variety}` : commodity.name,
     })).sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id)),
     origins: guidedOrigins(),
+    source: {
+      method: context.repository.getSourceMetadata().method,
+      publisher: context.repository.getSourceMetadata().publisher,
+      url: context.repository.getSourceMetadata().url,
+    },
     snapshotCapturedAt: context.snapshot.metadata.capturedAt,
     snapshotSha256: context.snapshot.metadata.sha256,
   };

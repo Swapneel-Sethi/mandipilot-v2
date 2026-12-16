@@ -70,7 +70,7 @@ const ProvenanceSchema = z.strictObject({
   snapshotSha256: z.hash("sha256"),
   snapshotHashVerifiedAtLoad: z.literal(true),
   sourcePayloadSha256: z.hash("sha256"),
-  sourcePayloadHashVerifiedAtLoad: z.literal(true),
+  sourcePayloadHashVerifiedAtLoad: z.literal(false),
   runtimeGeocoding: z.literal(false),
 });
 
@@ -207,7 +207,7 @@ export async function GET(): Promise<Response> {
         snapshotSha256: metadata.sha256,
         snapshotHashVerifiedAtLoad: true,
         sourcePayloadSha256: source.hash,
-        sourcePayloadHashVerifiedAtLoad: true,
+        sourcePayloadHashVerifiedAtLoad: false,
         runtimeGeocoding: false,
       },
     });

@@ -21,7 +21,7 @@ export function CompactFooter() {
         </p>
         <p className="type-meta text-muted">
           {state.source === "blob"
-            ? `Active official snapshot · observation date ${state.observationDate ?? "not reported"}`
+            ? `Active validated snapshot · observation date ${state.observationDate ?? "not reported"}`
             : `Bundled verified snapshot · captured ${state.capturedAt}`}
           .{" "}
           <Link

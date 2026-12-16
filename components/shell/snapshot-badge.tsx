@@ -199,8 +199,7 @@ export function SnapshotBadge({
             </dd>
           </dl>
           <p className="mt-3 border-t border-border pt-2 font-sans text-[11px] leading-4 text-muted">
-            Prices come from the captured official snapshot. Not live and not
-            real time.
+            {source.method === "official_fallback" ? "Prices were obtained from a third-party AGMARKNET mirror." : "Prices were obtained from the recorded official source."} This is a captured snapshot, not live or real time.
           </p>
         </div>
       </details>

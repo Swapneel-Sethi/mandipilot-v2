@@ -6,7 +6,7 @@ import { saveDecisionArtifact } from "@/components/decision/artifact-storage";
 import { formatPaiseAsRupees } from "@/lib/format-money";
 import type { DecisionArtifact } from "@/lib/decision/artifact";
 
-type Options = { commodities: { id: string; label: string }[]; origins: { id: string; district: string; reference: string }[]; snapshotCapturedAt: string; snapshotSha256: string };
+type Options = { commodities: { id: string; label: string }[]; origins: { id: string; district: string; reference: string }[]; snapshotCapturedAt: string; snapshotSha256: string; source: { method: "official_api" | "official_csv" | "official_download" | "official_fallback"; publisher: string; url: string } };
 type Result = { artifact: DecisionArtifact; selection: { scope: "district" | "maharashtra"; candidatePoolSize: number; date: string; grade: string; district: string; originReference: string } };
 
 const fieldClass = "mt-2 h-12 w-full rounded-control border border-border bg-surface px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-action";
@@ -79,6 +79,7 @@ export function GuidedForm() {
           </div>
         </div>
         <p className="mt-3 text-xs leading-5 text-muted">Only commodities with comparable market prices are listed. Distances use a mapped district reference locality, not your farm. Only districts with a verified reference are listed.</p>
+        {options && <p className="mt-2 text-xs leading-5 text-muted">Price source: {options.source.method === "official_fallback" ? "third-party mirror of AGMARKNET" : options.source.publisher}. <a href={options.source.url} target="_blank" rel="noreferrer" className="underline">Source details</a> · snapshot captured {options.snapshotCapturedAt.slice(0, 10)}.</p>}
         <button type="submit" disabled={!options || options.commodities.length === 0 || busy} className="mt-5 h-12 w-full rounded-control bg-action px-4 text-sm font-semibold text-white hover:bg-action-strong disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Comparing markets…" : "Compare markets"}</button>
         {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
       </form>
@@ -91,7 +92,7 @@ export function GuidedForm() {
         <ol className="mt-4 divide-y divide-border border-y border-border">
           {result.artifact.rankedCandidates.map((candidate, index) => <li key={candidate.route.destination.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div><p className="font-medium text-ink">{index + 1}. {candidate.route.destination.name}</p><p className="text-xs text-muted">{candidate.route.destination.district} · {candidate.route.distance.kilometres.toFixed(1)} km straight-line</p><p className="mt-1 text-xs text-muted">Observed price ₹{formatPaiseAsRupees(candidate.route.price.paisePerQtl)} / quintal · Estimated seller costs ₹{formatPaiseAsRupees(candidate.route.totalSellerBorneCostPaise)}</p></div>
-            <div className="text-right"><p className="font-semibold text-ink">₹{formatPaiseAsRupees(candidate.route.netRealizationPaise)}</p><p className="text-xs text-muted">estimated seller net</p></div>
+            <div className="text-right"><p className="font-semibold text-ink">{candidate.route.netRealizationPaise < 0 ? "−₹" : "₹"}{formatPaiseAsRupees(Math.abs(candidate.route.netRealizationPaise))}</p><p className="text-xs text-muted">{candidate.route.netRealizationPaise < 0 ? "estimated seller loss" : "estimated seller net"}</p></div>
           </li>)}
         </ol>
         <p className="mt-4 text-sm leading-6 text-muted">Seller net subtracts available seller-borne cost estimates from the observed sale value. Freight is an estimate, not a quote; some seller charges or who pays them are uncertain, and unknown charges are not included. Actual proceeds may differ.</p>

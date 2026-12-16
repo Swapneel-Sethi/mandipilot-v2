@@ -102,3 +102,28 @@ test("every offered commodity can be verified in a real comparison", async () =>
     assert.equal(verifyDecisionArtifact(result.artifact).passed, true, commodity.label);
   }
 });
+
+test("loss-making guided routes are returned as signed verified results, not server errors", async () => {
+  const options = guidedOptions();
+  const pune = options.origins.find(item => item.district === "Pune")!;
+  const coriander = "cmd-coriander-leaves-other-a43b42bb61";
+  assert.ok(options.commodities.some(item => item.id === coriander));
+  const response = await POST(request({ commodityId: coriander, originId: pune.id, quantityQuintals: "100", snapshotSha256: options.snapshotSha256 }));
+  assert.equal(response.status, 200, await response.clone().text());
+  const result = await response.json();
+  assert.equal(verifyDecisionArtifact(result.artifact).passed, true);
+  const losses = result.artifact.rankedCandidates.filter((item: { route: { netRealizationPaise: number } }) => item.route.netRealizationPaise < 0);
+  assert.ok(losses.length > 0);
+  for (const item of losses) {
+    assert.equal(item.route.netRealizationPaise, item.route.grossSaleValuePaise - item.route.totalSellerBorneCostPaise);
+    assert.ok(item.route.warnings.some((warning: string) => /loss/i.test(warning)));
+  }
+});
+
+test("guided options identify their actual source and disclose fallback", () => {
+  const options = guidedOptions();
+  const source = economicsContext().repository.getSourceMetadata();
+  assert.equal(options.source.publisher, source.publisher);
+  assert.equal(options.source.method, source.method);
+  assert.equal(options.source.url, source.url);
+});

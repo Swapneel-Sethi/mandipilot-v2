@@ -53,7 +53,7 @@ async function renderOverview() {
           {
             label: "Price observations",
             value: kpiResult.kpis.priceObservations.toLocaleString("en-IN"),
-            provenance: "Validated official snapshot rows",
+            provenance: "Validated snapshot rows; check source method",
           },
           {
             label: "Markets covered",

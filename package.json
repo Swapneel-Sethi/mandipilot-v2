@@ -14,6 +14,8 @@
     "geocode:markets": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-market-locations.ts"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/roboto": "^5.3.1",
     "@vercel/blob": "^2.9.0",
     "next": "16.5.0",
     "react": "19.3.1",
@@ -29,5 +31,10 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    }
   }
 }

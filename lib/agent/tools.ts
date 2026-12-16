@@ -240,7 +240,7 @@ const getProvenanceResultSchema = z.strictObject({
   snapshot: z.record(z.string(), z.unknown()),
   source: z.record(z.string(), z.unknown()),
   snapshotHashVerifiedAtLoad: z.literal(true),
-  sourcePayloadHashVerifiedAtLoad: z.literal(true),
+  sourcePayloadHashVerifiedAtLoad: z.literal(false),
   assumptionRegistry: z.strictObject({
     registryVersion: z.string().min(1),
     publishedAt: z.iso.datetime({ offset: true }),
@@ -624,68 +624,6 @@ async function executeCompareRoutes(raw: unknown): Promise<AgentToolExecution> {
         (candidate) =>
           candidate.route.destination.id === recommendation.destinationMarketId,
       ) ?? comparison.candidates[0];
-    const runnerUp =
-      comparison.candidates.find((candidate) => candidate.rank === 2) ?? null;
-
-    const modelResult = {
-      status: "available",
-      objective: COMPARISON_OBJECTIVE,
-      request: comparison.request,
-      recommendation: {
-        destinationMarketId: recommendation.destinationMarketId,
-        destinationMarketName: recommendation.destinationMarketName,
-        rank: recommendation.rank,
-        pricePaisePerQtl: recommendation.pricePaisePerQtl,
-        sellerCostPaise: recommendation.totalSellerBorneCostPaise,
-        buyerCostPaise:
-          recommendedCandidate?.route.totalBuyerBorneCostPaise ?? 0,
-        netRealizationPaise: recommendation.netRealizationPaise,
-        netPerKgPaise: recommendation.netPerKgPaise,
-        distanceMetres: recommendation.distanceMetres,
-        distanceMethod: recommendedCandidate?.route.distance.method ?? null,
-        observationDate: recommendedCandidate?.route.price.date ?? null,
-      },
-      runnerUp:
-        runnerUp === null
-          ? null
-          : {
-              destinationMarketId: runnerUp.route.destination.id,
-              destinationMarketName: runnerUp.route.destination.name,
-              netRealizationPaise: runnerUp.route.netRealizationPaise,
-              netPerKgPaise: runnerUp.route.netPerKg.roundedPaise,
-              gapPaise:
-                recommendation.netRealizationPaise -
-                runnerUp.route.netRealizationPaise,
-            },
-      candidates: comparison.candidates.map((candidate) => ({
-        rank: candidate.rank,
-        marketId: candidate.route.destination.id,
-        marketName: candidate.route.destination.name,
-        pricePaisePerQtl: candidate.route.price.paisePerQtl,
-        sellerCostPaise: candidate.route.totalSellerBorneCostPaise,
-        buyerCostPaise: candidate.route.totalBuyerBorneCostPaise,
-        netRealizationPaise: candidate.route.netRealizationPaise,
-        netPerKgPaise: candidate.route.netPerKg.roundedPaise,
-        distanceMetres: candidate.route.distance.metres,
-        distanceMethod: candidate.route.distance.method,
-      })),
-      evidence: comparison.evidence,
-      verification: {
-        passed: verification.passed,
-        failedCheckIds: verification.failedCheckIds,
-      },
-      artifact: {
-        decisionId: decisionArtifact.decisionId,
-        decisionLink: `/decision/${decisionArtifact.decisionId}`,
-        verificationPassed: artifactVerification.passed,
-      },
-      provenance: {
-        snapshotCapturedAt: comparison.provenance.snapshot.capturedAt,
-        snapshotSha256: comparison.provenance.snapshot.sha256,
-      },
-      authority: "deterministic comparison engine",
-    };
-
     const result = agentComparisonResultSchema.parse({
       objective: COMPARISON_OBJECTIVE,
       tieBreakerPolicy: [...COMPARISON_TIE_BREAKER_POLICY],
@@ -914,7 +852,7 @@ function executeGetProvenance(
     snapshot: economicsContext().repository.getSnapshotMetadata(),
     source: economicsContext().repository.getSourceMetadata(),
     snapshotHashVerifiedAtLoad: true,
-    sourcePayloadHashVerifiedAtLoad: true,
+    sourcePayloadHashVerifiedAtLoad: false,
     assumptionRegistry: {
       registryVersion: assumptionRegistry.registryVersion,
       publishedAt: assumptionRegistry.publishedAt,

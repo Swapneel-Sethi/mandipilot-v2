@@ -1,6 +1,6 @@
 # Data documentation
 
-This directory contains the validated inputs used by MandiPilot v2. The application consumes these files through schema-validated repositories and registries. The application does not fetch market prices, coordinates, or assumptions at runtime.
+This directory contains the validated inputs used by MandiPilot v2. The application consumes these files through schema-validated repositories and registries. The runtime loads a validated active snapshot from Blob when available, falling back to the bundled snapshot. The refresh service can fetch prices from the official API or a third-party mirror; runtime geocoding is disabled.
 
 ## Source of truth files
 
@@ -13,7 +13,7 @@ This directory contains the validated inputs used by MandiPilot v2. The applicat
 
 ## Market snapshot
 
-Current validated snapshot metadata:
+Bundled national snapshot metadata (not necessarily the active Maharashtra snapshot):
 
 | Field | Value |
 |---|---|
@@ -33,7 +33,7 @@ Current validated snapshot metadata:
 | Observed grade count | `14` |
 | Observation date coverage | `2026-12-11` |
 
-The snapshot is immutable for the current build. It is a captured official snapshot, not live data, and runtime price APIs are not called.
+The bundled snapshot is an immutable captured fallback, not live data. The runtime may serve a newer validated Maharashtra-scoped snapshot. Consult `/api/sources` for the active source, method, date and counts.
 
 ## Ingestion workflow
 
@@ -51,7 +51,7 @@ official source
 -> immutable validated snapshot
 ```
 
-The ingestion script requires a local environment variable named `DATA_GOV_IN_API_KEY`. Never commit the key. The key value is not stored in this repository and is not required at application runtime.
+The ingestion script requires a local environment variable named `DATA_GOV_IN_API_KEY`. Never commit the key. The key value is not stored in this repository. The refresh service can use this key at runtime; if the official API is unavailable, a third-party mirror may be used.
 
 Current ingestion rejection totals are not persisted in the snapshot. The application and documentation report this explicitly instead of inventing rejected-row counts.
 
@@ -66,7 +66,7 @@ Snapshot validation covers:
 - Price order: minimum must not exceed modal, and modal must not exceed maximum
 - Canonical snapshot SHA-256 compared against stored metadata
 
-Source payload hashing records the SHA-256 of the raw downloaded body in the source reference. The raw payload itself is not retained, so the raw payload cannot be independently rehashed from this directory. The snapshot hash is independently recomputed from the canonical validated snapshot content during repository loading.
+The source reference records a source hash; for refreshes this is derived from normalized rows and is not necessarily a hash of the raw response. The raw payload itself is not retained, so it cannot be independently rehashed at load. The snapshot hash is independently recomputed from the canonical validated snapshot content during repository loading.
 
 ## Grade preservation
 
@@ -76,7 +76,7 @@ Grades are preserved exactly as supplied by the official source. Multiple grades
 
 `data/market-locations.json` stores cached OpenStreetMap Nominatim coordinate provenance and unresolved market entries.
 
-Current coverage:
+Historical bundled primary-registry coverage (supplemental records and active snapshots can change this):
 
 | Scope | Markets | Resolved | Unresolved |
 |---|---:|---:|---:|
@@ -105,7 +105,7 @@ Distance uses Haversine great-circle estimation from validated coordinates. It i
 
 `data/assumptions.json` is the validated source of truth for economic assumptions. Every assumption carries version, value, unit, evidence kind, payer, farmer net effect, applicability, source title, source URL, limitations, and where relevant legal reference and range.
 
-Current registry size: `12` assumptions.
+See the versioned assumption registry for current assumption counts.
 
 Classification terms are intentionally distinct:
 
