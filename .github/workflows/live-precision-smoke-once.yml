@@ -1,0 +1,38 @@
+name: One-time production precision and coverage smoke
+on:
+  push:
+    branches: ["arena/90483448-mandipilot-v2"]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify live comparison and precision
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');const a=require('./data/market-locations.json');const b=require('./data/market-locations-supplemental.json');const base='https://mandipilot-v2.vercel.app';
+          const key=m=>JSON.stringify([m.state,m.district,m.canonicalMarketName??m.name]);
+          (async()=>{
+            const get=async p=>{const r=await fetch(base+p);assert.ok(r.ok,`${p}: ${r.status}`);return r.json()};
+            const post=async(p,b)=>{const r=await fetch(base+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const t=await r.text();assert.equal(r.status,200,`${p} ${r.status} ${t.slice(0,500)}`);return JSON.parse(t)};
+            const all=await get('/api/markets?limit=500'),locs=[...a.locations,...b.entries.map(e=>e.location)];const bykey=new Map(locs.map(l=>[key(l),l]));const counts=new Map();for(const m of all.markets)counts.set(key(m),(counts.get(key(m))??0)+1);const resolved=all.markets.filter(m=>bykey.has(key(m))&&counts.get(key(m))===1);console.log(`::warning::LIVE-COVERAGE ${resolved.length}/${all.markets.length}; snapshot ${all.snapshot.sha256}`);
+            const newRecords=b.entries.filter(e=>e.registeredAt===b.generatedAt);let scenarios=0;
+            async function check(location,precision){
+              const market=all.markets.find(m=>key(m)===key(location));assert.ok(market,`Missing live ${location.canonicalMarketName}`);
+              const rows=(await get('/api/markets?marketId='+encodeURIComponent(market.id)+'&limit=500')).prices;
+              for(const row of rows){
+                const prices=(await get('/api/markets?commodityId='+encodeURIComponent(row.commodityId)+'&limit=500')).prices;
+                const other=prices.find(p=>p.marketId!==market.id&&p.grade===row.grade&&p.date===row.date&&resolved.some(m=>m.id===p.marketId));if(!other)continue;
+                const c=await post('/api/compare',{originLocation:'Nashik',commodityId:row.commodityId,quantityKg:10000,quantityUnit:'kg',destinationMarketIds:[market.id,other.marketId],priceSelection:{field:'modal',date:row.date,grade:row.grade}});
+                assert.equal(c.verification.passed,true);const candidate=c.rankedCandidates.find(c=>c.route.destination.id===market.id);assert.ok(candidate);assert.equal(candidate.route.destination.coordinateSourceUrl,location.sourceUrl);assert.equal(candidate.route.destination.coordinatePrecision,precision);
+                if(precision==='administrative_area_centroid')assert.ok(candidate.evidence.reasons.some(r=>r.code==='coordinate_precision_administrative_area_centroid'));
+                if(scenarios<2){const s=await post('/api/scenario',{baseline:c.decisionArtifact,overrides:{storageDays:30}});assert.equal(s.verification.passed,true);scenarios++}return;
+              }throw Error('No comparable price for '+market.name);
+            }
+            for(const e of newRecords)await check(e.location,'town_centroid');
+            const admin=resolved.map(m=>bykey.get(key(m))).find(l=>l.matchReason.includes('Nominatim boundary/administrative result'));assert.ok(admin);await check(admin,'administrative_area_centroid');
+            const legacy=require('./tests/fixtures/decision-legacy-admin-precision.json');const old=await post('/api/scenario',{baseline:legacy,overrides:{storageDays:30}});assert.equal(old.verification.passed,true);assert.equal(old.baseline.route.destination.coordinatePrecision,'town_centroid');assert.equal(old.scenario.destination.coordinatePrecision,'administrative_area_centroid');
+            console.log(`::warning::Verified ${newRecords.length} new market comparisons, administrative precision, ${scenarios} storage scenarios and historical baseline`);
+          })().catch(e=>{console.log('::error::'+String(e.stack||e).replaceAll('%','%25').replaceAll('\n','%0A'));process.exit(1)});
+          JS
