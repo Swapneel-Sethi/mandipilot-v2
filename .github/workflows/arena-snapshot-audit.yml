@@ -25,16 +25,18 @@ jobs:
             const index = await get(`${base}?limit=500`);
             const snapshotHash = index.snapshot.sha256;
             const all = [];
+            const commodities = new Map();
             for (let i=0;i<index.markets.length;i+=8) {
               const batch = await Promise.all(index.markets.slice(i,i+8).map(async market => {
                 const data = await get(`${base}?marketId=${encodeURIComponent(market.id)}&limit=500`);
                 if (data.snapshot.sha256 !== snapshotHash || data.counts.prices !== data.prices.length) throw Error('Snapshot changed or truncated');
+                for (const commodity of data.commodities) commodities.set(commodity.id, commodity);
                 return data.prices;
               }));
               all.push(...batch.flat());
             }
             if (all.length !== index.snapshot.rowCount) throw Error(`Expected ${index.snapshot.rowCount}, got ${all.length}`);
-            const snapshot = {schemaVersion:index.snapshot.schemaVersion, metadata:index.snapshot, markets:index.markets, commodities:index.commodities, sources:[index.source], priceObservations:all.map(({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,arrivalsTonnes,sourceId})=>({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,...(arrivalsTonnes === undefined ? {} : {arrivalsTonnes}),sourceId})).sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)};
+            const snapshot = {schemaVersion:index.snapshot.schemaVersion, metadata:index.snapshot, markets:index.markets, commodities:[...commodities.values()], sources:[index.source], priceObservations:all.map(({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,arrivalsTonnes,sourceId})=>({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,...(arrivalsTonnes === undefined ? {} : {arrivalsTonnes}),sourceId})).sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)};
             snapshot.markets.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
             snapshot.commodities.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
             fs.writeFileSync('snapshot.json', JSON.stringify(snapshot));
