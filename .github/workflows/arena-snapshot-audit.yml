@@ -1,0 +1,61 @@
+name: Guided snapshot audit
+on:
+  push:
+    branches: [arena/90483448-mandipilot-v2]
+    paths: [.github/workflows/arena-snapshot-audit.yml]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Capture public market evidence
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const base = 'https://mandipilot-v2.vercel.app/api/markets';
+          async function get(url) { const response = await fetch(url, {cache:'no-store'}); if (!response.ok) throw Error(`HTTP ${response.status}`); return response.json(); }
+          (async () => {
+            const index = await get(`${base}?limit=500`);
+            const snapshotHash = index.snapshot.sha256;
+            const all = [];
+            const commodities = new Map();
+            for (let i=0;i<index.markets.length;i+=8) {
+              const batch = await Promise.all(index.markets.slice(i,i+8).map(async market => {
+                const data = await get(`${base}?marketId=${encodeURIComponent(market.id)}&limit=500`);
+                if (data.snapshot.sha256 !== snapshotHash || data.counts.prices !== data.prices.length) throw Error('Snapshot changed or truncated');
+                for (const commodity of data.commodities) commodities.set(commodity.id, commodity);
+                return data.prices;
+              }));
+              all.push(...batch.flat());
+            }
+            if (all.length !== index.snapshot.rowCount) throw Error(`Expected ${index.snapshot.rowCount}, got ${all.length}`);
+            const snapshot = {schemaVersion:index.snapshot.schemaVersion, metadata:index.snapshot, markets:index.markets, commodities:[...commodities.values()], sources:[index.source], priceObservations:all.map(({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,arrivalsTonnes,sourceId})=>({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,...(arrivalsTonnes === undefined ? {} : {arrivalsTonnes}),sourceId})).sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)};
+            snapshot.markets.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+            snapshot.commodities.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+            fs.writeFileSync('snapshot.json', JSON.stringify(snapshot));
+            console.log(`Captured ${snapshot.priceObservations.length} price observations, ${snapshot.commodities.length} commodities; snapshot ${snapshotHash}`);
+          })().catch(error=>{console.error(error);process.exit(1)});
+          NODE
+      - name: Verify every comparison at all origins and quantity limits
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! preflight=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e 'import {readFileSync} from "node:fs"; import {createMarketRepository} from "./lib/market/repository.ts"; try {createMarketRepository(JSON.parse(readFileSync("snapshot.json","utf8"))); console.log("ok")} catch (e) {console.log(JSON.stringify({message:e.message,details:e.details})); process.exit(1)}' 2>&1); then
+            echo "::error title=Snapshot preflight::$preflight"
+            exit 1
+          fi
+          if output=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit-guided-options.ts snapshot.json 2>&1); then
+            echo "$output"
+            echo "::warning title=Guided audit::$output"
+          else
+            echo "$output"
+            echo "::error title=Guided audit failed::$output"
+            exit 1
+          fi
