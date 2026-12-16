@@ -1,0 +1,24 @@
+name: One-time submarket production smoke
+on:
+  push:
+    branches: ["arena/90483448-mandipilot-v2"]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify current and historical submarkets
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');const a=require('./data/market-locations.json'),b=require('./data/market-locations-supplemental.json');const base='https://mandipilot-v2.vercel.app';const key=m=>JSON.stringify([m.state,m.district,m.canonicalMarketName??m.name]);
+          (async()=>{
+            const get=async p=>{const r=await fetch(base+p);assert.ok(r.ok,`${p} ${r.status}`);return r.json()};
+            const post=async(p,b)=>{const r=await fetch(base+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const t=await r.text();return {status:r.status,body:JSON.parse(t),raw:t}};
+            const legacy=require('./tests/fixtures/decision-legacy-nashik-submarkets.json');for(const [i,old] of legacy.entries()){const r=await post('/api/scenario',{baseline:old,overrides:{storageDays:30}});assert.equal(r.status,i<2?409:200,r.raw);if(i<2)assert.match(r.body.error.message,/coordinate has been corrected/);else assert.equal(r.body.verification.passed,true)}
+            const all=await get('/api/markets?limit=500');const locs=new Set([...a.locations,...b.entries.map(e=>e.location)].map(key));const first=all.markets.find(m=>m.name==='APMC Akot'&&m.district==='Akola');assert.ok(first);const rows=(await get('/api/markets?marketId='+encodeURIComponent(first.id)+'&limit=500')).prices;let pair;
+            for(const row of rows){const prices=(await get('/api/markets?commodityId='+encodeURIComponent(row.commodityId)+'&limit=500')).prices;const other=prices.find(p=>p.marketId!==first.id&&p.grade===row.grade&&p.date===row.date&&locs.has(key(all.markets.find(m=>m.id===p.marketId)??{})));if(other){pair={row,other};break}}assert.ok(pair,'No comparable live Akot row');
+            for(const [name,lat,lon] of [['Lasalgaon(Niphad)',20.0796924,74.1071124],['Lasalgaon(Vinchur)',20.1053152,74.2252387],['Pimpalgaon Baswant(Saykheda)',20.0161966,74.0090789]]){const {row,other}=pair;const c=await post('/api/compare',{originLocation:name,commodityId:row.commodityId,quantityKg:10000,quantityUnit:'kg',destinationMarketIds:[first.id,other.marketId],priceSelection:{field:'modal',date:row.date,grade:row.grade}});assert.equal(c.status,200,c.raw);assert.equal(c.body.verification.passed,true);assert.equal(c.body.decisionArtifact.request.origin.latitude,lat);assert.equal(c.body.decisionArtifact.request.origin.longitude,lon);const scenario=await post('/api/scenario',{baseline:c.body.decisionArtifact,overrides:{storageDays:30}});assert.equal(scenario.status,200,scenario.raw);assert.equal(scenario.body.verification.passed,true)}
+            console.log('::warning::Three corrected named origins and scenarios passed; historic changed and unchanged route scenarios behaved as expected');
+          })().catch(e=>{console.log('::error::'+String(e.stack||e).replaceAll('%','%25').replaceAll('\n','%0A'));process.exit(1)});
+          JS
