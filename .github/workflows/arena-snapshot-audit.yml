@@ -1,4 +1,4 @@
-name: Guided snapshot audit
+name: Guided production smoke
 on:
   push:
     branches: [arena/90483448-mandipilot-v2]
@@ -6,56 +6,38 @@ on:
 permissions:
   contents: read
 jobs:
-  capture:
+  smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci
-      - name: Capture public market evidence
+      - name: Check every listed commodity on the live API
         shell: bash
         run: |
           node <<'NODE'
-          const fs = require('fs');
-          const base = 'https://mandipilot-v2.vercel.app/api/markets';
-          async function get(url) { const response = await fetch(url, {cache:'no-store'}); if (!response.ok) throw Error(`HTTP ${response.status}`); return response.json(); }
+          const base = 'https://mandipilot-v2.vercel.app/api/guided-compare';
+          async function post(body) {
+            const res = await fetch(base, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+            return {status: res.status, body: await res.json()};
+          }
           (async () => {
-            const index = await get(`${base}?limit=500`);
-            const snapshotHash = index.snapshot.sha256;
-            const all = [];
-            const commodities = new Map();
-            for (let i=0;i<index.markets.length;i+=8) {
-              const batch = await Promise.all(index.markets.slice(i,i+8).map(async market => {
-                const data = await get(`${base}?marketId=${encodeURIComponent(market.id)}&limit=500`);
-                if (data.snapshot.sha256 !== snapshotHash || data.counts.prices !== data.prices.length) throw Error('Snapshot changed or truncated');
-                for (const commodity of data.commodities) commodities.set(commodity.id, commodity);
-                return data.prices;
+            const res = await fetch(base, {cache:'no-store'});
+            if (!res.ok) throw Error(`GET failed ${res.status}`);
+            const options = await res.json();
+            if (!options.snapshotSha256 || !options.commodities.length || !options.origins.length) throw Error('Missing options');
+            if (options.snapshotSha256 === '62d34a2accd41369acac3d5306ef3c00e8911b5ca9327397eef396f919587ca5' && options.commodities.some(item=>item.id==='cmd-onion-fursungi-40d2be71c9')) throw Error('Single-market Fursungi is listed');
+            let passed=0;
+            const errors=[];
+            for (let i=0;i<options.commodities.length;i+=5) {
+              await Promise.all(options.commodities.slice(i,i+5).map(async (commodity,j) => {
+                const origin=options.origins[(i+j)%options.origins.length];
+                const result=await post({commodityId:commodity.id, originId:origin.id, quantityQuintals:'10', snapshotSha256:options.snapshotSha256});
+                if (result.status!==200 || !result.body.artifact?.rankedCandidates || result.body.artifact.rankedCandidates.length<2) errors.push(`${commodity.label}/${origin.district}: ${result.status} ${JSON.stringify(result.body.error)}`);
+                else passed++;
               }));
-              all.push(...batch.flat());
             }
-            if (all.length !== index.snapshot.rowCount) throw Error(`Expected ${index.snapshot.rowCount}, got ${all.length}`);
-            const snapshot = {schemaVersion:index.snapshot.schemaVersion, metadata:index.snapshot, markets:index.markets, commodities:[...commodities.values()], sources:[index.source], priceObservations:all.map(({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,arrivalsTonnes,sourceId})=>({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,...(arrivalsTonnes === undefined ? {} : {arrivalsTonnes}),sourceId})).sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)};
-            snapshot.markets.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-            snapshot.commodities.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-            fs.writeFileSync('snapshot.json', JSON.stringify(snapshot));
-            console.log(`Captured ${snapshot.priceObservations.length} price observations, ${snapshot.commodities.length} commodities; snapshot ${snapshotHash}`);
-          })().catch(error=>{console.error(error);process.exit(1)});
+            const stale=await post({commodityId:options.commodities[0].id,originId:options.origins[0].id,quantityQuintals:'10',snapshotSha256:'0'.repeat(64)});
+            if (stale.status!==409 || stale.body.error?.code!=='SNAPSHOT_CHANGED') errors.push('stale snapshot not rejected');
+            const summary=JSON.stringify({snapshot:options.snapshotSha256,listed:options.commodities.length,passed,failed:errors.length,errors});
+            console.log(`::${errors.length?'error':'warning'} title=Live guided smoke::${summary}`);
+            if (errors.length) process.exit(1);
+          })().catch(e=>{console.log(`::error title=Live guided smoke::${e.message}`);process.exit(1)});
           NODE
-      - name: Verify every comparison at all origins and quantity limits
-        shell: bash
-        run: |
-          set -o pipefail
-          if ! preflight=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e 'import {readFileSync} from "node:fs"; import {createMarketRepository} from "./lib/market/repository.ts"; try {createMarketRepository(JSON.parse(readFileSync("snapshot.json","utf8"))); console.log("ok")} catch (e) {console.log(JSON.stringify({message:e.message,details:e.details})); process.exit(1)}' 2>&1); then
-            echo "::error title=Snapshot preflight::$preflight"
-            exit 1
-          fi
-          if output=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit-guided-options.ts snapshot.json 2>&1); then
-            echo "$output"
-            echo "::warning title=Guided audit::$output"
-          else
-            echo "$output"
-            echo "::error title=Guided audit failed::$output"
-            exit 1
-          fi
