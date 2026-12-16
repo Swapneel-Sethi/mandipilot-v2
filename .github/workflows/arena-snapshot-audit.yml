@@ -9,6 +9,11 @@ jobs:
   capture:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
       - name: Capture public market evidence
         shell: bash
         run: |
@@ -29,15 +34,22 @@ jobs:
               all.push(...batch.flat());
             }
             if (all.length !== index.snapshot.rowCount) throw Error(`Expected ${index.snapshot.rowCount}, got ${all.length}`);
-            const snapshot = {schemaVersion:index.snapshot.schemaVersion, metadata:index.snapshot, markets:index.markets, commodities:index.commodities, sources:[index.source], priceObservations:all.map(({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,arrivalsTonnes,sourceId})=>({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,...(arrivalsTonnes === undefined ? {} : {arrivalsTonnes}),sourceId})).sort((a,b)=>a.id.localeCompare(b.id))};
-            snapshot.markets.sort((a,b)=>a.id.localeCompare(b.id));
-            snapshot.commodities.sort((a,b)=>a.id.localeCompare(b.id));
+            const snapshot = {schemaVersion:index.snapshot.schemaVersion, metadata:index.snapshot, markets:index.markets, commodities:index.commodities, sources:[index.source], priceObservations:all.map(({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,arrivalsTonnes,sourceId})=>({id,marketId,commodityId,date,grade,minPaisePerQtl,maxPaisePerQtl,modalPaisePerQtl,...(arrivalsTonnes === undefined ? {} : {arrivalsTonnes}),sourceId})).sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)};
+            snapshot.markets.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+            snapshot.commodities.sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
             fs.writeFileSync('snapshot.json', JSON.stringify(snapshot));
             console.log(`Captured ${snapshot.priceObservations.length} price observations, ${snapshot.commodities.length} commodities; snapshot ${snapshotHash}`);
           })().catch(error=>{console.error(error);process.exit(1)});
           NODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: snapshot-audit
-          path: snapshot.json
-          retention-days: 1
+      - name: Verify every comparison at all origins and quantity limits
+        shell: bash
+        run: |
+          set -o pipefail
+          if output=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit-guided-options.ts snapshot.json 2>&1); then
+            echo "$output"
+            echo "::warning title=Guided audit::$output"
+          else
+            echo "$output"
+            echo "::error title=Guided audit failed::$output"
+            exit 1
+          fi

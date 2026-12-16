@@ -3,6 +3,7 @@ import { compareRouteDestinations, verifyDecisionEvidence } from "../economics/c
 import { createDecisionArtifact, verifyDecisionArtifact } from "../decision/artifact.ts";
 import { originLocationRegistry, resolveOriginLocation } from "../geo/origin.ts";
 import { haversineMetres } from "../routing/haversine.ts";
+import type { RepositoryPriceObservation } from "../market/repository.ts";
 
 /** District-only input is necessarily an approximation, never the farm's coordinates. */
 export function guidedOrigins() {
@@ -18,12 +19,13 @@ export function guidedOrigins() {
 export function guidedOptions() {
   const context = economicsContext();
   return {
-    commodities: context.repository.listCommodities().map(commodity => ({
+    commodities: context.repository.listCommodities().filter(commodity => comparablePriceGroups(commodity.id).length > 0).map(commodity => ({
       id: commodity.id,
       label: commodity.variety ? `${commodity.name} — ${commodity.variety}` : commodity.name,
     })).sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id)),
     origins: guidedOrigins(),
     snapshotCapturedAt: context.snapshot.metadata.capturedAt,
+    snapshotSha256: context.snapshot.metadata.sha256,
   };
 }
 
@@ -42,24 +44,23 @@ export class GuidedComparisonError extends Error {
   constructor(code: string, message: string, status = 422) { super(message); this.code = code; this.status = status; }
 }
 
-export async function guidedCompare(input: { commodityId: string; originId: string; quantityQuintals: string }) {
-  const quantityKg = quintalsToKg(input.quantityQuintals);
-  if (quantityKg === null) throw new GuidedComparisonError("INVALID_QUANTITY", "Enter a positive quantity in quintals with at most two decimal places (maximum 1,000,000).", 400);
-  const context = economicsContext();
-  const originOption = guidedOrigins().find(option => option.id === input.originId);
-  if (!originOption) throw new GuidedComparisonError("INVALID_ORIGIN", "Select an available origin district.", 400);
-  if (!context.snapshot.commodities.some(commodity => commodity.id === input.commodityId)) {
-    throw new GuidedComparisonError("INVALID_COMMODITY", "Select a commodity from the current list. If prices were refreshed, reload the page.", 400);
-  }
-  const resolved = resolveOriginLocation(originOption.reference);
-  if (resolved.status !== "resolved" || resolved.origin.district !== originOption.district) {
-    throw new GuidedComparisonError("ORIGIN_UNAVAILABLE", "The selected origin reference is unavailable; choose another district.");
-  }
-
+/** The shared eligibility rule used by both the dropdown and comparison. */
+export function comparablePriceGroups(commodityId: string) {
   // Only compare the same commodity, observation date and grade. Exclude
   // ambiguous duplicate observations rather than guessing between them.
-  const observations = context.repository.getPriceObservations({ commodityId: input.commodityId })
-    .filter(row => context.locationByMarketId.has(row.marketId));
+  const context = economicsContext();
+  return groupComparableObservations(
+    context.repository.getPriceObservations({ commodityId }),
+    new Set(context.locationByMarketId.keys()),
+  );
+}
+
+/** Ignore unmapped markets and require distinct, unambiguous same-day/grade observations. */
+export function groupComparableObservations(
+  rows: RepositoryPriceObservation[],
+  mappedMarketIds: ReadonlySet<string>,
+) {
+  const observations = rows.filter(row => mappedMarketIds.has(row.marketId));
   const duplicates = new Map<string, number>();
   for (const row of observations) {
     const key = JSON.stringify([row.marketId, row.date, row.grade]);
@@ -73,7 +74,27 @@ export async function guidedCompare(input: { commodityId: string; originId: stri
     group.push(row);
     groups.set(key, group);
   }
-  const groupCandidates = [...groups.values()].filter(group => group.length >= 2);
+  return [...groups.values()].filter(group => new Set(group.map(row => row.marketId)).size >= 2);
+}
+
+export async function guidedCompare(input: { commodityId: string; originId: string; quantityQuintals: string; snapshotSha256?: string }) {
+  const quantityKg = quintalsToKg(input.quantityQuintals);
+  if (quantityKg === null) throw new GuidedComparisonError("INVALID_QUANTITY", "Enter a positive quantity in quintals with at most two decimal places (maximum 1,000,000).", 400);
+  const context = economicsContext();
+  if (input.snapshotSha256 !== undefined && input.snapshotSha256 !== context.snapshot.metadata.sha256) {
+    throw new GuidedComparisonError("SNAPSHOT_CHANGED", "Market data has changed. Please select your commodity again using the updated list.", 409);
+  }
+  const originOption = guidedOrigins().find(option => option.id === input.originId);
+  if (!originOption) throw new GuidedComparisonError("INVALID_ORIGIN", "Select an available origin district.", 400);
+  if (!context.snapshot.commodities.some(commodity => commodity.id === input.commodityId)) {
+    throw new GuidedComparisonError("INVALID_COMMODITY", "Select a commodity from the current list. If prices were refreshed, reload the page.", 400);
+  }
+  const resolved = resolveOriginLocation(originOption.reference);
+  if (resolved.status !== "resolved" || resolved.origin.district !== originOption.district) {
+    throw new GuidedComparisonError("ORIGIN_UNAVAILABLE", "The selected origin reference is unavailable; choose another district.");
+  }
+
+  const groupCandidates = comparablePriceGroups(input.commodityId);
   // Prefer district markets when possible, then widen to Maharashtra. Within
   // that scope select the latest comparable date and most available grade.
   const localGroups = groupCandidates.map(group => group.filter(row => row.market.district === originOption.district)).filter(group => group.length >= 2);

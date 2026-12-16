@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { guidedCompare, guidedOptions, guidedOrigins, quintalsToKg } from "../lib/guided/compare.ts";
+import { comparablePriceGroups, groupComparableObservations, guidedCompare, guidedOptions, guidedOrigins, quintalsToKg } from "../lib/guided/compare.ts";
 import { verifyDecisionArtifact } from "../lib/decision/artifact.ts";
 import { resolveOriginLocation } from "../lib/geo/origin.ts";
+import { economicsContext } from "../lib/economics/context.ts";
 import { GET, POST } from "../app/api/guided-compare/route.ts";
 
 const ONION_RED = "cmd-onion-red-4d86651905";
@@ -55,9 +56,49 @@ test("falls back beyond district and handles unavailable commodities honestly", 
 
 test("guided API validates input and produces a verified artifact", async () => {
   assert.equal((await GET()).status, 200);
-  assert.equal((await POST(request({ commodityId: ONION_RED, originId: origin.id, quantityQuintals: "0.001" }))).status, 400);
-  const response = await POST(request({ commodityId: ONION_RED, originId: origin.id, quantityQuintals: "100" }));
+  const snapshotSha256 = guidedOptions().snapshotSha256;
+  assert.equal((await POST(request({ commodityId: ONION_RED, originId: origin.id, quantityQuintals: "0.001", snapshotSha256 }))).status, 400);
+  const changed = await POST(request({ commodityId: ONION_RED, originId: origin.id, quantityQuintals: "100", snapshotSha256: "0".repeat(64) }));
+  assert.equal(changed.status, 409);
+  assert.equal((await changed.json()).error.code, "SNAPSHOT_CHANGED");
+  const response = await POST(request({ commodityId: ONION_RED, originId: origin.id, quantityQuintals: "100", snapshotSha256 }));
   assert.equal(response.status, 200);
   const result = await response.json();
   assert.equal(verifyDecisionArtifact(result.artifact).passed, true);
+});
+
+
+test("options exactly match the comparison eligibility rule", () => {
+  const options = guidedOptions();
+  const listed = new Set(options.commodities.map(item => item.id));
+  const commodities = economicsContext().repository.listCommodities();
+  assert.ok(listed.size > 0 && listed.size < commodities.length);
+  for (const item of commodities) {
+    assert.equal(listed.has(item.id), comparablePriceGroups(item.id).length > 0, item.name);
+  }
+  assert.equal(listed.has("cmd-onion-1st-sort-de848458f9"), false);
+});
+
+test("eligibility requires two distinct mapped markets with matching date and grade", () => {
+  const rows = economicsContext().repository.getPriceObservations({ commodityId: ONION_RED });
+  const a = rows[0];
+  const b = rows.find(row => row.marketId !== a.marketId)!;
+  const mapped = new Set([a.marketId, b.marketId]);
+  const matching = { ...b, date: a.date, grade: a.grade };
+  assert.equal(groupComparableObservations([a], mapped).length, 0);
+  assert.equal(groupComparableObservations([a, matching], new Set([a.marketId])).length, 0);
+  assert.equal(groupComparableObservations([a, { ...matching, date: "2000-01-01" }], mapped).length, 0);
+  assert.equal(groupComparableObservations([a, { ...matching, grade: "different grade" }], mapped).length, 0);
+  assert.equal(groupComparableObservations([a, { ...matching, marketId: a.marketId }], mapped).length, 0);
+  assert.equal(groupComparableObservations([a, a, matching], mapped).length, 0);
+  assert.equal(groupComparableObservations([a, matching], mapped).length, 1);
+});
+
+test("every offered commodity can be verified in a real comparison", async () => {
+  const options = guidedOptions();
+  for (const commodity of options.commodities) {
+    const result = await guidedCompare({ commodityId: commodity.id, originId: origin.id, quantityQuintals: "10", snapshotSha256: options.snapshotSha256 });
+    assert.ok(result.artifact.rankedCandidates.length >= 2, commodity.label);
+    assert.equal(verifyDecisionArtifact(result.artifact).passed, true, commodity.label);
+  }
 });

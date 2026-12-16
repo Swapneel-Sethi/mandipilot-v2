@@ -7,6 +7,7 @@ const requestSchema = z.strictObject({
   commodityId: z.string().trim().min(1).max(200),
   originId: z.string().trim().min(1).max(200),
   quantityQuintals: z.string().trim().min(1).max(12),
+  snapshotSha256: z.hash("sha256"),
 });
 
 export async function GET() {

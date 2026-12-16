@@ -6,7 +6,7 @@ import { saveDecisionArtifact } from "@/components/decision/artifact-storage";
 import { formatPaiseAsRupees } from "@/lib/format-money";
 import type { DecisionArtifact } from "@/lib/decision/artifact";
 
-type Options = { commodities: { id: string; label: string }[]; origins: { id: string; district: string; reference: string }[]; snapshotCapturedAt: string };
+type Options = { commodities: { id: string; label: string }[]; origins: { id: string; district: string; reference: string }[]; snapshotCapturedAt: string; snapshotSha256: string };
 type Result = { artifact: DecisionArtifact; selection: { scope: "district" | "maharashtra"; candidatePoolSize: number; date: string; grade: string; district: string; originReference: string } };
 
 const fieldClass = "mt-2 h-12 w-full rounded-control border border-border bg-surface px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-action";
@@ -34,10 +34,18 @@ export function GuidedForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!options) return;
     setBusy(true); setError(""); setResult(null); setSaved(false);
     try {
-      const response = await fetch("/api/guided-compare", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commodityId: commodity, originId: origin, quantityQuintals: quantity }) });
+      const response = await fetch("/api/guided-compare", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commodityId: commodity, originId: origin, quantityQuintals: quantity, snapshotSha256: options.snapshotSha256 }) });
       const data = await response.json();
+      if (response.status === 409 && data.error?.code === "SNAPSHOT_CHANGED") {
+        const refreshed = await fetch("/api/guided-compare", { cache: "no-store" });
+        if (!refreshed.ok) throw new Error("Market data changed and the list could not be refreshed. Please reload the page.");
+        setOptions(await refreshed.json() as Options);
+        setCommodity("");
+        throw new Error("Market data changed. Please choose a commodity from the updated list.");
+      }
       if (!response.ok) throw new Error(data.error?.message ?? "Could not compare these markets.");
       const next = data as Result;
       setResult(next);
@@ -52,8 +60,8 @@ export function GuidedForm() {
       <form onSubmit={submit} className="rounded-panel border border-border bg-surface p-5 sm:p-6">
         <div>
           <label htmlFor="commodity" className="text-sm font-medium text-ink">Commodity</label>
-          <select id="commodity" required value={commodity} onChange={event => (setCommodity(event.target.value), setResult(null))} disabled={!options || busy} className={fieldClass}>
-            <option value="">{options ? "Select commodity" : "Loading commodities…"}</option>
+          <select id="commodity" required value={commodity} onChange={event => (setCommodity(event.target.value), setResult(null))} disabled={!options || options.commodities.length === 0 || busy} className={fieldClass}>
+            <option value="">{!options ? "Loading commodities…" : options.commodities.length === 0 ? "No comparable commodities available" : "Select commodity"}</option>
             {options?.commodities.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </div>
@@ -70,8 +78,8 @@ export function GuidedForm() {
             </select>
           </div>
         </div>
-        <p className="mt-3 text-xs leading-5 text-muted">Distances use a mapped district reference locality, not your farm. Only districts with a verified reference are listed.</p>
-        <button type="submit" disabled={!options || busy} className="mt-5 h-12 w-full rounded-control bg-action px-4 text-sm font-semibold text-white hover:bg-action-strong disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Comparing markets…" : "Compare markets"}</button>
+        <p className="mt-3 text-xs leading-5 text-muted">Only commodities with comparable market prices are listed. Distances use a mapped district reference locality, not your farm. Only districts with a verified reference are listed.</p>
+        <button type="submit" disabled={!options || options.commodities.length === 0 || busy} className="mt-5 h-12 w-full rounded-control bg-action px-4 text-sm font-semibold text-white hover:bg-action-strong disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Comparing markets…" : "Compare markets"}</button>
         {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
       </form>
       {result && <section aria-live="polite" className="rounded-panel border border-border bg-surface p-5 sm:p-6">
