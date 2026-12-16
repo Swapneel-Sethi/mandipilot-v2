@@ -8,7 +8,9 @@ import originLocationsJson from "../../data/origin-locations.json" with {
 import {
   type MarketLocation,
   parseMarketLocationRegistry,
+  reportedMarketCoordinatePrecision,
 } from "./market-locations.ts";
+import { LOCATION_GENERATED_AT } from "./supplemental-market-locations.ts";
 import {
   normalizeOriginQuery,
   parseOriginLocationRegistry,
@@ -209,6 +211,8 @@ export type ResolveOriginOptions = {
    */
   marketLocations?: readonly MarketLocation[];
   localities?: typeof originLocationRegistry.locations;
+  /** Preserve the label used by a historical decision's registry generation. */
+  locationGeneration?: string;
 };
 
 export function resolveOriginLocation(
@@ -245,6 +249,7 @@ export function resolveOriginLocation(
       // silently collapsed into one origin.
       const [first] = markets;
       if (markets.length === 1 && first !== undefined) {
+        const precision = reportedMarketCoordinatePrecision(first, options.locationGeneration ?? LOCATION_GENERATED_AT);
         return {
           status: "resolved",
           origin: {
@@ -255,7 +260,7 @@ export function resolveOriginLocation(
             state: first.state,
             latitude: first.latitude,
             longitude: first.longitude,
-            coordinatePrecision: first.coordinatePrecision,
+            coordinatePrecision: precision === "administrative_area_centroid" ? "administrative_centroid" : precision,
             source: first.source,
             sourceUrl: first.sourceUrl,
             capturedAt: first.capturedAt,

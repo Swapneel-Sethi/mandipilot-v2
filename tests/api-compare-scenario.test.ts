@@ -1358,3 +1358,21 @@ test("administrative boundary precision is corrected in new decisions while hist
   backdated.provenance.marketLocations.generatedAt = legacy.provenance.marketLocations.generatedAt;
   assert.ok(verifyDecisionEvidence(backdated).failedCheckIds.includes("coordinate_provenance"));
 });
+
+test("named market origins disclose administrative centroids without invalidating historical origins", async () => {
+  const legacy = JSON.parse(readFileSync(new URL("./fixtures/decision-legacy-market-origin-precision.json", import.meta.url), "utf8")) as DecisionArtifact;
+  assert.equal(legacy.request.origin?.coordinatePrecision, "town_centroid");
+  assert.equal(verifyDecisionArtifact(legacy).passed, true);
+  const oldScenario = await postScenarioBody({ baseline: legacy, overrides: { storageDays: 30 } });
+  assert.equal(oldScenario.status, 200, oldScenario.raw);
+  assert.equal(ScenarioResponseSchema.parse(oldScenario.body).verification.passed, true);
+
+  const current = await postCompareBody({ originLocation: "APMC Jamkhed", commodityId: ONION_RED, quantityKg: 10_000, quantityUnit: "kg", destinationMarketIds: [LASALGAON, SINNER], priceSelection: { field: "modal", grade: "Local" } });
+  assert.equal(current.status, 200, current.raw);
+  const comparison = CompareResponseSchema.parse(current.body);
+  assert.equal(comparison.decisionArtifact.request.origin?.coordinatePrecision, "administrative_centroid");
+  assert.equal(verifyDecisionArtifact(comparison.decisionArtifact).passed, true);
+  const result = await postScenarioBody({ baseline: comparison.decisionArtifact, overrides: { storageDays: 30 } });
+  assert.equal(result.status, 200, result.raw);
+  assert.equal(ScenarioResponseSchema.parse(result.body).verification.passed, true);
+});

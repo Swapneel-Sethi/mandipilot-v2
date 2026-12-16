@@ -626,9 +626,10 @@ function roundRatio(
 
 function verifyMarketReference(
   market: RouteResult["origin"] | RouteResult["destination"],
+  locationGeneration: string,
 ): string | undefined {
   if ("originKind" in market) {
-    const resolution = resolveOriginLocation(market.canonicalQuery);
+    const resolution = resolveOriginLocation(market.canonicalQuery, { locationGeneration });
     if (resolution.status !== "resolved") {
       return `Origin location ${market.resolvedLabel} no longer resolves to validated coordinates.`;
     }
@@ -1161,8 +1162,8 @@ export function verifyDecisionArtifact(
 
   const marketFailures = artifact.rankedCandidates.flatMap(
     (candidate) => [
-      verifyMarketReference(candidate.route.origin),
-      verifyMarketReference(candidate.route.destination),
+      verifyMarketReference(candidate.route.origin, artifact.provenance.marketLocations.generatedAt),
+      verifyMarketReference(candidate.route.destination, artifact.provenance.marketLocations.generatedAt),
     ],
   );
   collector.add(

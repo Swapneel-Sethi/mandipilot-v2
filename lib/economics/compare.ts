@@ -759,8 +759,9 @@ function verifyArithmetic(route: RouteResult): string | undefined {
  */
 function verifyGeographicOriginProvenance(
   origin: ResolvedOrigin,
+  locationGeneration: string,
 ): string | undefined {
-  const resolution = resolveOriginLocation(origin.canonicalQuery);
+  const resolution = resolveOriginLocation(origin.canonicalQuery, { locationGeneration });
 
   if (resolution.status !== "resolved") {
     return `Origin location ${origin.resolvedLabel} no longer resolves to validated coordinates.`;
@@ -801,7 +802,7 @@ function verifyCoordinateProvenance(
   locationGeneration: string,
 ): string | undefined {
   if (role === "origin" && "originKind" in route.origin) {
-    return verifyGeographicOriginProvenance(route.origin);
+    return verifyGeographicOriginProvenance(route.origin, locationGeneration);
   }
 
   const market =
@@ -1047,9 +1048,10 @@ function originMatchesRequest(
 
 function originRequestFailure(
   request: ParsedComparisonRequest,
+  locationGeneration: string,
 ): string | undefined {
   if (request.origin !== undefined) {
-    const resolution = resolveOriginLocation(request.origin.canonicalQuery);
+    const resolution = resolveOriginLocation(request.origin.canonicalQuery, { locationGeneration });
     if (resolution.status !== "resolved") {
       return `Request origin ${request.origin.resolvedLabel} does not resolve to validated coordinates.`;
     }
@@ -1145,7 +1147,7 @@ export function verifyDecisionEvidence(
     ];
   });
   const requestMarketFailures = [
-    originRequestFailure(payload.request),
+    originRequestFailure(payload.request, payload.provenance.marketLocations.generatedAt),
     economicsContext().commodityById.has(payload.request.commodityId)
       ? undefined
       : `Request commodity ${payload.request.commodityId} is not in the snapshot.`,
