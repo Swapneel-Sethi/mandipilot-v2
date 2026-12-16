@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 export const navItems = [
   { href: "/", label: "Overview" },
-  { href: "/ask", label: "Ask" },
+  { href: "/ask", label: "Compare markets" },
 ] as const;
 
 function isActive(pathname: string, href: string) {

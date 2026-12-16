@@ -23,13 +23,13 @@ type OverviewNarrativeProps = {
 const STEPS = [
   {
     step: "1",
-    title: "You ask in plain language",
-    body: "“I have 20 tonnes of tomatoes in Malegaon. Where should I sell?” The model reads the request. It does not compute anything.",
+    title: "Choose your produce and quantity",
+    body: "Select a commodity, enter the quantity in quintals and choose your origin district.",
   },
   {
     step: "2",
     title: "Origin resolved as geography",
-    body: "Malegaon is a place, not a market. It is resolved to coordinates from OpenStreetMap. It never needs a tomato price of its own.",
+    body: "A mapped reference locality represents your district. It is an approximation, not your farm location.",
   },
   {
     step: "3",
@@ -85,15 +85,14 @@ export function OverviewNarrative({
               paise. Unknown charges are disclosed and not included.
             </p>
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-muted">
-              The agent is the interface, not the authority. It selects
-              deterministic tools and explains their output. It never supplies a
-              price, a cost, a distance, a ranking or a net realization.
+              The guided comparison uses observed prices and deterministic
+              calculations; estimates and their limitations are disclosed.
             </p>
             <Link
               href="/ask"
               className="mt-3 inline-flex h-9 items-center rounded-control border border-action bg-action px-3.5 text-[13px] font-medium text-white hover:border-action-strong hover:bg-action-strong"
             >
-              Ask MandiPilot
+              Compare markets
             </Link>
           </div>
         </div>
