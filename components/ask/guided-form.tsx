@@ -9,7 +9,7 @@ import type { ExpandedCostItem } from "@/lib/guided/expanded-estimate";
 import type { DecisionArtifact } from "@/lib/decision/artifact";
 
 type Options = { commodities: { id: string; label: string }[]; origins: { id: string; district: string; reference: string }[]; snapshotCapturedAt: string; snapshotSha256: string; source: { method: "official_api" | "official_csv" | "official_download" | "official_fallback"; publisher: string; url: string } };
-type Result = { artifact: DecisionArtifact; expanded: { destinationMarketId: string; baselineNetPaise: number; additionalCostPaise: number; planningNetPaise: number; items: ExpandedCostItem[] }[]; selection: { scope: "district" | "maharashtra"; candidatePoolSize: number; date: string; grade: string; district: string; originReference: string } };
+type Result = { artifact: DecisionArtifact; expanded: { destinationMarketId: string; totalSellerCostsPaise: number; planningNetPaise: number; items: ExpandedCostItem[] }[]; selection: { scope: "district" | "maharashtra"; candidatePoolSize: number; date: string; grade: string; district: string; originReference: string } };
 
 const fieldClass = "mt-2 h-12 w-full rounded-control border border-border bg-surface px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-action";
 
@@ -95,14 +95,14 @@ export function GuidedForm() {
           {result.expanded.map((estimate, index) => {
             const candidate = result.artifact.rankedCandidates.find(item => item.route.destination.id === estimate.destinationMarketId)!;
             return <li key={candidate.route.destination.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-              <div><p className="font-medium text-ink">{index + 1}. {candidate.route.destination.name}</p><p className="text-xs text-muted">{candidate.route.destination.district} · {candidate.route.distance.kilometres.toFixed(1)} km straight-line</p><p className="mt-1 text-xs text-muted">Observed price ₹{formatPaiseAsRupees(candidate.route.price.paisePerQtl)} / quintal · Baseline costs ₹{formatPaiseAsRupees(candidate.route.totalSellerBorneCostPaise)} + planning proxies ₹{formatPaiseAsRupees(estimate.additionalCostPaise)}</p></div>
+              <div><p className="font-medium text-ink">{index + 1}. {candidate.route.destination.name}</p><p className="text-xs text-muted">{candidate.route.destination.district} · {candidate.route.distance.kilometres.toFixed(1)} km straight-line</p><p className="mt-1 text-xs text-muted">Observed price ₹{formatPaiseAsRupees(candidate.route.price.paisePerQtl)} / quintal · 12 seller deductions ₹{formatPaiseAsRupees(estimate.totalSellerCostsPaise)}</p></div>
               <div className="text-right"><p className="font-semibold text-ink">{estimate.planningNetPaise < 0 ? "−₹" : "₹"}{formatPaiseAsRupees(Math.abs(estimate.planningNetPaise))}</p><p className="text-xs text-muted">{estimate.planningNetPaise < 0 ? "illustrative planning loss" : "illustrative planning net"}</p></div>
               <CostCoverage items={estimate.items} />
             </li>;
           })}
         </ol>
-        <p className="mt-4 text-sm leading-6 text-muted">Planning net adds broad, historical cross-crop proxies to the verified baseline. Ranking is based on this illustrative scenario, not a quote. Conditional costs, buyer charges and unknowns are not deducted; some services may overlap or not occur. Actual proceeds can differ substantially. Cultivation costs are not included.</p>
-        {saved ? <Link href={`/decision/${encodeURIComponent(result.artifact.decisionId)}`} className="mt-4 inline-flex text-sm font-medium text-action-strong underline">Open decision report with all 18 costs and verified baseline</Link> : <p className="mt-4 text-sm text-muted">Full evidence could not be saved in this browser.</p>}
+        <p className="mt-4 text-sm leading-6 text-muted">Net subtracts all 12 estimated items under a seller-pays scenario. Commission and market fee may actually be buyer-borne; brokerage can overlap commission, and some services may not occur. Rates, first-mile transport and one day of storage are assumptions, not quotes. Actual proceeds can differ substantially. Cultivation costs are not included.</p>
+        {saved ? <Link href={`/decision/${encodeURIComponent(result.artifact.decisionId)}`} className="mt-4 inline-flex text-sm font-medium text-action-strong underline">Open decision report with all 12 seller costs</Link> : <p className="mt-4 text-sm text-muted">Full evidence could not be saved in this browser.</p>}
       </section>}
     </div>
   );

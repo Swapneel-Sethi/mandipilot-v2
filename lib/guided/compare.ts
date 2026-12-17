@@ -119,6 +119,6 @@ export async function guidedCompare(input: { commodityId: string; originId: stri
   if (!verification.passed) throw new GuidedComparisonError("VERIFICATION_FAILED", "The comparison could not be verified. Please try again.", 500);
   const artifact = createDecisionArtifact({ comparison, createdAt: context.snapshot.metadata.capturedAt });
   if (!verifyDecisionArtifact(artifact).passed) throw new GuidedComparisonError("VERIFICATION_FAILED", "The decision could not be verified. Please try again.", 500);
-  const expanded = expandedEstimates(artifact.rankedCandidates.map(candidate => candidate.route), context.scheduleCommodityIds);
+  const expanded = expandedEstimates(artifact.rankedCandidates.map(candidate => candidate.route));
   return { artifact, expanded, selection: { scope, candidatePoolSize: selected.length, grade: selected[0].grade, date: selected[0].date, district: originOption.district, originReference: resolved.origin.resolvedLabel } };
 }

@@ -39,12 +39,12 @@ const STEPS = [
   {
     step: "4",
     title: "Deterministic engine decides",
-    body: "Observed prices and available costs are combined in integer paise. Unknown charges are disclosed, not silently treated as known zeroes.",
+    body: "Observed prices and twelve assumed seller-paid costs are combined in integer paise. Assumptions and possible overlap are disclosed.",
   },
   {
     step: "5",
     title: "The result is verified",
-    body: "Every figure is re-checked by a deterministic verifier and sealed into a content-addressed Decision Artifact you can copy as JSON.",
+    body: "Price and route evidence is checked against a content-addressed baseline artifact. The twelve-cost planning scenario is calculated separately.",
   },
 ];
 
@@ -81,8 +81,8 @@ export function OverviewNarrative({
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-ink-soft">
               MandiPilot answers one question — where do I sell? — by comparing
               candidate markets on <strong>seller net realization</strong>: gross
-              sale value minus available seller-borne cost estimates, in integer
-              paise. Unknown charges are disclosed and not included.
+              sale value minus twelve estimated seller-paid costs, in integer
+              paise. Actual charges and payer may differ.
             </p>
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-muted">
               The guided comparison uses observed prices and deterministic

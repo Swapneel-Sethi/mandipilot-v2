@@ -3,7 +3,7 @@
 import { ensureRuntimeRepository } from "../../lib/market/runtime-repository.ts";
 import { repositoryForArtifact } from "../../lib/market/artifact-repository.ts";
 import { expandedEstimates, type ExpandedEstimate } from "../../lib/guided/expanded-estimate.ts";
-import { economicsContext, withEconomicsContext } from "../../lib/economics/context.ts";
+import { withEconomicsContext } from "../../lib/economics/context.ts";
 
 import { DecisionArtifactSchema, type DecisionArtifact, verifyDecisionArtifact } from "../../lib/decision/artifact.ts";
 
@@ -63,7 +63,6 @@ export async function verifyStoredDecisionArtifact(
     ? null
     : withEconomicsContext(repository, () => expandedEstimates(
         artifact.rankedCandidates.map(candidate => candidate.route),
-        economicsContext().scheduleCommodityIds,
       ));
   return { status: "verified", artifact, verification, expanded };
 }

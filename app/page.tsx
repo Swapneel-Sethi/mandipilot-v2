@@ -120,6 +120,7 @@ async function renderOverview() {
         <KpiStrip items={kpiItems} />
       </div>
 
+      <p className="mt-6 text-sm text-muted">The sample below uses the older verified baseline, not the 12-cost seller-pays scenario. For the current 12-cost net, use Compare markets.</p>
       <BasisBar
         data={opportunities}
         snapshotDate={

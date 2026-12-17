@@ -8,40 +8,38 @@ const options = guidedOptions();
 const originId = options.origins[0].id;
 const onion = options.commodities.find(c => c.label.toLowerCase().includes("onion"))!;
 const other = options.commodities.find(c => !c.label.toLowerCase().includes("onion"))!;
+const ids = ["commission", "hamali", "weighing", "bags", "grading", "first_mile", "farm_loading", "freight", "storage", "market_fee", "brokerage", "other_yard"];
 
-test("expanded planning net handles all 18 items, preserves baseline and avoids packing overlap", async () => {
+test("all 12 seller deductions reconcile exactly with gross and planning net", async () => {
   for (const commodity of [onion, other]) for (const quantityQuintals of ["0.01", "10", "1000000"]) {
     const result = await guidedCompare({ commodityId: commodity.id, originId, quantityQuintals, snapshotSha256: options.snapshotSha256 });
     assert.ok(verifyDecisionArtifact(result.artifact).passed);
     assert.equal(result.expanded.length, result.artifact.rankedCandidates.length);
     for (const estimate of result.expanded) {
       const route = result.artifact.rankedCandidates.find(c => c.route.destination.id === estimate.destinationMarketId)!.route;
-      const item = (id: string) => estimate.items.find(x => x.id === id)!;
-      assert.equal(estimate.items.length, 18);
-      assert.equal(new Set(estimate.items.map(x => x.id)).size, 18);
-      assert.equal(estimate.planningNetPaise, route.netRealizationPaise - estimate.additionalCostPaise);
-      const packagingTopup = route.costLines.some(l => l.chargeType === "packing_material" && l.deductedFromSellerNet) ? 0 : item("bags").amountPaise!;
-      assert.equal(estimate.additionalCostPaise, packagingTopup + item("grading").amountPaise! + item("farm_loading").amountPaise! + item("other_yard").amountPaise! + (item("transit_loss").amountPaise ?? 0));
-      assert.equal(item("market_fee").treatment, "buyer_borne");
-      assert.equal(item("tax").amountPaise, null);
-      assert.equal(item("storage").treatment, "conditional");
-      assert.equal(item("brokerage").treatment, "conditional");
+      assert.deepEqual(estimate.items.map(i => i.id), ids);
+      assert.ok(estimate.items.every(item => item.treatment === "included" && Number.isSafeInteger(item.amountPaise) && item.amountPaise >= 0));
+      assert.equal(estimate.totalSellerCostsPaise, estimate.items.reduce((sum, item) => sum + item.amountPaise, 0));
+      assert.equal(estimate.planningNetPaise, route.grossSaleValuePaise - estimate.totalSellerCostsPaise);
+      if (quantityQuintals === "10") for (const item of estimate.items.filter(i => i.id !== "freight" && i.id !== "weighing")) assert.ok(item.amountPaise > 0, item.id);
+      assert.match(estimate.items.find(x => x.id === "brokerage")!.note, /same fee as adat/);
+      assert.match(estimate.items.find(x => x.id === "market_fee")!.note, /buyer/);
     }
     for (let i = 1; i < result.expanded.length; i++) assert.ok(result.expanded[i - 1].planningNetPaise >= result.expanded[i].planningNetPaise);
   }
 });
 
-test("guided POST includes expanded estimates and rejects extra farmer cost inputs", async () => {
+test("guided POST includes 12 deductions and rejects extra farmer inputs", async () => {
   const body = { commodityId: onion.id, originId, quantityQuintals: "10", snapshotSha256: options.snapshotSha256 };
   const call = (input: unknown) => POST(new Request("http://localhost/api/guided-compare", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) }));
   const response = await call(body);
   assert.equal(response.status, 200);
   const result = await response.json();
-  assert.equal(result.expanded[0].items.length, 18);
+  assert.deepEqual(result.expanded[0].items.map((x: {id: string}) => x.id), ids);
   assert.equal((await call({ ...body, storageDays: 5 })).status, 400);
 });
 
-test("decision report verification recomputes the same planning ranking and all 18 cost lines", async () => {
+test("report recomputes same 12 deductions and ranking after baseline verification", async () => {
   const { verifyStoredDecisionArtifact } = await import("../components/decision/verify-artifact-action.ts");
   for (const commodity of [onion, other]) {
     const result = await guidedCompare({ commodityId: commodity.id, originId, quantityQuintals: "10", snapshotSha256: options.snapshotSha256 });
@@ -49,7 +47,7 @@ test("decision report verification recomputes the same planning ranking and all 
     assert.equal(outcome.status, "verified");
     if (outcome.status !== "verified") throw new Error("not verified");
     assert.deepEqual(outcome.expanded, result.expanded);
-    assert.equal(outcome.expanded![0].items.length, 18);
+    assert.equal(outcome.expanded![0].items.length, 12);
     const damaged = structuredClone(result.artifact);
     damaged.rankedCandidates[0].route.netRealizationPaise++;
     assert.equal((await verifyStoredDecisionArtifact({ requestedId: damaged.decisionId, artifact: damaged })).status, "rejected");

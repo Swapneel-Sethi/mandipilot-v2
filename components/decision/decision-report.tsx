@@ -263,8 +263,8 @@ function VerifiedReport({
     <>
       <PageHeader
         title="Decision report"
-        subtitle="Planning estimate and verified baseline"
-        support="The planning estimate below is calculated from the verified baseline. The baseline artifact and its ranking are shown separately and may differ."
+        subtitle="Seller-pays planning estimate"
+        support="All 12 estimated charges are deducted in the scenario below. Market evidence is verified; seller-pays assumptions are illustrative, not a verification of actual charges."
         badge={headerBadge}
         meta={
           <span className="flex min-w-0 flex-wrap items-center gap-2">
@@ -280,13 +280,14 @@ function VerifiedReport({
             <Badge variant="success" aria-label="Verification passed">
               Baseline verified
             </Badge>
-            <CopyDecisionArtifactButton artifact={artifact} />
+            {expanded === null && <CopyDecisionArtifactButton artifact={artifact} />}
           </>
         }
       />
 
       {expanded ? <PlanningReport artifact={artifact} estimates={expanded} /> : <p className="mb-4 text-sm text-muted">Planning estimates are unavailable for this storage scenario. The verified baseline is shown below.</p>}
-      <h2 className="mb-3 mt-6 type-section text-ink">Verified baseline (excludes planning proxies)</h2>
+      {expanded === null && <>
+      <h2 className="mb-3 mt-6 type-section text-ink">Verified baseline (storage scenario)</h2>
       <Panel title="Baseline recommended route" className="mb-4">
         <p className="type-kpi text-ink">
           {artifact.recommendation.destinationMarketName}
@@ -408,6 +409,7 @@ function VerifiedReport({
           <ScenarioLab artifact={artifact} route={recommended.route} className="mb-4" />
         </>
       ) : null}
+      </>}
     </>
   );
 }
