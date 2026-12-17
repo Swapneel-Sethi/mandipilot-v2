@@ -26,7 +26,7 @@ function statusText(state: RefreshState): string {
     case "refreshing":
       return "Refreshing";
     case "updated":
-      return `Updated · observation date ${state.observationDate ?? "not reported"}. Prices only; charges not refreshed. Run a new comparison to use the new snapshot.`;
+      return `Updated · observation date ${state.observationDate ?? "not reported"}. Charge estimates remain unchanged. Run a new comparison to use the new snapshot.`;
     case "unchanged":
       return `No newer market data available · observation date ${state.observationDate ?? "not reported"}. Charges were not refreshed.`;
     case "unavailable":
@@ -127,9 +127,6 @@ export function RefreshMarketData({
         >
           {busy ? "Refreshing" : "Refresh data"}
         </Button>
-        <span className="max-w-[17ch] text-[11px] leading-4 text-ink-soft">
-          Prices only; charges not refreshed.
-        </span>
         <span
           role="status"
           aria-live="polite"
@@ -175,7 +172,7 @@ export function RefreshMarketData({
             {state.rowCount === null
               ? ""
               : ` · ${state.rowCount.toLocaleString("en-IN")} observations`}
-            . Prices only; charges not refreshed. Run a new comparison to use the new snapshot.
+            . Charge estimates remain unchanged. Run a new comparison to use the new snapshot.
           </>
         ) : null}
         {state.kind === "unchanged" ? (
