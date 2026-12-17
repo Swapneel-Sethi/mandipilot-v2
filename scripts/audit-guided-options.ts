@@ -21,6 +21,13 @@ await withEconomicsContext(repository, async () => {
           const result = await guidedCompare({ commodityId: commodity.id, originId: origin.id, quantityQuintals, snapshotSha256: options.snapshotSha256 });
           assert.ok(result.artifact.rankedCandidates.length >= 2);
           assert.ok(result.artifact.rankedCandidates.every(candidate => candidate.route.price.date === result.selection.date && candidate.route.price.grade === result.selection.grade));
+          assert.equal(result.expanded.length, result.artifact.rankedCandidates.length);
+          for (const estimate of result.expanded) {
+            const route = result.artifact.rankedCandidates.find(candidate => candidate.route.destination.id === estimate.destinationMarketId)!.route;
+            assert.equal(estimate.items.length, 18);
+            assert.equal(estimate.planningNetPaise, route.netRealizationPaise - estimate.additionalCostPaise);
+          }
+          for (let i = 1; i < result.expanded.length; i++) assert.ok(result.expanded[i - 1].planningNetPaise >= result.expanded[i].planningNetPaise);
           successful++;
         } catch (error) {
           errors.push(`${commodity.label} / ${origin.district} / ${quantityQuintals}: ${error instanceof Error ? error.message : String(error)}`);

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { CostCoverage } from "./cost-coverage";
 import { saveDecisionArtifact } from "@/components/decision/artifact-storage";
 import { formatPaiseAsRupees } from "@/lib/format-money";
+import type { ExpandedCostItem } from "@/lib/guided/expanded-estimate";
 import type { DecisionArtifact } from "@/lib/decision/artifact";
 
 type Options = { commodities: { id: string; label: string }[]; origins: { id: string; district: string; reference: string }[]; snapshotCapturedAt: string; snapshotSha256: string; source: { method: "official_api" | "official_csv" | "official_download" | "official_fallback"; publisher: string; url: string } };
-type Result = { artifact: DecisionArtifact; selection: { scope: "district" | "maharashtra"; candidatePoolSize: number; date: string; grade: string; district: string; originReference: string } };
+type Result = { artifact: DecisionArtifact; expanded: { destinationMarketId: string; baselineNetPaise: number; additionalCostPaise: number; planningNetPaise: number; items: ExpandedCostItem[] }[]; selection: { scope: "district" | "maharashtra"; candidatePoolSize: number; date: string; grade: string; district: string; originReference: string } };
 
 const fieldClass = "mt-2 h-12 w-full rounded-control border border-border bg-surface px-3 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-action";
 
@@ -91,14 +92,17 @@ export function GuidedForm() {
         </p>
         <p className="mt-2 text-sm text-muted">Observed {result.selection.date} · Grade: {result.selection.grade}. Prices are not live; check the date before deciding.</p>
         <ol className="mt-4 divide-y divide-border border-y border-border">
-          {result.artifact.rankedCandidates.map((candidate, index) => <li key={candidate.route.destination.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-            <div><p className="font-medium text-ink">{index + 1}. {candidate.route.destination.name}</p><p className="text-xs text-muted">{candidate.route.destination.district} · {candidate.route.distance.kilometres.toFixed(1)} km straight-line</p><p className="mt-1 text-xs text-muted">Observed price ₹{formatPaiseAsRupees(candidate.route.price.paisePerQtl)} / quintal · Estimated seller costs ₹{formatPaiseAsRupees(candidate.route.totalSellerBorneCostPaise)}</p></div>
-            <div className="text-right"><p className="font-semibold text-ink">{candidate.route.netRealizationPaise < 0 ? "−₹" : "₹"}{formatPaiseAsRupees(Math.abs(candidate.route.netRealizationPaise))}</p><p className="text-xs text-muted">{candidate.route.netRealizationPaise < 0 ? "estimated seller loss" : "estimated seller net"}</p></div>
-            <CostCoverage route={candidate.route} />
-          </li>)}
+          {result.expanded.map((estimate, index) => {
+            const candidate = result.artifact.rankedCandidates.find(item => item.route.destination.id === estimate.destinationMarketId)!;
+            return <li key={candidate.route.destination.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <div><p className="font-medium text-ink">{index + 1}. {candidate.route.destination.name}</p><p className="text-xs text-muted">{candidate.route.destination.district} · {candidate.route.distance.kilometres.toFixed(1)} km straight-line</p><p className="mt-1 text-xs text-muted">Observed price ₹{formatPaiseAsRupees(candidate.route.price.paisePerQtl)} / quintal · Baseline costs ₹{formatPaiseAsRupees(candidate.route.totalSellerBorneCostPaise)} + planning proxies ₹{formatPaiseAsRupees(estimate.additionalCostPaise)}</p></div>
+              <div className="text-right"><p className="font-semibold text-ink">{estimate.planningNetPaise < 0 ? "−₹" : "₹"}{formatPaiseAsRupees(Math.abs(estimate.planningNetPaise))}</p><p className="text-xs text-muted">{estimate.planningNetPaise < 0 ? "illustrative planning loss" : "illustrative planning net"}</p></div>
+              <CostCoverage items={estimate.items} />
+            </li>;
+          })}
         </ol>
-        <p className="mt-4 text-sm leading-6 text-muted">Seller net subtracts available seller-borne cost estimates from the observed sale value. Freight is an estimate, not a quote; some seller charges or who pays them are uncertain, and unknown charges are not included. Actual proceeds may differ. This is net after estimated selling costs, not profit: cultivation costs are not included.</p>
-        {saved ? <Link href={`/decision/${encodeURIComponent(result.artifact.decisionId)}`} className="mt-4 inline-flex text-sm font-medium text-action-strong underline">View full costs and evidence</Link> : <p className="mt-4 text-sm text-muted">Full evidence could not be saved in this browser.</p>}
+        <p className="mt-4 text-sm leading-6 text-muted">Planning net adds broad, historical cross-crop proxies to the verified baseline. Ranking is based on this illustrative scenario, not a quote. Conditional costs, buyer charges and unknowns are not deducted; some services may overlap or not occur. Actual proceeds can differ substantially. Cultivation costs are not included.</p>
+        {saved ? <Link href={`/decision/${encodeURIComponent(result.artifact.decisionId)}`} className="mt-4 inline-flex text-sm font-medium text-action-strong underline">View verified baseline costs and evidence (excludes planning proxies)</Link> : <p className="mt-4 text-sm text-muted">Full evidence could not be saved in this browser.</p>}
       </section>}
     </div>
   );

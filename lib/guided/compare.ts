@@ -3,6 +3,7 @@ import { compareRouteDestinations, verifyDecisionEvidence } from "../economics/c
 import { createDecisionArtifact, verifyDecisionArtifact } from "../decision/artifact.ts";
 import { originLocationRegistry, resolveOriginLocation } from "../geo/origin.ts";
 import { haversineMetres } from "../routing/haversine.ts";
+import { expandedEstimate } from "./expanded-estimate.ts";
 import type { RepositoryPriceObservation } from "../market/repository.ts";
 
 /** District-only input is necessarily an approximation, never the farm's coordinates. */
@@ -118,5 +119,9 @@ export async function guidedCompare(input: { commodityId: string; originId: stri
   if (!verification.passed) throw new GuidedComparisonError("VERIFICATION_FAILED", "The comparison could not be verified. Please try again.", 500);
   const artifact = createDecisionArtifact({ comparison, createdAt: context.snapshot.metadata.capturedAt });
   if (!verifyDecisionArtifact(artifact).passed) throw new GuidedComparisonError("VERIFICATION_FAILED", "The decision could not be verified. Please try again.", 500);
-  return { artifact, selection: { scope, candidatePoolSize: selected.length, grade: selected[0].grade, date: selected[0].date, district: originOption.district, originReference: resolved.origin.resolvedLabel } };
+  const expanded = artifact.rankedCandidates.map(candidate => ({
+    destinationMarketId: candidate.route.destination.id,
+    ...expandedEstimate(candidate.route, context.scheduleCommodityIds.get(candidate.route.commodity.id) ?? candidate.route.commodity.id),
+  })).sort((a, b) => b.planningNetPaise - a.planningNetPaise || a.destinationMarketId.localeCompare(b.destinationMarketId));
+  return { artifact, expanded, selection: { scope, candidatePoolSize: selected.length, grade: selected[0].grade, date: selected[0].date, district: originOption.district, originReference: resolved.origin.resolvedLabel } };
 }
