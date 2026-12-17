@@ -1,0 +1,845 @@
+{
+  "snapshotSha256": "a575b0dce470c66c3c63b977a51a0e020c20355570af53b8b361b6b85db2c506",
+  "snapshotCapturedAt": "2026-12-11T14:44:38.907Z",
+  "commodities": 92,
+  "origins": 33,
+  "candidateMarketCount": 167,
+  "markets": [
+    {
+      "id": "mkt-maharashtra-ahilyanagar-apmc-jamkhed-33b4b499b2",
+      "name": "APMC Jamkhed",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-apmc-karjat-52e1a62ec0",
+      "name": "APMC Karjat",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-apmc-kopargaon-efed29684b",
+      "name": "APMC Kopargaon",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-apmc-rahata-374ffc2a92",
+      "name": "APMC Rahata",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-apmc-sangamner-ba03fc48d9",
+      "name": "APMC Sangamner",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-apmc-shevgaon-1dea8fe337",
+      "name": "APMC Shevgaon",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-apmc-shrirampur-489f52eda6",
+      "name": "APMC Shrirampur",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-karjat-rashin-bf6c69b939",
+      "name": "Karjat(Rashin)",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-omchatinya-multi-state-agro-purpose-co-op-society-dist-a-5b0cb29bf3",
+      "name": "Omchatinya Multi State Agro Purpose Co-Op Society, Dist Ahilyanagar",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-ahilyanagar-shevgaon-bodhegaon-cf0e753e93",
+      "name": "Shevgaon(Bodhegaon)",
+      "district": "Ahilyanagar"
+    },
+    {
+      "id": "mkt-maharashtra-akola-akola-borgaon-manju-a6133283aa",
+      "name": "Akola(Borgaon Manju)",
+      "district": "Akola"
+    },
+    {
+      "id": "mkt-maharashtra-akola-apmc-akola-4e0cd0ddbc",
+      "name": "APMC Akola",
+      "district": "Akola"
+    },
+    {
+      "id": "mkt-maharashtra-akola-apmc-murtizapur-706980328c",
+      "name": "APMC Murtizapur",
+      "district": "Akola"
+    },
+    {
+      "id": "mkt-maharashtra-amarawati-amrawati-frui-veg-market-7a6840251b",
+      "name": "Amrawati(Frui & Veg. Market)",
+      "district": "Amarawati"
+    },
+    {
+      "id": "mkt-maharashtra-amarawati-apmc-daryapur-e982b16952",
+      "name": "APMC Daryapur",
+      "district": "Amarawati"
+    },
+    {
+      "id": "mkt-maharashtra-amarawati-apmc-dhamngaon-railway-92d2cf692d",
+      "name": "APMC Dhamngaon-Railway",
+      "district": "Amarawati"
+    },
+    {
+      "id": "mkt-maharashtra-amarawati-apmc-dharni-2c5617d84a",
+      "name": "APMC Dharni",
+      "district": "Amarawati"
+    },
+    {
+      "id": "mkt-maharashtra-amarawati-varud-rajura-bazar-5b1939b604",
+      "name": "Varud(Rajura Bazar)",
+      "district": "Amarawati"
+    },
+    {
+      "id": "mkt-maharashtra-beed-apmc-gevrai-728438c200",
+      "name": "APMC Gevrai",
+      "district": "Beed"
+    },
+    {
+      "id": "mkt-maharashtra-beed-apmc-kille-dharur-074e216949",
+      "name": "APMC Kille Dharur",
+      "district": "Beed"
+    },
+    {
+      "id": "mkt-maharashtra-beed-apmc-majalgaon-cacbbe3c69",
+      "name": "APMC Majalgaon",
+      "district": "Beed"
+    },
+    {
+      "id": "mkt-maharashtra-bhandara-apmc-bhandara-dca2640d2b",
+      "name": "APMC Bhandara",
+      "district": "Bhandara"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-buldhana-2b65b33d71",
+      "name": "APMC Buldhana",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-chikali-d91761554c",
+      "name": "APMC Chikali",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-deoulgaon-raja-ae2163fce9",
+      "name": "APMC Deoulgaon Raja",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-khamgaon-a9f205c1c3",
+      "name": "APMC Khamgaon",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-lonar-da2b36bcab",
+      "name": "APMC Lonar",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-malkapur-21eeabf6e9",
+      "name": "APMC Malkapur",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-mehekar-aad35f0b53",
+      "name": "APMC Mehekar",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-nandura-285b37ecfc",
+      "name": "APMC Nandura",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-apmc-shegaon-6e57732a6e",
+      "name": "APMC Shegaon",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-buldhana-maharaja-agresen-pvt-krushi-utappan-bazar-samati-dist-buldh-614f0c8732",
+      "name": "Maharaja Agresen Pvt Krushi Utappan Bazar Samati, Dist Buldhana",
+      "district": "Buldhana"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-brahmpuri-68f6446f0c",
+      "name": "APMC Brahmpuri",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-chandrapur-9f5f7df971",
+      "name": "APMC Chandrapur",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-chimur-125f8e22b9",
+      "name": "APMC Chimur",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-gondpimpri-4c78f702fb",
+      "name": "APMC Gondpimpri",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-mul-f94c776355",
+      "name": "APMC Mul",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-nagbhid-e09fcf59e3",
+      "name": "APMC Nagbhid",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-pombhurna-e009db61b6",
+      "name": "APMC Pombhurna",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-rajura-920dcf5834",
+      "name": "APMC Rajura",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-apmc-savali-46783c3c48",
+      "name": "APMC Savali",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chandrapur-chandrapur-ganjwad-6b55bceb47",
+      "name": "Chandrapur(Ganjwad)",
+      "district": "Chandrapur"
+    },
+    {
+      "id": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-chattrapati-sambhajinagar-117fefd487",
+      "name": "APMC Chattrapati Sambhajinagar",
+      "district": "Chattrapati Sambhajinagar"
+    },
+    {
+      "id": "mkt-maharashtra-chattrapati-sambhajinagar-apmc-vaijpur-0142e923c3",
+      "name": "APMC Vaijpur",
+      "district": "Chattrapati Sambhajinagar"
+    },
+    {
+      "id": "mkt-maharashtra-dharashiv-apmc-paranda-67aac704a4",
+      "name": "APMC Paranda",
+      "district": "Dharashiv"
+    },
+    {
+      "id": "mkt-maharashtra-dharashiv-apmc-tuljapur-3e82594763",
+      "name": "APMC Tuljapur",
+      "district": "Dharashiv"
+    },
+    {
+      "id": "mkt-maharashtra-dharashiv-apmc-umarga-bc4704fa6c",
+      "name": "APMC Umarga",
+      "district": "Dharashiv"
+    },
+    {
+      "id": "mkt-maharashtra-gadchiroli-apmc-chamorshi-6e7de15d62",
+      "name": "APMC Chamorshi",
+      "district": "Gadchiroli"
+    },
+    {
+      "id": "mkt-maharashtra-gadchiroli-apmc-gadchiroli-5f3d653b7a",
+      "name": "APMC Gadchiroli",
+      "district": "Gadchiroli"
+    },
+    {
+      "id": "mkt-maharashtra-gondiya-apmc-amgaon-931c9b9238",
+      "name": "APMC Amgaon",
+      "district": "Gondiya"
+    },
+    {
+      "id": "mkt-maharashtra-gondiya-apmc-gondiya-d6fd10df1f",
+      "name": "APMC Gondiya",
+      "district": "Gondiya"
+    },
+    {
+      "id": "mkt-maharashtra-jalgaon-apmc-bhusaval-dcdfd822dd",
+      "name": "APMC Bhusaval",
+      "district": "Jalgaon"
+    },
+    {
+      "id": "mkt-maharashtra-jalgaon-apmc-chopda-2eae72a3c4",
+      "name": "APMC Chopda",
+      "district": "Jalgaon"
+    },
+    {
+      "id": "mkt-maharashtra-jalgaon-apmc-jalgaon-9cce863fd9",
+      "name": "APMC Jalgaon",
+      "district": "Jalgaon"
+    },
+    {
+      "id": "mkt-maharashtra-jalgaon-apmc-pachora-bce37f7c8b",
+      "name": "APMC Pachora",
+      "district": "Jalgaon"
+    },
+    {
+      "id": "mkt-maharashtra-jalna-apmc-ambad-vadigodri-a1922fa6e0",
+      "name": "APMC Ambad (Vadigodri)",
+      "district": "Jalna"
+    },
+    {
+      "id": "mkt-maharashtra-jalna-apmc-jalana-189a2eab9d",
+      "name": "APMC Jalana",
+      "district": "Jalna"
+    },
+    {
+      "id": "mkt-maharashtra-jalna-apmc-mantha-b9c70ee40d",
+      "name": "APMC Mantha",
+      "district": "Jalna"
+    },
+    {
+      "id": "mkt-maharashtra-kolhapur-apmc-kolhapur-fa913a16f8",
+      "name": "APMC Kolhapur",
+      "district": "Kolhapur"
+    },
+    {
+      "id": "mkt-maharashtra-kolhapur-apmc-vadgaonpeth-d48bba5979",
+      "name": "APMC Vadgaonpeth",
+      "district": "Kolhapur"
+    },
+    {
+      "id": "mkt-maharashtra-kolhapur-kolhapur-laxmipuri-28ac41e8d3",
+      "name": "Kolhapur(Laxmipuri)",
+      "district": "Kolhapur"
+    },
+    {
+      "id": "mkt-maharashtra-latur-apmc-ahmedpur-857d7d34fa",
+      "name": "APMC Ahmedpur",
+      "district": "Latur"
+    },
+    {
+      "id": "mkt-maharashtra-latur-apmc-aurad-shahajani-be6c817479",
+      "name": "APMC Aurad Shahajani",
+      "district": "Latur"
+    },
+    {
+      "id": "mkt-maharashtra-latur-apmc-ausa-4fe41c2f61",
+      "name": "APMC Ausa",
+      "district": "Latur"
+    },
+    {
+      "id": "mkt-maharashtra-latur-apmc-chakur-8a73baed96",
+      "name": "APMC Chakur",
+      "district": "Latur"
+    },
+    {
+      "id": "mkt-maharashtra-latur-apmc-latur-9c9b07ced0",
+      "name": "APMC Latur",
+      "district": "Latur"
+    },
+    {
+      "id": "mkt-maharashtra-latur-apmc-udgir-94c537c06d",
+      "name": "APMC Udgir",
+      "district": "Latur"
+    },
+    {
+      "id": "mkt-maharashtra-latur-latur-murud-7cd657d530",
+      "name": "Latur(Murud)",
+      "district": "Latur"
+    },
+    {
+      "id": "mkt-maharashtra-mumbai-apmc-mumbai-a0a62b3187",
+      "name": "APMC Mumbai",
+      "district": "Mumbai"
+    },
+    {
+      "id": "mkt-maharashtra-mumbai-mumbai-fruit-market-e4ec22df24",
+      "name": "Mumbai- Fruit Market",
+      "district": "Mumbai"
+    },
+    {
+      "id": "mkt-maharashtra-mumbai-mumbai-onion-potato-market-b93b408de0",
+      "name": "Mumbai-Onion & Potato Market",
+      "district": "Mumbai"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-hingna-9cb35b079d",
+      "name": "APMC Hingna",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-kalmeshwar-e4a451ffaa",
+      "name": "APMC Kalmeshwar",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-kamthi-d1cd5f2bf1",
+      "name": "APMC Kamthi",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-katol-c5af71df3b",
+      "name": "APMC Katol",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-mandhal-8e0618c677",
+      "name": "APMC Mandhal",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-nagpur-80dacd78b6",
+      "name": "APMC Nagpur",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-parshiwani-f7c97b9a43",
+      "name": "APMC Parshiwani",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-savner-a5233e6f6f",
+      "name": "APMC Savner",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nagpur-apmc-umared-e2332f2f03",
+      "name": "APMC Umared",
+      "district": "Nagpur"
+    },
+    {
+      "id": "mkt-maharashtra-nanded-apmc-bhokar-ab338c854d",
+      "name": "APMC Bhokar",
+      "district": "Nanded"
+    },
+    {
+      "id": "mkt-maharashtra-nanded-apmc-dharmabad-530def5c78",
+      "name": "APMC Dharmabad",
+      "district": "Nanded"
+    },
+    {
+      "id": "mkt-maharashtra-nanded-apmc-kinwat-e14b0368e6",
+      "name": "APMC Kinwat",
+      "district": "Nanded"
+    },
+    {
+      "id": "mkt-maharashtra-nanded-apmc-loha-1849fe1a0a",
+      "name": "APMC Loha",
+      "district": "Nanded"
+    },
+    {
+      "id": "mkt-maharashtra-nanded-apmc-naigaon-849ebeddee",
+      "name": "APMC Naigaon",
+      "district": "Nanded"
+    },
+    {
+      "id": "mkt-maharashtra-nanded-hadgaon-tamsa-7d88b5a016",
+      "name": "Hadgaon(Tamsa)",
+      "district": "Nanded"
+    },
+    {
+      "id": "mkt-maharashtra-nanded-naigaon-kuntur-58ab35c274",
+      "name": "Naigaon(Kuntur)",
+      "district": "Nanded"
+    },
+    {
+      "id": "mkt-maharashtra-nandurbar-apmc-dhadgaon-160e0f9a1d",
+      "name": "APMC Dhadgaon",
+      "district": "Nandurbar"
+    },
+    {
+      "id": "mkt-maharashtra-nandurbar-apmc-nandurbar-bdffacf448",
+      "name": "APMC Nandurbar",
+      "district": "Nandurbar"
+    },
+    {
+      "id": "mkt-maharashtra-nandurbar-apmc-taloda-9021bd6151",
+      "name": "APMC Taloda",
+      "district": "Nandurbar"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-chandwad-a3947252bc",
+      "name": "APMC Chandwad",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-ghoti-d60a485735",
+      "name": "APMC Ghoti",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-lasalgaon-e829d4cf5b",
+      "name": "APMC Lasalgaon",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-manmad-98cb8669b5",
+      "name": "APMC Manmad",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-nampur-b6e715cfba",
+      "name": "APMC Nampur",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-nandgaon-fa1072c3a8",
+      "name": "APMC Nandgaon",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-nasik-210c732adc",
+      "name": "APMC Nasik",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-pimpalgaon-baswant-9bb032bde4",
+      "name": "APMC Pimpalgaon Baswant",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-satana-fd44b36367",
+      "name": "APMC Satana",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-sinner-baea073944",
+      "name": "APMC Sinner",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-umrane-5aa0b06fc0",
+      "name": "APMC Umrane",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-apmc-yeola-2aa55a40f2",
+      "name": "APMC Yeola",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-lasalgaon-niphad-4191a95e3d",
+      "name": "Lasalgaon(Niphad)",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-lasalgaon-vinchur-96d8a1f996",
+      "name": "Lasalgaon(Vinchur)",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-perfect-krishi-market-yard-pvt-ltd-dist-nashik-0f9119183f",
+      "name": "Perfect Krishi Market Yard Pvt Ltd, Dist Nashik",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-nashik-pimpalgaon-baswant-saykheda-cc01a0c8a0",
+      "name": "Pimpalgaon Baswant(Saykheda)",
+      "district": "Nashik"
+    },
+    {
+      "id": "mkt-maharashtra-palghar-apmc-palghar-b38497cae8",
+      "name": "APMC Palghar",
+      "district": "Palghar"
+    },
+    {
+      "id": "mkt-maharashtra-palghar-apmc-vasai-7077d05164",
+      "name": "APMC VASAI",
+      "district": "Palghar"
+    },
+    {
+      "id": "mkt-maharashtra-parbhani-apmc-manwat-7743d89fbd",
+      "name": "APMC Manwat",
+      "district": "Parbhani"
+    },
+    {
+      "id": "mkt-maharashtra-parbhani-apmc-parbhani-0f53edaa9b",
+      "name": "APMC Parbhani",
+      "district": "Parbhani"
+    },
+    {
+      "id": "mkt-maharashtra-parbhani-apmc-tadkalas-3cfbb8b7ee",
+      "name": "APMC Tadkalas",
+      "district": "Parbhani"
+    },
+    {
+      "id": "mkt-maharashtra-pune-apmc-baramati-a99c47a27b",
+      "name": "APMC Baramati",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-apmc-indapur-a0451458bc",
+      "name": "APMC Indapur",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-apmc-khed-c0ae8081df",
+      "name": "APMC Khed",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-apmc-manchar-0bceaf81cb",
+      "name": "APMC Manchar",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-apmc-pune-7a29569517",
+      "name": "APMC Pune",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-junnar-narayangaon-701bc08168",
+      "name": "Junnar(Narayangaon)",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-junnar-otur-464b5d1c09",
+      "name": "Junnar(Otur)",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-khed-chakan-46104a7ef4",
+      "name": "Khed(Chakan)",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-pune-khadiki-fec401cd8c",
+      "name": "Pune(Khadiki)",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-pune-manjri-fcf97ce58a",
+      "name": "Pune(Manjri)",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-pune-moshi-eb1091f347",
+      "name": "Pune(Moshi)",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-pune-pune-pimpri-83e7426b08",
+      "name": "Pune(Pimpri)",
+      "district": "Pune"
+    },
+    {
+      "id": "mkt-maharashtra-raigad-apmc-alibagh-494e8a5d97",
+      "name": "APMC Alibagh",
+      "district": "Raigad"
+    },
+    {
+      "id": "mkt-maharashtra-raigad-apmc-karjat-raigad-614caf0ef1",
+      "name": "APMC Karjat(Raigad)",
+      "district": "Raigad"
+    },
+    {
+      "id": "mkt-maharashtra-raigad-apmc-murud-2219bfa378",
+      "name": "APMC Murud",
+      "district": "Raigad"
+    },
+    {
+      "id": "mkt-maharashtra-raigad-apmc-panvel-91ffde1644",
+      "name": "APMC Panvel",
+      "district": "Raigad"
+    },
+    {
+      "id": "mkt-maharashtra-ratnagiri-apmc-ratnagiri-nachane-f9367a4f8a",
+      "name": "APMC Ratnagiri (Nachane)",
+      "district": "Ratnagiri"
+    },
+    {
+      "id": "mkt-maharashtra-sangli-apmc-islampur-b76d002e24",
+      "name": "APMC Islampur",
+      "district": "Sangli"
+    },
+    {
+      "id": "mkt-maharashtra-sangli-apmc-palus-4b33cf2428",
+      "name": "APMC Palus",
+      "district": "Sangli"
+    },
+    {
+      "id": "mkt-maharashtra-sangli-apmc-sangli-fbc7a18a94",
+      "name": "APMC Sangli",
+      "district": "Sangli"
+    },
+    {
+      "id": "mkt-maharashtra-sangli-apmc-tasgaon-c2543617ea",
+      "name": "APMC Tasgaon",
+      "district": "Sangli"
+    },
+    {
+      "id": "mkt-maharashtra-sangli-apmc-vita-b5b8c00172",
+      "name": "APMC Vita",
+      "district": "Sangli"
+    },
+    {
+      "id": "mkt-maharashtra-sangli-sangli-phale-bhajipala-market-f147ec0a2a",
+      "name": "Sangli(Phale, Bhajipala Market)",
+      "district": "Sangli"
+    },
+    {
+      "id": "mkt-maharashtra-satara-apmc-patan-f909791f62",
+      "name": "APMC Patan",
+      "district": "Satara"
+    },
+    {
+      "id": "mkt-maharashtra-satara-apmc-vai-c2d26506eb",
+      "name": "APMC Vai",
+      "district": "Satara"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-akluj-5ce0b5c769",
+      "name": "APMC Akluj",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-barshi-65543614e2",
+      "name": "APMC Barshi",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-dudhani-4229fa9265",
+      "name": "APMC Dudhani",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-karmala-e61acc0a4e",
+      "name": "APMC Karmala",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-kurdwadi-cedbd5e988",
+      "name": "APMC Kurdwadi",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-mangal-wedha-aa7f52fcf4",
+      "name": "APMC Mangal Wedha",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-sangola-f259935fc2",
+      "name": "APMC Sangola",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-apmc-solapur-8d4dd1e726",
+      "name": "APMC Solapur",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-barshi-vairag-12c456945b",
+      "name": "Barshi(Vairag)",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-laxmi-sopan-agriculture-produce-marketing-co-ltd-barshi-dist-2bd5cc4089",
+      "name": "Laxmi-Sopan Agriculture Produce Marketing Co Ltd, Barshi, Dist Solapur",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-solapur-perfect-krushi-market-yard-tal-madha-dist-solapur-371d374fab",
+      "name": "Perfect Krushi Market Yard, Tal Madha, Dist Solapur",
+      "district": "Solapur"
+    },
+    {
+      "id": "mkt-maharashtra-thane-apmc-kalyan-fca85e98e8",
+      "name": "APMC Kalyan",
+      "district": "Thane"
+    },
+    {
+      "id": "mkt-maharashtra-thane-apmc-murbad-3460b64c07",
+      "name": "APMC Murbad",
+      "district": "Thane"
+    },
+    {
+      "id": "mkt-maharashtra-thane-apmc-ulhasnagar-7188392029",
+      "name": "APMC Ulhasnagar",
+      "district": "Thane"
+    },
+    {
+      "id": "mkt-maharashtra-wardha-apmc-arvi-67f503f064",
+      "name": "APMC Arvi",
+      "district": "Wardha"
+    },
+    {
+      "id": "mkt-maharashtra-wardha-apmc-hinganghat-dd619c588c",
+      "name": "APMC Hinganghat",
+      "district": "Wardha"
+    },
+    {
+      "id": "mkt-maharashtra-wardha-apmc-pulgaon-6cecaacffc",
+      "name": "APMC Pulgaon",
+      "district": "Wardha"
+    },
+    {
+      "id": "mkt-maharashtra-wardha-apmc-sindi-0a754a4531",
+      "name": "APMC Sindi",
+      "district": "Wardha"
+    },
+    {
+      "id": "mkt-maharashtra-wardha-sindi-selu-adcdcaaf44",
+      "name": "Sindi (Selu)",
+      "district": "Wardha"
+    },
+    {
+      "id": "mkt-maharashtra-washim-agricaltur-produce-market-commitee-sub-yard-ansing-9e098cbb73",
+      "name": "AGRICALTUR PRODUCE MARKET COMMITEE SUB YARD ANSING",
+      "district": "Washim"
+    },
+    {
+      "id": "mkt-maharashtra-washim-agriculture-produce-market-committee-washim-af8e87fb10",
+      "name": "Agriculture Produce Market Committee Washim",
+      "district": "Washim"
+    },
+    {
+      "id": "mkt-maharashtra-washim-apmc-karanja-38c2c1a178",
+      "name": "APMC Karanja",
+      "district": "Washim"
+    },
+    {
+      "id": "mkt-maharashtra-washim-apmc-manora-8f61b4f6f7",
+      "name": "APMC Manora",
+      "district": "Washim"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-apmc-babhulgaon-04e956eb06",
+      "name": "APMC Babhulgaon",
+      "district": "Yavatmal"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-apmc-ghatanji-fcefdd7039",
+      "name": "APMC Ghatanji",
+      "district": "Yavatmal"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-apmc-pandhakawada-98bfc07abd",
+      "name": "APMC Pandhakawada",
+      "district": "Yavatmal"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-apmc-ralegaon-2fb8891ed6",
+      "name": "APMC Ralegaon",
+      "district": "Yavatmal"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-apmc-vani-d0c0d87372",
+      "name": "APMC Vani",
+      "district": "Yavatmal"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-apmc-yavatmal-3e3ae48804",
+      "name": "APMC Yavatmal",
+      "district": "Yavatmal"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-mahavira-agricare-pvt-ltd-lalguda-wani-dist-yevatmal-3bcb5ca21e",
+      "name": "Mahavira Agricare Pvt Ltd, Lalguda, Wani, Dist Yevatmal",
+      "district": "Yavatmal"
+    },
+    {
+      "id": "mkt-maharashtra-yavatmal-mahesh-krushi-utpanna-bazar-digras-dist-yeotmal-ce4e673705",
+      "name": "Mahesh Krushi Utpanna Bazar, Digras, Dist Yeotmal",
+      "district": "Yavatmal"
+    }
+  ],
+  "errors": []
+}

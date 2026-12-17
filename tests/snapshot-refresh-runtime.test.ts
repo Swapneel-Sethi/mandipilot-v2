@@ -548,6 +548,8 @@ test("the refresh control is one implementation shown in the global shell", () =
   );
   assert.match(REFRESH_UI_SOURCE, /variant === "compact"/);
   assert.match(REFRESH_UI_SOURCE, /router\.refresh\(\)/);
+  assert.match(REFRESH_UI_SOURCE, /Prices only; charges not refreshed/);
+  assert.match(REFRESH_UI_SOURCE, /Run a new comparison to use the new snapshot/);
 });
 
 test("the refresh control reports the server reason rather than a generic failure", () => {

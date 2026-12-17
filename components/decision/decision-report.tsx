@@ -264,7 +264,7 @@ function VerifiedReport({
       <PageHeader
         title="Decision report"
         subtitle="Seller-pays planning estimate"
-        support="All 12 estimated charges are deducted in the scenario below. Market evidence is verified; seller-pays assumptions are illustrative, not a verification of actual charges."
+        support="Commission and market fee are not deducted; brokerage is not separately deducted. Market evidence is verified; cost assumptions are illustrative, not a verification of actual charges."
         badge={headerBadge}
         meta={
           <span className="flex min-w-0 flex-wrap items-center gap-2">

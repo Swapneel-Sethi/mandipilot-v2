@@ -116,7 +116,7 @@ async function renderOverview() {
         <KpiStrip items={kpiItems} />
       </div>
 
-      <p className="mt-6 text-sm text-muted">Use Compare markets for the current seller net, calculated by deducting the 12 estimated seller costs.</p>
+      <p className="mt-6 text-sm text-muted">Use Compare markets for the current seller net, calculated by deducting the estimated seller costs.</p>
     </>
   );
 }

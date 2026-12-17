@@ -39,7 +39,7 @@ const STEPS = [
   {
     step: "4",
     title: "Deterministic engine decides",
-    body: "Observed prices and twelve assumed seller-paid costs are combined in integer paise. Assumptions and possible overlap are disclosed.",
+    body: "Observed prices and estimated seller deductions are combined in integer paise. Buyer-side fees and possible brokerage overlap are not deducted.",
   },
   {
     step: "5",
@@ -81,7 +81,7 @@ export function OverviewNarrative({
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-ink-soft">
               MandiPilot answers one question — where do I sell? — by comparing
               candidate markets on <strong>seller net realization</strong>: gross
-              sale value minus twelve estimated seller-paid costs, in integer
+              sale value minus estimated seller costs, in integer
               paise. Actual charges and payer may differ.
             </p>
             <p className="mt-2 max-w-[62ch] text-[13px] leading-[20px] text-muted">

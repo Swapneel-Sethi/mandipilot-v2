@@ -25,6 +25,11 @@ await withEconomicsContext(repository, async () => {
           for (const estimate of result.expanded) {
             const route = result.artifact.rankedCandidates.find(candidate => candidate.route.destination.id === estimate.destinationMarketId)!.route;
             assert.equal(estimate.items.length, 12);
+            for (const id of ["commission", "market_fee", "brokerage"]) {
+              const line = estimate.items.find(item => item.id === id);
+              assert.equal(line?.treatment, "not_deducted");
+              assert.equal(line?.amountPaise, 0);
+            }
             assert.equal(estimate.totalSellerCostsPaise, estimate.items.reduce((sum, item) => sum + item.amountPaise, 0));
             assert.equal(estimate.planningNetPaise, route.grossSaleValuePaise - estimate.totalSellerCostsPaise);
           }

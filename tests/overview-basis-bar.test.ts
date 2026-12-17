@@ -322,7 +322,7 @@ test("overview uses current comparison rather than displaying legacy baseline co
   assert.ok(PAGE_SOURCE.indexOf("<PageHeader") < PAGE_SOURCE.indexOf("<OverviewNarrative"));
   assert.ok(PAGE_SOURCE.indexOf("<OverviewNarrative") < PAGE_SOURCE.indexOf("<KpiStrip"));
   assert.equal(PAGE_SOURCE.includes("<OpportunityTable"), false);
-  assert.match(PAGE_SOURCE, /12 estimated seller costs/);
+  assert.match(PAGE_SOURCE, /estimated seller costs/);
 });
 
 test("no duplicate provenance or freshness components", () => {
