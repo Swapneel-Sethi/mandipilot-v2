@@ -1,12 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { OverviewNarrative } from "@/components/overview/overview-narrative";
-import { BasisBar } from "@/components/overview/basis-bar";
 import { KpiStrip } from "@/components/overview/kpi-strip";
-import { OpportunityTable } from "@/components/overview/opportunity-table";
 import {
   loadOverviewKpis,
-  loadOverviewOpportunities,
 } from "@/components/overview/overview-data";
 import { PageHeader } from "@/components/shell/page-header";
 import { SnapshotStatusBadge } from "@/components/shell/snapshot-status";
@@ -32,7 +29,6 @@ async function renderOverview() {
   // serialisable validated objects are passed to the presentational
   // components. No client component touches the snapshot file.
   const kpiResult = loadOverviewKpis();
-  const opportunities = await loadOverviewOpportunities();
   const metadata = marketRepository.getSnapshotMetadata();
   const source = marketRepository.getSourceMetadata();
   const markets = marketRepository.listMarkets();
@@ -120,19 +116,7 @@ async function renderOverview() {
         <KpiStrip items={kpiItems} />
       </div>
 
-      <p className="mt-6 text-sm text-muted">The sample below uses the older verified baseline, not the 12-cost seller-pays scenario. For the current 12-cost net, use Compare markets.</p>
-      <BasisBar
-        data={opportunities}
-        snapshotDate={
-          kpiResult.status === "available"
-            ? kpiResult.kpis.latestObservationDate
-            : null
-        }
-      />
-
-      <div className="mt-6">
-        <OpportunityTable data={opportunities} />
-      </div>
+      <p className="mt-6 text-sm text-muted">Use Compare markets for the current seller net, calculated by deducting the 12 estimated seller costs.</p>
     </>
   );
 }

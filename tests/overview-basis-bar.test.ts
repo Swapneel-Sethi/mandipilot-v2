@@ -282,8 +282,8 @@ test("no direct filesystem access", () => {
   assert.equal(
     (PAGE_SOURCE.match(/loadOverviewOpportunities|loadOverviewKpis|loadOverviewPriceSpread/g) ?? [])
       .length,
-    4,
-    "one import and one call site per loader",
+    2,
+    "one import and call site for the snapshot KPI loader",
   );
 });
 
@@ -318,30 +318,11 @@ test("no external API calls", async () => {
 // Composition
 // ---------------------------------------------------------------------------
 
-test("overview section order is correct", () => {
-  // The overview leads with the problem/solution/data narrative, then the
-  // verified snapshot KPIs, the opportunity basis and the opportunity table.
-  const order = [
-    "PageHeader",
-    "OverviewNarrative",
-    "KpiStrip",
-    "BasisBar",
-    "OpportunityTable",
-  ];
-
-  let cursor = -1;
-  for (const component of order) {
-    const index = PAGE_SOURCE.indexOf(`<${component}`);
-    assert.ok(index > cursor, `${component} must appear after the previous section`);
-    cursor = index;
-  }
-
+test("overview uses current comparison rather than displaying legacy baseline costs", () => {
   assert.ok(PAGE_SOURCE.indexOf("<PageHeader") < PAGE_SOURCE.indexOf("<OverviewNarrative"));
-  assert.ok(
-    PAGE_SOURCE.indexOf("<OverviewNarrative") < PAGE_SOURCE.indexOf("<KpiStrip"),
-  );
-  assert.ok(PAGE_SOURCE.indexOf("<KpiStrip") < PAGE_SOURCE.indexOf("<BasisBar"));
-  assert.ok(PAGE_SOURCE.indexOf("<BasisBar") < PAGE_SOURCE.indexOf("<OpportunityTable"));
+  assert.ok(PAGE_SOURCE.indexOf("<OverviewNarrative") < PAGE_SOURCE.indexOf("<KpiStrip"));
+  assert.equal(PAGE_SOURCE.includes("<OpportunityTable"), false);
+  assert.match(PAGE_SOURCE, /12 estimated seller costs/);
 });
 
 test("no duplicate provenance or freshness components", () => {
