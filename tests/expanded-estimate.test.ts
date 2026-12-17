@@ -40,3 +40,18 @@ test("guided POST includes expanded estimates and rejects extra farmer cost inpu
   assert.equal(result.expanded[0].items.length, 18);
   assert.equal((await call({ ...body, storageDays: 5 })).status, 400);
 });
+
+test("decision report verification recomputes the same planning ranking and all 18 cost lines", async () => {
+  const { verifyStoredDecisionArtifact } = await import("../components/decision/verify-artifact-action.ts");
+  for (const commodity of [onion, other]) {
+    const result = await guidedCompare({ commodityId: commodity.id, originId, quantityQuintals: "10", snapshotSha256: options.snapshotSha256 });
+    const outcome = await verifyStoredDecisionArtifact({ requestedId: result.artifact.decisionId, artifact: result.artifact });
+    assert.equal(outcome.status, "verified");
+    if (outcome.status !== "verified") throw new Error("not verified");
+    assert.deepEqual(outcome.expanded, result.expanded);
+    assert.equal(outcome.expanded![0].items.length, 18);
+    const damaged = structuredClone(result.artifact);
+    damaged.rankedCandidates[0].route.netRealizationPaise++;
+    assert.equal((await verifyStoredDecisionArtifact({ requestedId: damaged.decisionId, artifact: damaged })).status, "rejected");
+  }
+});

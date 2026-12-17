@@ -24,6 +24,7 @@ import {
   verifyStoredDecisionArtifact,
   type VerifiedDecisionOutcome,
 } from "./verify-artifact-action";
+import { PlanningReport } from "./planning-report";
 import { RouteComparison } from "./route-comparison";
 import { CostComposition } from "./cost-composition";
 import { ChargeSourceLookup } from "./charge-source-lookup";
@@ -253,7 +254,7 @@ function VerifiedReport({
   headerBadge?: ReactNode;
   className?: string;
 }) {
-  const { artifact } = outcome;
+  const { artifact, expanded } = outcome;
   const recommended = artifact.rankedCandidates.find(
     (candidate) => candidate.route.destination.id === artifact.recommendation.destinationMarketId,
   );
@@ -262,8 +263,8 @@ function VerifiedReport({
     <>
       <PageHeader
         title="Decision report"
-        subtitle="Verified deterministic route decision"
-        support="Rendered from the verified Decision Artifact. No recommendation, ranking, or economics is recalculated in this view."
+        subtitle="Planning estimate and verified baseline"
+        support="The planning estimate below is calculated from the verified baseline. The baseline artifact and its ranking are shown separately and may differ."
         badge={headerBadge}
         meta={
           <span className="flex min-w-0 flex-wrap items-center gap-2">
@@ -277,14 +278,16 @@ function VerifiedReport({
         actions={
           <>
             <Badge variant="success" aria-label="Verification passed">
-              Verified
+              Baseline verified
             </Badge>
             <CopyDecisionArtifactButton artifact={artifact} />
           </>
         }
       />
 
-      <Panel title="Recommended route" className="mb-4">
+      {expanded ? <PlanningReport artifact={artifact} estimates={expanded} /> : <p className="mb-4 text-sm text-muted">Planning estimates are unavailable for this storage scenario. The verified baseline is shown below.</p>}
+      <h2 className="mb-3 mt-6 type-section text-ink">Verified baseline (excludes planning proxies)</h2>
+      <Panel title="Baseline recommended route" className="mb-4">
         <p className="type-kpi text-ink">
           {artifact.recommendation.destinationMarketName}
         </p>
@@ -381,6 +384,7 @@ function VerifiedReport({
         </dl>
       </Panel>
 
+      <p className="mb-2 text-sm text-muted">The following table, cost composition and scenario lab use only the verified baseline, not the planning estimates above. Its order and net can differ.</p>
       <RouteComparison candidates={artifact.rankedCandidates} className="mb-4" />
 
       {recommended ? (

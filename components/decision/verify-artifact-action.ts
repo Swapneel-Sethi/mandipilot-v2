@@ -2,7 +2,8 @@
 
 import { ensureRuntimeRepository } from "../../lib/market/runtime-repository.ts";
 import { repositoryForArtifact } from "../../lib/market/artifact-repository.ts";
-import { withEconomicsContext } from "../../lib/economics/context.ts";
+import { expandedEstimates, type ExpandedEstimate } from "../../lib/guided/expanded-estimate.ts";
+import { economicsContext, withEconomicsContext } from "../../lib/economics/context.ts";
 
 import { DecisionArtifactSchema, type DecisionArtifact, verifyDecisionArtifact } from "../../lib/decision/artifact.ts";
 
@@ -16,6 +17,7 @@ export type VerifiedDecisionOutcome =
       status: "verified";
       artifact: DecisionArtifact;
       verification: ReturnType<typeof verifyDecisionArtifact>;
+      expanded: ExpandedEstimate[] | null;
     }
   | {
       status: "rejected";
@@ -54,5 +56,14 @@ export async function verifyStoredDecisionArtifact(
     return rejected(["decision_id_url_mismatch"]);
   }
 
-  return { status: "verified", artifact, verification };
+  // Recompute the planning view only after the original artifact is verified.
+  // Storage scenarios have different assumptions and are deliberately not
+  // reinterpreted as immediate-sale planning estimates.
+  const expanded = artifact.request.storageDays || artifact.request.applyStorageShrinkage
+    ? null
+    : withEconomicsContext(repository, () => expandedEstimates(
+        artifact.rankedCandidates.map(candidate => candidate.route),
+        economicsContext().scheduleCommodityIds,
+      ));
+  return { status: "verified", artifact, verification, expanded };
 }

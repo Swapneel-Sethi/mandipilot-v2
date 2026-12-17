@@ -102,7 +102,7 @@ export function GuidedForm() {
           })}
         </ol>
         <p className="mt-4 text-sm leading-6 text-muted">Planning net adds broad, historical cross-crop proxies to the verified baseline. Ranking is based on this illustrative scenario, not a quote. Conditional costs, buyer charges and unknowns are not deducted; some services may overlap or not occur. Actual proceeds can differ substantially. Cultivation costs are not included.</p>
-        {saved ? <Link href={`/decision/${encodeURIComponent(result.artifact.decisionId)}`} className="mt-4 inline-flex text-sm font-medium text-action-strong underline">View verified baseline costs and evidence (excludes planning proxies)</Link> : <p className="mt-4 text-sm text-muted">Full evidence could not be saved in this browser.</p>}
+        {saved ? <Link href={`/decision/${encodeURIComponent(result.artifact.decisionId)}`} className="mt-4 inline-flex text-sm font-medium text-action-strong underline">Open decision report with all 18 costs and verified baseline</Link> : <p className="mt-4 text-sm text-muted">Full evidence could not be saved in this browser.</p>}
       </section>}
     </div>
   );

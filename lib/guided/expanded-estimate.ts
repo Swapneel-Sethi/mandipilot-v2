@@ -95,3 +95,12 @@ export function expandedEstimate(route: RouteResult, canonicalCommodityId: strin
   ];
   return { version: EXPANDED_ESTIMATE_VERSION, baselineNetPaise: route.netRealizationPaise, additionalCostPaise: additions, planningNetPaise: planningNet, items };
 }
+
+/** Same deterministic ordering is used in guided results and the report. */
+export function expandedEstimates(routes: readonly RouteResult[], canonicalIds: ReadonlyMap<string, string>) {
+  return routes.map(route => ({
+    destinationMarketId: route.destination.id,
+    ...expandedEstimate(route, canonicalIds.get(route.commodity.id) ?? route.commodity.id),
+  })).sort((a, b) => b.planningNetPaise - a.planningNetPaise || a.destinationMarketId.localeCompare(b.destinationMarketId));
+}
+export type ExpandedEstimate = ReturnType<typeof expandedEstimates>[number];
