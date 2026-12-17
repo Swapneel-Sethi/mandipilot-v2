@@ -48,7 +48,7 @@ test("computes deterministic onion route with exact conservation", async () => {
   const second = await calculateRouteEconomics(baseRequest());
 
   assert.deepEqual(first, second);
-  assert.equal(first.engineVersion, "1.3.0");
+  assert.equal(first.engineVersion, "1.4.0");
   assert.equal(first.distance.method, "great_circle_fallback");
   assert.ok(first.distance.metres > 0);
   assert.match(first.distance.note, /No road-distance multiplier/i);
@@ -59,22 +59,22 @@ test("computes deterministic onion route with exact conservation", async () => {
   assert.equal(first.price.paisePerQtl, 210_000);
 
   assert.equal(first.grossSaleValuePaise, 21_000_000);
-  assert.equal(first.totalSellerBorneCostPaise, 254_803);
-  assert.equal(first.netRealizationPaise, 20_745_197);
+  assert.equal(first.totalSellerBorneCostPaise, 454_803);
+  assert.equal(first.netRealizationPaise, 20_545_197);
   assert.deepEqual(first.netPerKg, {
-    roundedPaise: 2_075,
+    roundedPaise: 2_055,
     unit: "paise_per_kg",
-    exactRupees: "20.745197",
+    exactRupees: "20.545197",
   });
   assert.deepEqual(first.netPerQuintal, {
-    roundedPaise: 207_452,
+    roundedPaise: 205_452,
     unit: "paise_per_quintal",
-    exactRupees: "2074.5197",
+    exactRupees: "2054.5197",
   });
   assert.deepEqual(first.netPerTonne, {
-    roundedPaise: 2_074_520,
+    roundedPaise: 2_054_520,
     unit: "paise_per_tonne",
-    exactRupees: "20745.197",
+    exactRupees: "20545.197",
   });
 
   assert.equal(
@@ -222,8 +222,8 @@ test("golden demo derives cost lines and net rates from registry units", async (
   );
   assert.equal(result.netPerKg.unit, "paise_per_kg");
   assert.equal(result.netPerTonne.unit, "paise_per_tonne");
-  assert.equal(result.netPerKg.exactRupees, "20.745197");
-  assert.equal(result.netPerTonne.exactRupees, "20745.197");
+  assert.equal(result.netPerKg.exactRupees, "20.545197");
+  assert.equal(result.netPerTonne.exactRupees, "20545.197");
 });
 
 test("keeps buyer-borne market fees out of seller net realization", async () => {

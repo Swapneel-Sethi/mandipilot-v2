@@ -134,7 +134,7 @@ test("reuses existing schemas and engine versions without new formulas", async (
   assert.deepEqual(artifact.provenance, comparison.provenance);
   assert.equal(
     artifact.economicsSummary.calculation.routeEngineVersion,
-    "1.3.0",
+    "1.4.0",
   );
   assert.equal(
     artifact.economicsSummary.calculation.comparisonEngineVersion,

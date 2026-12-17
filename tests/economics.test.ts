@@ -53,12 +53,12 @@ const GOLDEN_QUANTITY_KG = 10_000;
 const GOLDEN_PRICE_PAISE = 210_000;
 const GOLDEN_DISTANCE_METRES = 48_969;
 const GOLDEN_GROSS_PAISE = 21_000_000;
-const GOLDEN_SELLER_BORNE_PAISE = 254_803;
+const GOLDEN_SELLER_BORNE_PAISE = 454_803;
 const GOLDEN_BUYER_BORNE_PAISE = 1_060_500;
-const GOLDEN_NET_PAISE = 20_745_197;
-const GOLDEN_NET_PER_KG_PAISE = 2_075;
-const GOLDEN_NET_PER_QUINTAL_PAISE = 207_452;
-const GOLDEN_NET_PER_TONNE_PAISE = 2_074_520;
+const GOLDEN_NET_PAISE = 20_545_197;
+const GOLDEN_NET_PER_KG_PAISE = 2_055;
+const GOLDEN_NET_PER_QUINTAL_PAISE = 205_452;
+const GOLDEN_NET_PER_TONNE_PAISE = 2_054_520;
 
 async function goldenRoute(): Promise<RouteResult> {
   return await calculateRouteEconomics({
@@ -217,11 +217,11 @@ test("basis point percentages apply to sale value with documented basis", async 
 test("paise to rupee display divides by one hundred, never treating paise as rupees", async () => {
   const route = await goldenRoute();
 
-  assert.equal(route.netPerKg.roundedPaise, 2_075);
-  assert.equal(paiseToRupees(route.netPerKg.roundedPaise), "20.75");
+  assert.equal(route.netPerKg.roundedPaise, 2_055);
+  assert.equal(paiseToRupees(route.netPerKg.roundedPaise), "20.55");
   assert.notEqual(route.netPerKg.roundedPaise, 2_074_0);
-  assert.equal(paiseToRupees(route.netPerQuintal.roundedPaise), "2074.52");
-  assert.equal(paiseToRupees(route.netPerTonne.roundedPaise), "20745.20");
+  assert.equal(paiseToRupees(route.netPerQuintal.roundedPaise), "2054.52");
+  assert.equal(paiseToRupees(route.netPerTonne.roundedPaise), "20545.20");
 });
 
 test("exact rupee strings reconcile to integer paise within one paise", async () => {
@@ -245,18 +245,18 @@ test("exact rupee strings reconcile to integer paise within one paise", async ()
   }
 });
 
-test("regression: 2075 paise per kg must serialize as 20.75 rupees, never 2075", async () => {
+test("regression: 2055 paise per kg must serialize as 20.55 rupees, never 2055", async () => {
   const route = await goldenRoute();
   const perKg = route.netPerKg;
 
   // Paise authority value stays untouched.
-  assert.equal(perKg.roundedPaise, 2_075);
+  assert.equal(perKg.roundedPaise, 2_055);
   assert.equal(perKg.unit, "paise_per_kg");
 
   // The rupee rendering divides by 100. The historical failure mode was a
   // 100x unit inversion that displayed 1,990 rupees per kg.
-  assert.equal(paiseToRupees(perKg.roundedPaise), "20.75");
-  assert.equal(Number(perKg.exactRupees).toFixed(2), "20.75");
+  assert.equal(paiseToRupees(perKg.roundedPaise), "20.55");
+  assert.equal(Number(perKg.exactRupees).toFixed(2), "20.55");
 
   // Guard the inversion explicitly for every reported per-unit rate.
   for (const rate of [
@@ -766,9 +766,9 @@ test("golden Nashik to Lasalgaon Onion/Red 10,000 kg route matches assumptions",
   assert.equal(route.netPerQuintal.roundedPaise, GOLDEN_NET_PER_QUINTAL_PAISE);
   assert.equal(route.netPerTonne.roundedPaise, GOLDEN_NET_PER_TONNE_PAISE);
 
-  assert.equal(route.netPerKg.exactRupees, "20.745197");
-  assert.equal(route.netPerQuintal.exactRupees, "2074.5197");
-  assert.equal(route.netPerTonne.exactRupees, "20745.197");
+  assert.equal(route.netPerKg.exactRupees, "20.545197");
+  assert.equal(route.netPerQuintal.exactRupees, "2054.5197");
+  assert.equal(route.netPerTonne.exactRupees, "20545.197");
 });
 
 test("golden route cost lines are derived from the assumptions registry", async () => {
@@ -809,7 +809,7 @@ test("golden route cost lines are derived from the assumptions registry", async 
     340 * quintals,
   );
 
-  assert.equal(route.costLines.length, 7);
+  assert.equal(route.costLines.length, 8);
 });
 
 test("golden route discloses the packed-produce assumption", async () => {
@@ -1223,7 +1223,7 @@ test("destination price increase raises gross and net realization", async () => 
     GOLDEN_PRICE_PAISE,
   );
   assert.equal(result.scenario.grossSaleValuePaise, 22_000_000);
-  assert.equal(result.scenario.netRealizationPaise, 21_745_197);
+  assert.equal(result.scenario.netRealizationPaise, 21_545_197);
   assert.equal(result.deltas.grossSaleValuePaise, 1_000_000);
   assert.equal(result.deltas.netRealizationPaise, 1_000_000);
   assert.ok(result.scenario.netRealizationPaise > GOLDEN_NET_PAISE);
@@ -1233,7 +1233,7 @@ test("destination price decrease lowers gross and net realization", async () => 
   const result = await goldenScenario({ destinationPricePaisePerQtl: 200_000 });
 
   assert.equal(result.scenario.grossSaleValuePaise, 20_000_000);
-  assert.equal(result.scenario.netRealizationPaise, 19_745_197);
+  assert.equal(result.scenario.netRealizationPaise, 19_545_197);
   assert.equal(result.deltas.grossSaleValuePaise, -1_000_000);
   assert.equal(result.deltas.netRealizationPaise, -1_000_000);
   assert.ok(result.scenario.netRealizationPaise < GOLDEN_NET_PAISE);
@@ -1242,8 +1242,8 @@ test("destination price decrease lowers gross and net realization", async () => 
 test("freight increase raises seller cost and lowers net realization", async () => {
   const result = await goldenScenario({ freightPaisePerTonneKm: 400 });
 
-  assert.equal(result.scenario.netRealizationPaise, 20_734_424);
-  assert.equal(result.scenario.totalSellerBorneCostPaise, 265_576);
+  assert.equal(result.scenario.netRealizationPaise, 20_534_424);
+  assert.equal(result.scenario.totalSellerBorneCostPaise, 465_576);
   assert.equal(result.deltas.totalSellerBorneCostPaise + 10_773 > 0, true);
   assert.equal(result.deltas.netRealizationPaise, -10_773);
 
@@ -1257,8 +1257,8 @@ test("freight increase raises seller cost and lowers net realization", async () 
 test("freight decrease lowers seller cost and raises net realization", async () => {
   const result = await goldenScenario({ freightPaisePerTonneKm: 300 });
 
-  assert.equal(result.scenario.netRealizationPaise, 20_783_393);
-  assert.equal(result.scenario.totalSellerBorneCostPaise, 216_607);
+  assert.equal(result.scenario.netRealizationPaise, 20_583_393);
+  assert.equal(result.scenario.totalSellerBorneCostPaise, 416_607);
   assert.equal(result.deltas.netRealizationPaise, 38_196);
 
   const freight = result.scenario.costLines.find(
@@ -1571,12 +1571,12 @@ test("break even price is the minimal integer price meeting the target", async (
   assert.equal(price.status, "computed");
   assert.equal(price.unit, "paise_per_quintal");
   assert.equal(price.targetNetRealizationPaise, target);
-  assert.equal(price.paisePerQuintal, 201_549);
+  assert.equal(price.paisePerQuintal, 203_549);
   assert.equal(price.perKg.unit, "paise_per_kg");
   assert.equal(price.perKg.denominator, 100);
-  assert.equal(price.perKg.numerator, 201_549);
+  assert.equal(price.perKg.numerator, 203_549);
   assert.equal(price.perTonne.unit, "paise_per_tonne");
-  assert.equal(price.perTonne.value, 2_015_490);
+  assert.equal(price.perTonne.value, 2_035_490);
   assert.equal(price.roundingPolicy, "minimal_integer_price_meeting_target");
   assert.equal(price.appliedNetRealizationPaise, 19_900_097);
   assert.equal(price.roundingGapPaise, 97);
@@ -1622,13 +1622,13 @@ test("break even freight is the maximal integer rate meeting the target", async 
   assert.equal(freight.status, "computed");
   assert.equal(freight.unit, "paise_per_tonne_km");
   assert.equal(freight.targetNetRealizationPaise, target);
-  assert.equal(freight.paisePerTonneKm, 2103);
+  assert.equal(freight.paisePerTonneKm, 1695);
   assert.equal(
     freight.roundingPolicy,
     "maximal_integer_freight_meeting_target",
   );
-  assert.equal(freight.appliedNetRealizationPaise, 19_900_482);
-  assert.equal(freight.roundingGapPaise, 482);
+  assert.equal(freight.appliedNetRealizationPaise, 19_900_275);
+  assert.equal(freight.roundingGapPaise, 275);
 
   // Applying the rate must reach or exceed the target.
   const applied = await applyBreakEvenFreight(
@@ -1689,7 +1689,7 @@ test("break even search never renders paise as rupees", async () => {
   const price = result.breakEven.destinationPrice;
 
   if (price.status === "computed") {
-    assert.equal(paiseToRupees(price.paisePerQuintal), "2015.49");
+    assert.equal(paiseToRupees(price.paisePerQuintal), "2035.49");
     assert.ok(price.perTonne.value > price.paisePerQuintal);
     assert.equal(price.perTonne.value, price.paisePerQuintal * 10);
   }

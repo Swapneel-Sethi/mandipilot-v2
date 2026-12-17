@@ -58,7 +58,7 @@ test("generated assumption registry is valid and fully sourced", () => {
     return;
   }
 
-  assert.equal(result.data.assumptions.length, 17);
+  assert.equal(result.data.assumptions.length, 18);
   assert.ok(
     result.data.assumptions.every(
       (assumption) =>

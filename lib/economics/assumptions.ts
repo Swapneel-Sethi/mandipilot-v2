@@ -4,7 +4,8 @@ import assumptionsJson from "../../data/assumptions.json" with {
 };
 
 export const ASSUMPTION_SCHEMA_VERSION = "1.0.0" as const;
-export const ASSUMPTION_REGISTRY_VERSION = "1.3.0" as const;
+export const ASSUMPTION_REGISTRY_VERSION = "1.4.0" as const;
+export const V13_ASSUMPTION_PROVENANCE = { registryVersion: "1.3.0", publishedAt: "2026-12-15T00:00:00Z", currency: "INR" } as const;
 // Historical decisions retain the metadata of the cost model that produced them.
 export const LEGACY_ASSUMPTION_PROVENANCE = { registryVersion: "1.0.0", publishedAt: "2026-12-11T00:00:00Z", currency: "INR" } as const;
 export const V12_ASSUMPTION_PROVENANCE = { registryVersion: "1.2.0", publishedAt: "2026-12-15T00:00:00Z", currency: "INR" } as const;

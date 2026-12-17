@@ -49,8 +49,8 @@ function resolveAssumption(assumptionId: string, marketId?: string, commodityId?
 }
 
 export { HAVERSINE_EARTH_RADIUS_METRES, haversineMetres };
-export const ROUTE_ENGINE_VERSION = "1.3.0" as const;
-export const SUPPORTED_ROUTE_ENGINE_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", ROUTE_ENGINE_VERSION] as const;
+export const ROUTE_ENGINE_VERSION = "1.4.0" as const;
+export const SUPPORTED_ROUTE_ENGINE_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", ROUTE_ENGINE_VERSION] as const;
 export const ROUTE_ROUNDING = "half_up" as const;
 export const MAX_ROUTE_QUANTITY_KG = 100_000_000;
 export const MAX_STORAGE_DAYS = 3_650;
@@ -756,7 +756,7 @@ export async function calculateRouteEconomics(
     version: string;
     appliesTo: string;
   }> = [];
-  const warnings: string[] = [];
+  const warnings: string[] = ["The guided sale estimate does not include all possible costs: packing for most commodities, cleaning, grading, first-mile carting, separate farm loading, transit losses, payment charges, brokerage, taxes and storage may be unknown. Net is not cultivation profit."];
   const unresolvedSellerChargeTypes: string[] = [];
   const unresolvedBuyerChargeTypes: string[] = [];
 
@@ -998,6 +998,18 @@ export async function calculateRouteEconomics(
   if (assumePacked) warnings.push("Handling assumes packed produce; loose-produce warai is an alternative, not an additional charge.");
   if (fallbackHandling || fallbackWeighing) {
     warnings.push("Labour estimates use a 2020 Khamgaon jowar transaction as a rough proxy, not current destination-specific rates; actual charges, overlap and packaging may differ. The weighing proxy is reduced by included handling to avoid potential overlap; if weighing is separately charged, actual total may be higher.");
+  }
+
+  // A commodity-specific material-only proxy; never extrapolate onion bags to
+  // other produce or treat the proxy as a market tariff. Handling is separate.
+  if (destinationMarket.state === "Maharashtra" && commodity.name.trim().toLowerCase() === "onion") {
+    const packing = resolveAssumption("onion-packing-western-maharashtra-proxy");
+    const amount = mulDivRound(requestedKg, packing.assumption.value, KG_PER_QUINTAL);
+    costLines.push(toCostLine(packing.assumption, amount,
+      `${packing.assumption.value} paise/quintal x ${requestedKg} kg / 100; prorated 50 kg nylon-bag material proxy from a 2025 western Maharashtra onion storage study, not a local quote.`,
+      packing.source, "packing_material"));
+    usedAssumptions.push({ id: packing.assumption.id, version: packing.assumption.version, appliesTo: packing.assumption.appliesTo });
+    warnings.push("Onion bag cost is a prorated historical storage-study proxy, not a verified charge for this sale. Packaging may be reused, different or unnecessary; sewing is not included.");
   }
 
   if (request.storageDays !== undefined && request.storageDays > 0) {
@@ -1297,15 +1309,13 @@ export async function calculateRouteEconomics(
     },
     warnings,
     economicCoverageStatus:
-      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays || assumePacked || commission !== specificCommission || marketFee !== specificMarketFee)
-        ? "PROVISIONAL"
-        : "COMPLETE",
+      "PROVISIONAL",
     unresolvedSellerChargeTypes,
     unresolvedBuyerChargeTypes,
     materialSellerChargesUnresolved:
       unresolvedSellerChargeTypes.length > 0,
     economicCoverageConfidence:
-      unresolvedSellerChargeTypes.length > 0 || Boolean(fallbackHandling || fallbackWeighing || request.storageDays || assumePacked || commission !== specificCommission || marketFee !== specificMarketFee) ? "medium" : "high",
+      "medium",
   };
 
   const parsed = RouteResultSchema.parse(result);

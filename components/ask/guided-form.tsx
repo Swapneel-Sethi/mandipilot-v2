@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { CostCoverage } from "./cost-coverage";
 import { saveDecisionArtifact } from "@/components/decision/artifact-storage";
 import { formatPaiseAsRupees } from "@/lib/format-money";
 import type { DecisionArtifact } from "@/lib/decision/artifact";
@@ -93,9 +94,10 @@ export function GuidedForm() {
           {result.artifact.rankedCandidates.map((candidate, index) => <li key={candidate.route.destination.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div><p className="font-medium text-ink">{index + 1}. {candidate.route.destination.name}</p><p className="text-xs text-muted">{candidate.route.destination.district} · {candidate.route.distance.kilometres.toFixed(1)} km straight-line</p><p className="mt-1 text-xs text-muted">Observed price ₹{formatPaiseAsRupees(candidate.route.price.paisePerQtl)} / quintal · Estimated seller costs ₹{formatPaiseAsRupees(candidate.route.totalSellerBorneCostPaise)}</p></div>
             <div className="text-right"><p className="font-semibold text-ink">{candidate.route.netRealizationPaise < 0 ? "−₹" : "₹"}{formatPaiseAsRupees(Math.abs(candidate.route.netRealizationPaise))}</p><p className="text-xs text-muted">{candidate.route.netRealizationPaise < 0 ? "estimated seller loss" : "estimated seller net"}</p></div>
+            <CostCoverage route={candidate.route} />
           </li>)}
         </ol>
-        <p className="mt-4 text-sm leading-6 text-muted">Seller net subtracts available seller-borne cost estimates from the observed sale value. Freight is an estimate, not a quote; some seller charges or who pays them are uncertain, and unknown charges are not included. Actual proceeds may differ.</p>
+        <p className="mt-4 text-sm leading-6 text-muted">Seller net subtracts available seller-borne cost estimates from the observed sale value. Freight is an estimate, not a quote; some seller charges or who pays them are uncertain, and unknown charges are not included. Actual proceeds may differ. This is net after estimated selling costs, not profit: cultivation costs are not included.</p>
         {saved ? <Link href={`/decision/${encodeURIComponent(result.artifact.decisionId)}`} className="mt-4 inline-flex text-sm font-medium text-action-strong underline">View full costs and evidence</Link> : <p className="mt-4 text-sm text-muted">Full evidence could not be saved in this browser.</p>}
       </section>}
     </div>

@@ -212,7 +212,7 @@ test("multi-grade Jamkhed red gram example is derived from repository", () => {
 // ---------------------------------------------------------------------------
 
 test("seller assumptions are rendered from the registry", () => {
-  assert.equal(assumptionRegistry.assumptions.length, 17);
+  assert.equal(assumptionRegistry.assumptions.length, 18);
   assert.match(SOURCES_SOURCE, /assumptionRegistry\.assumptions/);
   assert.match(SOURCES_SOURCE, /assumption\.costBearer === "farmer_seller"/);
   assert.match(SOURCES_SOURCE, /assumptions\.map\(/);
@@ -544,7 +544,7 @@ test("cross layer: sources API, repository, locations, and artifact agree", asyn
     assert.ok(registered, `${assumption.id}@${assumption.version}`);
   }
 
-  assert.equal(assumptionRegistry.assumptions.length, 17);
+  assert.equal(assumptionRegistry.assumptions.length, 18);
   assert.equal(
     SCENARIO_BREAK_EVEN_PRICE_POLICY,
     "minimal_integer_price_meeting_target",

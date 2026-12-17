@@ -1339,11 +1339,8 @@ test("administrative boundary precision is corrected in new decisions while hist
   assert.equal(verifyDecisionArtifact(legacy).passed, true);
   assert.equal(legacy.rankedCandidates[0].route.destination.coordinatePrecision, "town_centroid");
   const oldScenario = await postScenarioBody({ baseline: legacy, overrides: { storageDays: 30 } });
-  assert.equal(oldScenario.status, 200, oldScenario.raw);
-  const parsedOldScenario = ScenarioResponseSchema.parse(oldScenario.body);
-  assert.equal(parsedOldScenario.verification.passed, true);
-  assert.equal(parsedOldScenario.baseline.route.destination.coordinatePrecision, "town_centroid");
-  assert.equal(parsedOldScenario.scenario.destination.coordinatePrecision, "administrative_area_centroid");
+  assert.equal(oldScenario.status, 409, oldScenario.raw);
+  assert.match(errorOf(oldScenario.body).message, /earlier cost model/);
 
   const comparison = await compareRouteDestinations(legacy.request);
   for (const candidate of comparison.candidates) {
@@ -1364,8 +1361,8 @@ test("named market origins disclose administrative centroids without invalidatin
   assert.equal(legacy.request.origin?.coordinatePrecision, "town_centroid");
   assert.equal(verifyDecisionArtifact(legacy).passed, true);
   const oldScenario = await postScenarioBody({ baseline: legacy, overrides: { storageDays: 30 } });
-  assert.equal(oldScenario.status, 200, oldScenario.raw);
-  assert.equal(ScenarioResponseSchema.parse(oldScenario.body).verification.passed, true);
+  assert.equal(oldScenario.status, 409, oldScenario.raw);
+  assert.match(errorOf(oldScenario.body).message, /earlier cost model/);
 
   const current = await postCompareBody({ originLocation: "APMC Jamkhed", commodityId: ONION_RED, quantityKg: 10_000, quantityUnit: "kg", destinationMarketIds: [LASALGAON, SINNER], priceSelection: { field: "modal", grade: "Local" } });
   assert.equal(current.status, 200, current.raw);
@@ -1383,7 +1380,7 @@ test("corrected Dhamangaon location preserves historical verification and reject
   assert.equal(legacy.rankedCandidates[0].route.destination.latitude, 21.3481232);
   const oldScenario = await postScenarioBody({ baseline: legacy, overrides: { storageDays: 30 } });
   assert.equal(oldScenario.status, 409, oldScenario.raw);
-  assert.match(errorOf(oldScenario.body).message, /coordinate has been corrected/);
+  assert.match(errorOf(oldScenario.body).message, /earlier cost model/);
 
   const comparison = await compareRouteDestinations(legacy.request);
   const corrected = comparison.candidates.find(candidate => candidate.route.destination.id === legacy.recommendation.destinationMarketId);
@@ -1431,13 +1428,8 @@ test("Nashik submarkets use their own localities without rewriting historical de
     assert.ok(verifyDecisionEvidence(forgery).failedCheckIds.includes("coordinate_provenance"));
 
     const oldScenario = await postScenarioBody({ baseline: artifact, overrides: { storageDays: 30 } });
-    if (artifact.recommendation.destinationMarketId === historicDestination.id) {
-      assert.equal(oldScenario.status, 409, oldScenario.raw);
-      assert.match(errorOf(oldScenario.body).message, /coordinate has been corrected/);
-    } else {
-      assert.equal(oldScenario.status, 200, oldScenario.raw);
-      assert.equal(ScenarioResponseSchema.parse(oldScenario.body).verification.passed, true);
-    }
+    assert.equal(oldScenario.status, 409, oldScenario.raw);
+    assert.match(errorOf(oldScenario.body).message, /earlier cost model/);
     const response = await postCompareBody({ ...artifact.request, quantityUnit: "kg" });
     assert.equal(response.status, 200, response.raw);
     const fresh = CompareResponseSchema.parse(response.body).decisionArtifact;

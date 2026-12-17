@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "registryVersion": "1.3.0",
-  "publishedAt": "2026-12-15T00:00:00Z",
+  "registryVersion": "1.4.0",
+  "publishedAt": "2026-12-16T00:00:00Z",
   "currency": "INR",
   "valueConvention": {
     "money": "integer_paise",
@@ -423,6 +423,28 @@
       "effectiveDate": "2026-12-15",
       "effectiveDateNote": "Registry retrieval date; source does not establish current tariff.",
       "sourceRetrievedAt": "2026-12-15T00:00:00Z"
+    },
+    {
+      "id": "onion-packing-western-maharashtra-proxy",
+      "category": "other",
+      "scopeType": "model_assumption",
+      "label": "Onion bags (research estimate)",
+      "value": 2000,
+      "unit": "paise_per_quintal",
+      "costBearer": "farmer_seller",
+      "farmerNetEffect": "deduct",
+      "evidenceKind": "model_assumption",
+      "sourceUrl": "https://www.extensionjournal.com/article/view/1865/8-4-119",
+      "sourceTitle": "Joshi et al. (2025), Economic evaluation of onion storage structures",
+      "sourceNote": "Table 5 reports a nylon bag costing INR 10 for 50 kg. Model uses two bags per quintal, prorated, as a material-only proxy. The study concerns onion storage in western Maharashtra, not observed packing costs for this sale.",
+      "limitations": "Packaging type, reuse, bag size, costs and payer are unknown. This historical onion storage-study figure may not apply to this market or a sale without bags; actual rates can differ. Sewing and labour are not separately estimated. Proration does not round partial bags up.",
+      "jurisdiction": "Maharashtra, India",
+      "appliesTo": "Onion bag-material proxy for Maharashtra sales, prorated by quantity",
+      "defaultIncluded": true,
+      "version": "1.0.0",
+      "effectiveDate": "2025-05-01",
+      "effectiveDateNote": "Publication month of the research article, not a current market tariff.",
+      "sourceRetrievedAt": "2026-12-16T00:00:00Z"
     }
   ]
 }
