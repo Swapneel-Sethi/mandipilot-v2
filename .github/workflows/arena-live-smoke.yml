@@ -1,0 +1,57 @@
+name: Decision report browser check
+on:
+  push:
+    branches: [arena/90483448-mandipilot-v2]
+    paths: [.github/workflows/arena-live-smoke.yml]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const base='https://mandipilot-v2.vercel.app';
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage();
+          const o=await (await fetch(base+'/api/guided-compare')).json();
+          const onion=o.commodities.find(c=>c.label.toLowerCase().includes('onion'));
+          const nonOnion=o.commodities.find(c=>!c.label.toLowerCase().includes('onion'));
+          const origin=o.origins.find(x=>x.district==='Pune') ?? o.origins[0];
+          const labels=['Commission / adat','Hamali / market handling','Weighing / measuring','Bags / packing material','Stitching / bagging labour','Cleaning / sorting','Grading / sorting proxy','First-mile carting','Farm loading','Freight to mandi','Storage / holding rent','Transit shrinkage risk','Market fee','Payment-delay interest','Cash / spot payment deduction','Brokerage / dalali','Other yard / miscellaneous costs','TDS / TCS'];
+          for(const commodity of [onion,nonOnion]) {
+            await page.goto(base+'/ask');
+            await page.waitForFunction(() => document.querySelector('#commodity')?.options.length > 1);
+            await page.selectOption('#commodity',commodity.id);
+            await page.fill('#quantity','5');
+            await page.selectOption('#origin',origin.id);
+            const response=page.waitForResponse(r=>r.url().includes('/api/guided-compare') && r.request().method()==='POST');
+            await page.getByRole('button',{name:'Compare markets'}).click();
+            const data=await (await response).json();
+            const first=data.expanded[0];
+            const name=data.artifact.rankedCandidates.find(c=>c.route.destination.id===first.destinationMarketId).route.destination.name;
+            const money=(first.planningNetPaise<0?'−₹':'₹')+(Math.abs(first.planningNetPaise)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+            await page.getByRole('link',{name:'Open decision report with all 18 costs and verified baseline'}).click();
+            await page.getByRole('heading',{name:'Planning estimate — all 18 cost considerations'}).waitFor({timeout:60000});
+            const panel=page.locator('section').filter({has:page.getByRole('heading',{name:'Planning estimate — all 18 cost considerations'})});
+            const firstRow=panel.locator('ol > li').first();
+            assert.ok((await firstRow.innerText()).includes(name));
+            assert.ok((await firstRow.innerText()).includes(money));
+            const details=firstRow.locator('details').first();
+            assert.equal(await details.getAttribute('open'),'');
+            assert.equal(await details.locator('ul > li').count(),18);
+            for (const label of labels) assert.ok((await details.innerText()).includes(label),label);
+            await page.getByRole('heading',{name:'Verified baseline (excludes planning proxies)'}).waitFor();
+            await page.reload();
+            await page.getByRole('heading',{name:'Planning estimate — all 18 cost considerations'}).waitFor({timeout:60000});
+            assert.equal(await page.locator('section').filter({has:page.getByRole('heading',{name:'Planning estimate — all 18 cost considerations'})}).locator('ol > li').first().locator('details ul > li').count(),18);
+          }
+          await browser.close();
+          console.log('::warning::Live browser PASS: onion and non-onion, 5 quintals, Pune, guided result to report, 18 visible costs, matching net and ranking, report reload.');
+          JS
